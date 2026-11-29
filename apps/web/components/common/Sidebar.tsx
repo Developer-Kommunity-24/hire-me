@@ -161,7 +161,7 @@ export default function Sidebar({
                       'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all duration-150',
                       isActive
                         ? 'text-brand-dark bg-brand-light font-semibold shadow-xs'
-                        : 'text-text-muted hover:bg-bg-page hover:text-text-main font-medium',
+                        : 'text-text-muted hover:bg-page hover:text-text-main font-medium',
                     )}
                   >
                     <IconComp
@@ -182,7 +182,7 @@ export default function Sidebar({
         <div className="p-3 border-t border-border-subtle shrink-0">
           <Link
             href="/help"
-            className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-medium text-text-muted hover:text-text-main hover:bg-bg-page transition-colors"
+            className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-medium text-text-muted hover:text-text-main hover:bg-page transition-colors"
           >
             <CircleHelp className="w-4 h-4 text-text-muted shrink-0" />
             <span>Help & Support</span>

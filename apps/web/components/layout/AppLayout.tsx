@@ -11,7 +11,7 @@ interface AppLayoutProps {
 
 export const AppLayout = ({ children }: AppLayoutProps) => {
   return (
-    <div className="min-h-screen bg-bg-page flex">
+    <div className="min-h-screen bg-page flex">
       <Sidebar />
       <div className="flex-1 lg:ml-64 flex flex-col min-h-screen">
         <Header />
@@ -21,3 +21,5 @@ export const AppLayout = ({ children }: AppLayoutProps) => {
     </div>
   )
 }
+
+export default AppLayout

@@ -131,7 +131,7 @@ export default function Header({
               placeholder={searchPlaceholder}
               value={searchValue}
               onChange={(e) => onSearchChange?.(e.target.value)}
-              className="w-full rounded-xl border border-border-subtle bg-bg-page pl-9 pr-4 py-1.5 text-xs sm:text-sm text-text-main outline-none transition placeholder:text-text-muted focus:border-brand focus:ring-2 focus:ring-brand/10"
+              className="w-full rounded-xl border border-border-subtle bg-page pl-9 pr-4 py-1.5 text-xs sm:text-sm text-text-main outline-none transition placeholder:text-text-muted focus:border-brand focus:ring-2 focus:ring-brand/10"
             />
           </div>
         )}

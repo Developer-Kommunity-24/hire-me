@@ -360,7 +360,7 @@ export default function LandingPage() {
         </section>
 
         {/* ───────────── How it works ───────────── */}
-        <section id="how-it-works" className="scroll-mt-20 bg-bg-page py-20 lg:py-28">
+        <section id="how-it-works" className="scroll-mt-20 bg-page py-20 lg:py-28">
           <div className="mx-auto w-full max-w-[1360px] px-6 md:px-12 lg:px-16">
             <Reveal>
               <SectionHeading eyebrow="How it works" title="From sign-in to offer in four steps" />
@@ -496,7 +496,7 @@ export default function LandingPage() {
                 return (
                   <Reveal key={feature.title} delay={(i % 3) * 0.08} className="h-full">
                     <article className="group h-full rounded-2xl border border-t-2 border-border-subtle border-t-brand/30 bg-card px-7 pb-8 pt-10 text-center shadow-[0_8px_30px_-12px_rgba(15,23,42,0.15)] transition-shadow duration-300 hover:shadow-[0_16px_40px_-12px_rgba(15,23,42,0.22)]">
-                      <span className="mx-auto flex size-11 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+                      <span className="mx-auto flex size-11 items-center justify-center rounded-full bg-brand-light text-brand-dark">
                         <Icon className="size-5" strokeWidth={2} aria-hidden="true" />
                       </span>
                       <h3 className="mt-5 text-lg font-semibold leading-snug tracking-tight text-text-main">
@@ -518,7 +518,7 @@ export default function LandingPage() {
         {/* ───────────── Final CTA ───────────── */}
         <section className="px-4 pb-20 sm:px-6 lg:px-10 lg:pb-28">
           <Reveal>
-            <div className="mx-auto w-full max-w-[1360px] rounded-[32px] bg-[#5edb92] px-6 py-16 text-center sm:px-12 lg:py-24">
+            <div className="mx-auto w-full max-w-[1360px] rounded-[32px] bg-brand-cta px-6 py-16 text-center sm:px-12 lg:py-24">
               <div className="relative mx-auto max-w-2xl">
                 <h2 className="text-3xl font-black leading-[1.1] tracking-tight text-balance text-text-main sm:text-5xl">
                   Your next opportunity is a sign-in away.
@@ -547,7 +547,7 @@ export default function LandingPage() {
       </main>
 
       {/* ───────────── Footer ───────────── */}
-      <footer className="border-t border-border-subtle bg-bg-page">
+      <footer className="border-t border-border-subtle bg-page">
         <div className="mx-auto flex w-full max-w-[1360px] flex-col items-center justify-between gap-6 px-6 py-10 md:px-12 lg:flex-row lg:px-16">
           <div className="flex flex-col items-center gap-3 lg:items-start">
             <BrandLogo size="sm" />

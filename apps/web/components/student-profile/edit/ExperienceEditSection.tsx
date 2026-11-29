@@ -51,7 +51,7 @@ function ExperienceItemEditor({ index, itemErrors, onDelete }: ExperienceItemEdi
   }
 
   return (
-    <div className="p-5 sm:p-6 rounded-2xl bg-bg-page border border-border-subtle transition-all duration-200 hover:border-border-muted hover:shadow-xs">
+    <div className="p-5 sm:p-6 rounded-2xl bg-page border border-border-subtle transition-all duration-200 hover:border-border-muted hover:shadow-xs">
       <div className="flex items-center justify-between gap-3 pb-3 mb-4 border-b border-border-subtle">
         <span className="text-xs font-bold text-brand-dark bg-brand-light px-2.5 py-0.5 rounded-full uppercase tracking-wider border border-brand-mint/50">
           Experience #{index + 1}
@@ -270,7 +270,7 @@ export default function ExperienceEditSection({
 
         <div className="space-y-6">
           {fields.length === 0 ? (
-            <div className="text-center py-8 bg-bg-page rounded-2xl border border-dashed border-border-muted">
+            <div className="text-center py-8 bg-page rounded-2xl border border-dashed border-border-muted">
               <p className="text-sm text-text-muted mb-3">No work experience added yet.</p>
               <Button onClick={handleAddExperience} variant="secondary" size="xs">
                 <Plus className="w-3.5 h-3.5" />

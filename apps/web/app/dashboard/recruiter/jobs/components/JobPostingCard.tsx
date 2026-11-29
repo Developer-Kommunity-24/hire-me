@@ -162,13 +162,13 @@ export default function JobPostingCard({
               {job.stack.slice(0, 4).map((tech) => (
                 <span
                   key={tech}
-                  className="rounded-md border border-border-subtle bg-bg-page px-2 py-0.5 text-xs font-medium text-text-muted"
+                  className="rounded-md border border-border-subtle bg-page px-2 py-0.5 text-xs font-medium text-text-muted"
                 >
                   {tech}
                 </span>
               ))}
               {job.stack.length > 4 && (
-                <span className="rounded-md border border-border-subtle bg-bg-page px-1.5 py-0.5 text-xs font-medium text-text-muted">
+                <span className="rounded-md border border-border-subtle bg-page px-1.5 py-0.5 text-xs font-medium text-text-muted">
                   +{job.stack.length - 4}
                 </span>
               )}

@@ -2,6 +2,7 @@
 
 import type { Candidate, CandidateStatus } from '../data'
 import UserAvatar from '@/components/student-profile/UserAvatar'
+import { StatusBadge } from '@/components/common/StatusBadge'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Check, CheckCircle2, ChevronRight, UserCheck, X, XCircle } from 'lucide-react'
@@ -41,6 +42,7 @@ export default function CandidateRow({
                 Class of {candidate.gradYear}
               </span>
             )}
+            <StatusBadge status={candidate.status} />
           </div>
 
           <p className="text-sm text-muted-foreground">Applied for: {candidate.position}</p>

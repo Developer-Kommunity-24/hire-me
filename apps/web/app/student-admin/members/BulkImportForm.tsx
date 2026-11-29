@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Upload, Pencil, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { getInitials } from '@/lib/utils'
 
 import { importMembers, membersQueryKey } from './members-data'
 
@@ -21,15 +22,6 @@ const memberRowSchema = z.object({
 })
 
 type MemberRow = z.infer<typeof memberRowSchema> & { error?: string }
-
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/)
-  if (parts.length === 0 || !parts[0]) return '?'
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
-  const first = parts[0][0] ?? ''
-  const second = parts[parts.length - 1]?.[0] ?? ''
-  return (first + second).toUpperCase()
-}
 
 const colorPalette = [
   'bg-slate-700',

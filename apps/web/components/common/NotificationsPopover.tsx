@@ -10,6 +10,7 @@ import {
   markNotificationRead,
   notificationsQueryKey,
 } from '@/lib/notifications-api'
+import { formatRelativeTime } from '@/lib/utils'
 
 function StaticBell() {
   return (
@@ -202,7 +203,7 @@ function NotificationsPopoverContent() {
 
                       <div className="mt-1.5 flex items-center gap-2 text-[10px] text-slate-400">
                         <Clock className="w-3 h-3" />
-                        <span>{new Date(n.createdAt).toLocaleDateString()}</span>
+                        <span>{formatRelativeTime(n.createdAt)}</span>
                       </div>
                     </div>
 

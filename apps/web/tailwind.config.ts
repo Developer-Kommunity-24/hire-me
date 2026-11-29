@@ -16,6 +16,7 @@ const config: Config = {
           light: '#e8f8f2',
           mint: '#a7f3d0',
           emerald: '#10b981',
+          cta: '#5edb92',
           glow: 'rgba(0, 194, 109, 0.22)',
         },
         recruiter: {
@@ -30,6 +31,7 @@ const config: Config = {
           DEFAULT: '#f8fafc',
           subtle: '#e9eef5',
         },
+        'bg-page': '#f8fafc',
         stage: '#eef2f6',
         card: '#ffffff',
         surface: {

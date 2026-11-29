@@ -1,6 +1,6 @@
 import React from 'react'
 import { Building2, Users, Calendar, Code2 } from 'lucide-react'
-import { Job } from '../../types/job'
+import { Job } from '@/app/types/job'
 
 export const JobSidebar = ({ job }: { job: Job }) => {
   return (

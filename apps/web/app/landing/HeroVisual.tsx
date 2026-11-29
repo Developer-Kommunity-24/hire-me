@@ -78,10 +78,10 @@ export function HeroVisual() {
                 Active
               </span>
             </div>
-            <div className="mt-3 flex flex-wrap gap-1.5 text-[11px] font-medium text-slate-600">
-              <span className="rounded-md bg-slate-100 px-2 py-0.5">Internship</span>
-              <span className="rounded-md bg-slate-100 px-2 py-0.5">Hybrid</span>
-              <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5">
+            <div className="mt-3 flex flex-wrap gap-1.5 text-[11px] font-medium text-text-muted">
+              <span className="rounded-md bg-page-subtle px-2 py-0.5">Internship</span>
+              <span className="rounded-md bg-page-subtle px-2 py-0.5">Hybrid</span>
+              <span className="inline-flex items-center gap-1 rounded-md bg-page-subtle px-2 py-0.5">
                 <CalendarClock className="size-3" aria-hidden="true" />
                 Apply by 15 Dec
               </span>
@@ -152,9 +152,9 @@ export function HeroVisual() {
           duration={5.8}
           delay={0.8}
         >
-          <div className="rounded-2xl border border-neutral-800 bg-action-dark p-5 text-white shadow-[0_28px_60px_-20px_rgba(15,23,42,0.6)]">
+          <div className="rounded-2xl border border-white/10 bg-action-dark p-5 text-white shadow-[0_28px_60px_-20px_rgba(15,23,42,0.6)]">
             <div className="flex items-center justify-between">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
                 Application status
               </p>
               <Sparkles className="size-4 text-brand" aria-hidden="true" />
@@ -167,7 +167,7 @@ export function HeroVisual() {
                       aria-hidden="true"
                       className={cn(
                         'absolute left-[9px] top-5 h-[calc(100%+4px)] w-[2px]',
-                        step.state === 'done' ? 'bg-brand/60' : 'bg-slate-700',
+                        step.state === 'done' ? 'bg-brand/60' : 'bg-white/15',
                       )}
                     />
                   )}
@@ -180,7 +180,7 @@ export function HeroVisual() {
                       <span className="size-2 animate-pulse rounded-full bg-brand" />
                     </span>
                   ) : (
-                    <span className="z-10 size-5 rounded-full border-2 border-slate-600 bg-action-dark" />
+                    <span className="z-10 size-5 rounded-full border-2 border-border-muted/40 bg-action-dark" />
                   )}
                   <span
                     className={cn(
@@ -188,8 +188,8 @@ export function HeroVisual() {
                       step.state === 'current'
                         ? 'font-bold text-white'
                         : step.state === 'done'
-                          ? 'font-semibold text-slate-200'
-                          : 'font-medium text-slate-500',
+                          ? 'font-semibold text-white/90'
+                          : 'font-medium text-text-muted',
                     )}
                   >
                     {step.label}
