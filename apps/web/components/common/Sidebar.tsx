@@ -9,7 +9,6 @@ import {
   User,
   Menu,
   X,
-  CircleHelp,
   LogOut,
   ShieldCheck,
   Users,
@@ -17,6 +16,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { BrandLogo } from '@/components/common/BrandLogo'
+import { ContactHelpLink } from '@/components/common/ContactHelpLink'
 import { cn } from '@/lib/utils'
 import { authClient } from '@/lib/auth/client'
 import { useAuth } from '@/lib/hooks/use-auth'
@@ -189,13 +189,11 @@ export default function Sidebar({
 
         {/* Bottom Helper Section */}
         <div className="p-3 border-t border-border-subtle shrink-0">
-          <Link
-            href="/help"
-            className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-medium text-text-muted hover:text-text-main hover:bg-page transition-colors"
-          >
-            <CircleHelp className="w-4 h-4 text-text-muted shrink-0" />
-            <span>Help & Support</span>
-          </Link>
+          <ContactHelpLink
+            label="Help & Support"
+            placement="top"
+            className="w-full gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-page"
+          />
           {footerAction ?? (
             <button
               type="button"

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: '/HIREMEog.webp',
+        url: '/og-image.png',
         width: 1200,
         height: 630,
         alt: "DK24 Hire Me — Let's Work Together",
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Hire Me - DK24 Community',
     description: 'Hire Me - Hiring platform for DK24 Community students and recruiters.',
-    images: ['/HIREMEog.webp'],
+    images: ['/og-image.png'],
   },
 }
 

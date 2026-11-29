@@ -11,9 +11,9 @@ export interface BrandLogoProps {
 }
 
 const SIZE_CLASSES: Record<NonNullable<BrandLogoProps['size']>, string> = {
-  sm: 'h-10 w-auto',
-  default: 'h-12 w-auto',
-  lg: 'h-15 w-auto',
+  sm: 'h-9 w-auto',
+  default: 'h-11 w-auto',
+  lg: 'h-14 w-auto',
 }
 
 export function BrandLogo({ href = '/', className, size = 'default' }: BrandLogoProps) {
