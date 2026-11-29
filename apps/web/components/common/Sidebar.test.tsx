@@ -12,6 +12,10 @@ vi.mock('@/lib/hooks/use-auth', () => ({
 
 vi.mock('next/navigation', () => ({
   usePathname: () => mockPathname(),
+  useRouter: () => ({
+    push: vi.fn(),
+    refresh: vi.fn(),
+  }),
 }))
 
 describe('Sidebar Navigation', () => {
@@ -38,6 +42,7 @@ describe('Sidebar Navigation', () => {
 
     // Student Admin should NOT be present
     expect(screen.queryByText('Student Admin')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Logout/i })).toBeInTheDocument()
   })
 
   it('renders the extra Student Admin navigation item when super admin has assigned club_admin role', () => {
