@@ -129,6 +129,9 @@ const RESERVED_OTHER_LINK_KEYS = new Set([
   'portfolioUrl',
   'location',
   'honors',
+  'avatarKey',
+  'photoUrl',
+  'photo',
 ])
 
 function humanizeLinkLabel(key: string): string {
@@ -449,6 +452,12 @@ export function mapStudentProfileToFullProfileState(
   const subtitle = profile.headline || profile.degree || ''
   const location = typeof otherLinksRaw.location === 'string' ? otherLinksRaw.location : ''
   const honors = typeof otherLinksRaw.honors === 'string' ? otherLinksRaw.honors : ''
+  const photoUrl =
+    typeof otherLinksRaw.photoUrl === 'string'
+      ? otherLinksRaw.photoUrl
+      : typeof otherLinksRaw.avatarKey === 'string'
+        ? otherLinksRaw.avatarKey
+        : ''
 
   const profileData: ProfileData = {
     name: profile.fullName || '',
@@ -459,7 +468,7 @@ export function mapStudentProfileToFullProfileState(
     github: profile.githubUrl || '',
     email: profile.email || '',
     resumeLink: profile.resumeUrl || '',
-    photoUrl: '',
+    photoUrl,
     isVerified: profile.dk24Status === 'verified',
     bio: profile.bio || '',
     phone: profile.phone || '',
@@ -573,6 +582,9 @@ export function mapFullProfileStateToUpdateInput(
   }
   if (state.academics.honors?.trim()) {
     otherLinks.honors = state.academics.honors.trim()
+  }
+  if (state.profile.photoUrl?.trim()) {
+    otherLinks.photoUrl = state.profile.photoUrl.trim()
   }
 
   return {

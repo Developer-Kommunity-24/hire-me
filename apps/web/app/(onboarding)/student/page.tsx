@@ -28,7 +28,7 @@ const DEFAULT_STUDENT_VALUES: StudentOnboardingInput = {
   fullName: '',
   headline: '',
   bio: '',
-  avatarKey: 'avatar:panda',
+  avatarKey: '',
   school: '',
   degree: '',
   graduationYear: '2026',

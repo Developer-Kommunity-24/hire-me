@@ -290,6 +290,8 @@ function CandidatesContent() {
                           <div className="flex items-center gap-3">
                             <UserAvatar
                               name={candidate.fullName}
+                              userId={candidate.id}
+                              email={candidate.email}
                               size="44"
                               round={false}
                               className="rounded-xl shadow-xs"
@@ -495,6 +497,8 @@ function CandidatesContent() {
                   <div className="flex items-center gap-3">
                     <UserAvatar
                       name={selectedCandidate.fullName}
+                      userId={selectedCandidate.id}
+                      email={selectedCandidate.email}
                       size="52"
                       round={false}
                       className="rounded-xl shadow-xs"

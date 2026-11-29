@@ -7,6 +7,7 @@ export interface ProfileLink {
 }
 
 export interface ProfileData {
+  id?: string
   name: string
   degree: string
   university?: string
@@ -72,6 +73,8 @@ export interface FullProfileState {
 export interface UserAvatarProps {
   name: string
   photoUrl?: string
+  userId?: string
+  email?: string
   size?: string
   className?: string
   round?: boolean | string

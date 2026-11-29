@@ -2,7 +2,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import EditProfileForm from './EditProfileForm'
-import UserAvatar from '../UserAvatar'
+import UserAvatar, { getGenderNeutralAvatarUrl } from '../UserAvatar'
 import StudentProfileView from '../StudentProfileView'
 import * as profileApi from '../api'
 import type { StudentProfileResponse } from '../api'
@@ -80,6 +80,13 @@ describe('UserAvatar', () => {
     const avatar = container.querySelector('.sb-avatar')
     expect(avatar).toBeInTheDocument()
   })
+
+  it('generates different gender-neutral avatar URLs for different user IDs or emails', () => {
+    const url1 = getGenderNeutralAvatarUrl('student-1')
+    const url2 = getGenderNeutralAvatarUrl('student-2')
+    expect(url1).toContain('bottts-neutral')
+    expect(url1).not.toEqual(url2)
+  })
 })
 
 describe('EditProfileForm', () => {
@@ -116,6 +123,7 @@ describe('EditProfileForm', () => {
     )
     expect(screen.getByLabelText(/University/i)).toHaveValue('Stanford University')
     expect(screen.getByLabelText(/Graduation Year/i)).toHaveValue('2026')
+    expect(screen.queryByText(/Choose Your Avatar/i)).not.toBeInTheDocument()
   })
 
   it('allows adding and removing skills', async () => {
