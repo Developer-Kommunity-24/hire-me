@@ -25,6 +25,27 @@ export const metadata: Metadata = {
   title: 'DK24 Hire Me — Get hired for what you build',
   description:
     'Hire Me is the hiring platform for the DK24 community. Students showcase real projects and skills; recruiters discover verified talent and track every application.',
+  openGraph: {
+    title: 'DK24 Hire Me — Get hired for what you build',
+    description:
+      'Hire Me is the hiring platform for the DK24 community. Students showcase real projects and skills; recruiters discover verified talent and track every application.',
+    type: 'website',
+    images: [
+      {
+        url: '/HIREMEog.webp',
+        width: 1200,
+        height: 630,
+        alt: "DK24 Hire Me — Let's Work Together",
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'DK24 Hire Me — Get hired for what you build',
+    description:
+      'Hire Me is the hiring platform for the DK24 community. Students showcase real projects and skills; recruiters discover verified talent and track every application.',
+    images: ['/HIREMEog.webp'],
+  },
 }
 
 const NAV_LINKS = [

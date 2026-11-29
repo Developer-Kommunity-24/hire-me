@@ -10,36 +10,24 @@ export interface BrandLogoProps {
   size?: 'sm' | 'default' | 'lg'
 }
 
+const SIZE_CLASSES: Record<NonNullable<BrandLogoProps['size']>, string> = {
+  sm: 'h-10 w-auto',
+  default: 'h-12 w-auto',
+  lg: 'h-15 w-auto',
+}
+
 export function BrandLogo({ href = '/', className, size = 'default' }: BrandLogoProps) {
   return (
     <Link
       href={href}
       className={cn(
-        'flex items-center gap-2 group cursor-pointer outline-none select-none shrink-0 transition-opacity hover:opacity-90',
+        'flex items-center group cursor-pointer outline-none select-none shrink-0 transition-opacity hover:opacity-90',
         className,
       )}
-      aria-label="DK24 Hire Me home"
+      aria-label="Hire Me home"
     >
-      <span
-        className={cn(
-          'font-mono font-black tracking-tight text-brand transition-transform group-hover:scale-105',
-          size === 'lg' ? 'text-2xl sm:text-3xl' : size === 'sm' ? 'text-xl' : 'text-2xl',
-        )}
-      >
-        DK24
-      </span>
-      <span
-        className={cn(
-          'font-extrabold tracking-tight text-text-main group-hover:text-brand transition-colors',
-          size === 'lg'
-            ? 'text-xl sm:text-2xl'
-            : size === 'sm'
-              ? 'text-base sm:text-lg'
-              : 'text-xl',
-        )}
-      >
-        Hire Me
-      </span>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/hireme.webp" alt="Hire Me" className={cn('object-contain', SIZE_CLASSES[size])} />
     </Link>
   )
 }
