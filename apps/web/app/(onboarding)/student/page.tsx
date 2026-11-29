@@ -28,7 +28,7 @@ const DEFAULT_STUDENT_VALUES: StudentOnboardingInput = {
   fullName: '',
   headline: '',
   bio: '',
-  avatarKey: 'avatar:panda',
+  avatarKey: '',
   school: '',
   degree: '',
   graduationYear: '2026',
@@ -62,14 +62,15 @@ export default function StudentOnboardingPage() {
   const [isCompleted, setIsCompleted] = useState(false)
   const [newSkillInput, setNewSkillInput] = useState('')
 
+  const redirectTarget =
+    !isAuthLoading && user?.hasAccount ? user.dashboardUrl || '/student/jobs' : null
+
   // If student already has an account, redirect directly to student dashboard (jobs feed)
   useEffect(() => {
-    if (isAuthLoading || !user) return
-
-    if (user.hasAccount) {
-      router.replace(user.dashboardUrl || '/student/jobs')
+    if (redirectTarget) {
+      router.replace(redirectTarget)
     }
-  }, [user, isAuthLoading, router])
+  }, [redirectTarget, router])
 
   const saveStudentMutation = useSaveStudentProfile()
 
@@ -179,6 +180,20 @@ export default function StudentOnboardingPage() {
     } else {
       setStep((prev) => (prev - 1) as StepNumber)
     }
+  }
+
+  // Prevent flashing the onboarding form while checking auth or redirecting an existing user
+  if (!isCompleted && (isAuthLoading || redirectTarget)) {
+    return (
+      <div className="h-screen w-screen bg-bg-page text-text-main flex items-center justify-center font-sans">
+        <div className="text-center">
+          <div className="w-8 h-8 border-4 border-brand border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+          <p className="text-sm text-text-muted">
+            {redirectTarget ? 'Redirecting to your dashboard...' : 'Loading your profile...'}
+          </p>
+        </div>
+      </div>
+    )
   }
 
   return (

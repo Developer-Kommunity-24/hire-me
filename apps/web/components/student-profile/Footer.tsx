@@ -14,7 +14,7 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-2 text-sm text-text-muted">
           <Globe className="w-4 h-4" />
-          <small className="font-medium">© 2026 CAREERLINK PLATFORM. ALL RIGHTS RESERVED.</small>
+          <small className="font-medium">© 2026 Hire Me PLATFORM. ALL RIGHTS RESERVED.</small>
         </div>
         <nav aria-label="Footer navigation">
           <ul className="flex flex-wrap items-center gap-6" role="list">

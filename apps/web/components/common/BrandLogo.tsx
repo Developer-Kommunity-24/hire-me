@@ -18,7 +18,7 @@ export function BrandLogo({ href = '/', className, size = 'default' }: BrandLogo
         'flex items-center gap-2 group cursor-pointer outline-none select-none shrink-0 transition-opacity hover:opacity-90',
         className,
       )}
-      aria-label="DK24 CareerLink home"
+      aria-label="DK24 Hire Me home"
     >
       <span
         className={cn(
@@ -38,7 +38,7 @@ export function BrandLogo({ href = '/', className, size = 'default' }: BrandLogo
               : 'text-xl',
         )}
       >
-        CareerLink
+        Hire Me
       </span>
     </Link>
   )

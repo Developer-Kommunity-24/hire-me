@@ -16,10 +16,16 @@ export default function StudentAdminLayout({ children }: { children: React.React
   const isClubAdmin = user?.roles?.includes('club_admin') ?? false
 
   useEffect(() => {
-    if (!isLoading && user && !isClubAdmin) {
+    if (!isLoading && !user) {
+      router.replace('/login')
+    } else if (!isLoading && user && !isClubAdmin) {
       router.replace('/student/jobs')
     }
   }, [user, isLoading, isClubAdmin, router])
+
+  if (isLoading || !user) {
+    return null
+  }
 
   if (!isLoading && user && !isClubAdmin) {
     return (
@@ -45,7 +51,7 @@ export default function StudentAdminLayout({ children }: { children: React.React
     <ProfileProvider>
       <div className="min-h-screen bg-page flex">
         <Sidebar />
-        <div className="flex-1 lg:ml-64 flex flex-col min-h-screen">
+        <div className="flex-1 lg:ml-64 flex flex-col min-h-screen min-w-0">
           <Header />
           <main className="px-4 sm:px-6 lg:px-8 py-6 max-w-7xl mx-auto w-full animate-fade-in flex-1">
             {children}

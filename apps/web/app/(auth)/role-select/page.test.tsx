@@ -45,9 +45,9 @@ function renderWithProviders(ui: React.ReactElement) {
 // HELPERS
 // ==========================================
 
-function clickRole(role: 'student' | 'recruiter') {
+async function clickRole(role: 'student' | 'recruiter') {
   const label = role === 'student' ? /i'm a student/i : /i'm a recruiter/i
-  fireEvent.click(screen.getByRole('button', { name: label }))
+  fireEvent.click(await screen.findByRole('button', { name: label }))
 }
 
 // ==========================================
@@ -60,7 +60,7 @@ describe('RoleSelectPage', () => {
     apiFetchMock.mockResolvedValue({ user: { roles: ['student'], hasAccount: false } })
   })
 
-  it('redirects directly to dashboard when user already has an account', async () => {
+  it('redirects directly to dashboard without flashing role cards when user already has an account', async () => {
     apiFetchMock.mockResolvedValue({
       user: {
         roles: ['recruiter'],
@@ -71,15 +71,19 @@ describe('RoleSelectPage', () => {
 
     renderWithProviders(<RoleSelectPage />)
 
+    expect(screen.queryByRole('button', { name: /i'm a student/i })).not.toBeInTheDocument()
+
     await waitFor(() => {
       expect(replaceMock).toHaveBeenCalledWith('/dashboard/recruiter')
     })
+
+    expect(screen.queryByRole('button', { name: /i'm a student/i })).not.toBeInTheDocument()
   })
 
   it('persists the student role before navigating', async () => {
     renderWithProviders(<RoleSelectPage />)
 
-    clickRole('student')
+    await clickRole('student')
 
     await waitFor(() => {
       expect(apiFetchMock).toHaveBeenCalledWith('/api/users/me/role', {
@@ -93,7 +97,7 @@ describe('RoleSelectPage', () => {
   it('persists the recruiter role before navigating', async () => {
     renderWithProviders(<RoleSelectPage />)
 
-    clickRole('recruiter')
+    await clickRole('recruiter')
 
     await waitFor(() => {
       expect(apiFetchMock).toHaveBeenCalledWith('/api/users/me/role', {
@@ -108,7 +112,7 @@ describe('RoleSelectPage', () => {
     apiFetchMock.mockRejectedValue(new ApiError(401, 'Your session has expired.'))
 
     renderWithProviders(<RoleSelectPage />)
-    clickRole('student')
+    await clickRole('student')
 
     await waitFor(() => expect(pushMock).toHaveBeenCalledWith('/login'))
     expect(pushMock).not.toHaveBeenCalledWith('/student')
@@ -118,7 +122,7 @@ describe('RoleSelectPage', () => {
     apiFetchMock.mockRejectedValue(new ApiError(500, 'Something went wrong'))
 
     renderWithProviders(<RoleSelectPage />)
-    clickRole('student')
+    await clickRole('student')
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong')
     expect(pushMock).not.toHaveBeenCalled()
@@ -128,7 +132,7 @@ describe('RoleSelectPage', () => {
     apiFetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
 
     renderWithProviders(<RoleSelectPage />)
-    clickRole('student')
+    await clickRole('student')
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/check your connection/i)
     expect(pushMock).not.toHaveBeenCalled()

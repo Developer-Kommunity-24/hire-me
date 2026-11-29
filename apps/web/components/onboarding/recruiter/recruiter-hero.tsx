@@ -49,7 +49,7 @@ export function RecruiterHero() {
           team, <span className="text-brand">faster.</span>
         </h1>
         <p className="text-text-muted text-xs sm:text-sm font-medium leading-relaxed max-w-[340px]">
-          Create your company profile and start discovering top talent on DK24 CareerLink.
+          Create your company profile and start discovering top talent on DK24 Hire Me.
         </p>
       </div>
     </div>

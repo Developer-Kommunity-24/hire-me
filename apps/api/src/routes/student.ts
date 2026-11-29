@@ -28,7 +28,16 @@ const MAX_LONG_TEXT = 2000 // bio, experienceSummary
 const MAX_SKILL_LENGTH = 100
 const MAX_SKILLS_COUNT = 50
 
-// GPA: accepted as number, numeric string, or null/undefined, and coerced to number | null.
+const MAX_URL_LENGTH = 500
+const DANGEROUS_SCHEME_RE = /^\s*(?:javascript|data|vbscript|file):/i
+
+const safeProfileUrlSchema = z
+  .string()
+  .trim()
+  .max(MAX_URL_LENGTH, `URL must be ${MAX_URL_LENGTH} characters or fewer.`)
+  .refine((val) => !DANGEROUS_SCHEME_RE.test(val), 'Invalid URL scheme.')
+  .nullable()
+  .optional()
 const gpaSchema = z
   .union([z.number(), z.string()])
   .nullable()
@@ -81,9 +90,9 @@ export const updateStudentProfileSchema = z.object({
     .nullable()
     .optional(),
   openToWork: z.boolean().optional(),
-  resumeUrl: z.string().nullable().optional(),
-  githubUrl: z.string().nullable().optional(),
-  linkedinUrl: z.string().nullable().optional(),
+  resumeUrl: safeProfileUrlSchema,
+  githubUrl: safeProfileUrlSchema,
+  linkedinUrl: safeProfileUrlSchema,
   otherLinks: z.record(z.string(), z.unknown()).nullable().optional(),
   phone: z.string().nullable().optional(),
   skills: z
@@ -127,7 +136,7 @@ export const updateStudentProfileSchema = z.object({
     .max(MAX_SHORT_TEXT, `specialization must be ${MAX_SHORT_TEXT} characters or fewer.`)
     .nullable()
     .optional(),
-  portfolioUrl: z.string().nullable().optional(),
+  portfolioUrl: safeProfileUrlSchema,
 })
 
 export type UpdateStudentProfileInput = z.infer<typeof updateStudentProfileSchema>

@@ -21,20 +21,25 @@ export default function RoleSelectPage() {
   const [errorMsg, setErrorMsg] = useState('')
   const containerRef = useRef<HTMLDivElement>(null)
 
+  const redirectTarget =
+    !isAuthLoading && user
+      ? user.hasAccount && user.dashboardUrl
+        ? user.dashboardUrl
+        : user.roles?.includes('recruiter')
+          ? '/dashboard/recruiter'
+          : user.roles?.includes('core_admin')
+            ? '/admin'
+            : user.roles?.includes('club_admin')
+              ? '/student-admin/members'
+              : null
+      : null
+
   // If user already has an account, redirect directly to dashboard
   useEffect(() => {
-    if (isAuthLoading || !user) return
-
-    if (user.hasAccount && user.dashboardUrl) {
-      router.replace(user.dashboardUrl)
-    } else if (user.roles?.includes('recruiter')) {
-      router.replace('/dashboard/recruiter')
-    } else if (user.roles?.includes('core_admin')) {
-      router.replace('/admin')
-    } else if (user.roles?.includes('club_admin')) {
-      router.replace('/student-admin/members')
+    if (redirectTarget) {
+      router.replace(redirectTarget)
     }
-  }, [user, isAuthLoading, router])
+  }, [redirectTarget, router])
 
   // Track mouse coordinates for interactive eye tracking
   const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
@@ -107,6 +112,20 @@ export default function RoleSelectPage() {
   }
 
   const gaze = getGaze()
+
+  // Prevent flashing the role-selection UI while checking auth or redirecting an existing user
+  if (isAuthLoading || redirectTarget) {
+    return (
+      <main className="min-h-screen w-full bg-bg-page text-text-main flex items-center justify-center font-sans">
+        <div className="text-center">
+          <div className="w-8 h-8 border-4 border-brand border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+          <p className="text-sm text-text-muted">
+            {redirectTarget ? 'Redirecting to your dashboard...' : 'Signing you in...'}
+          </p>
+        </div>
+      </main>
+    )
+  }
 
   return (
     <main

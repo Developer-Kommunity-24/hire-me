@@ -36,26 +36,32 @@ export default function LoginPage() {
   const [isRedirecting, setIsRedirecting] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
 
+  const redirectTarget =
+    !isAuthLoading && user
+      ? user.hasAccount && user.dashboardUrl
+        ? user.dashboardUrl
+        : user.roles?.includes('recruiter')
+          ? '/dashboard/recruiter'
+          : user.roles?.includes('core_admin')
+            ? '/admin'
+            : user.roles?.includes('club_admin')
+              ? '/student-admin/members'
+              : null
+      : null
+
   // If user is already authenticated and has an account, navigate directly to dashboard
   useEffect(() => {
-    if (isAuthLoading || !user) return
-
-    if (user.hasAccount && user.dashboardUrl) {
-      router.replace(user.dashboardUrl)
-    } else if (user.roles?.includes('recruiter')) {
-      router.replace('/dashboard/recruiter')
-    } else if (user.roles?.includes('core_admin')) {
-      router.replace('/admin')
-    } else if (user.roles?.includes('club_admin')) {
-      router.replace('/student-admin/members')
+    if (redirectTarget) {
+      router.replace(redirectTarget)
     }
-  }, [user, isAuthLoading, router])
+  }, [redirectTarget, router])
 
   const socialSignInMutation = useSocialSignIn()
 
   const {
     register,
     handleSubmit,
+    clearErrors,
     formState: { errors },
   } = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
@@ -112,6 +118,17 @@ export default function LoginPage() {
         err instanceof Error ? err.message : 'Could not start Google sign-in. Please try again.'
       failWith(message)
     }
+  }
+
+  if (redirectTarget) {
+    return (
+      <main className="min-h-screen w-full bg-bg-page text-text-main flex items-center justify-center font-sans">
+        <div className="text-center">
+          <div className="w-8 h-8 border-4 border-brand border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+          <p className="text-sm text-text-muted">Redirecting to your dashboard...</p>
+        </div>
+      </main>
+    )
   }
 
   return (
@@ -253,6 +270,9 @@ export default function LoginPage() {
                         id="toggle-to-login-btn"
                         onClick={() => {
                           setIsSignUp(false)
+                          clearErrors()
+                          setErrorMsg('')
+                          setState((s) => ({ ...s, isError: false }))
                         }}
                         className="font-semibold text-zinc-900 hover:underline cursor-pointer ml-1"
                       >
@@ -267,6 +287,9 @@ export default function LoginPage() {
                         id="toggle-to-signup-btn"
                         onClick={() => {
                           setIsSignUp(true)
+                          clearErrors()
+                          setErrorMsg('')
+                          setState((s) => ({ ...s, isError: false }))
                         }}
                         className="font-semibold text-zinc-900 hover:underline cursor-pointer ml-1"
                       >
