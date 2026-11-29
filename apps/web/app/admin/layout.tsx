@@ -53,7 +53,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <span className="text-2xl font-black tracking-tight text-emerald-600 font-mono">
               DK24
             </span>
-            <span className="text-xl font-extrabold tracking-tight text-slate-900">CareerLink</span>
+            <span className="text-xl font-extrabold tracking-tight text-slate-900">Hire Me</span>
           </Link>
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-800 border border-purple-200">
             <ShieldCheck className="w-3.5 h-3.5" />

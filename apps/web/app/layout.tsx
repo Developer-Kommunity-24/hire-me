@@ -4,8 +4,8 @@ import { Providers } from './providers'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'CareerLink - DK24 Community',
-  description: 'CareerLink - Hiring platform for DK24 Community students and recruiters.',
+  title: 'Hire Me - DK24 Community',
+  description: 'Hire Me - Hiring platform for DK24 Community students and recruiters.',
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
