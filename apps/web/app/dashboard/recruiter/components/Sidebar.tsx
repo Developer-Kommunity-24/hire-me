@@ -15,7 +15,7 @@ export default function Sidebar({ className }: { className?: string }) {
   return (
     <CommonSidebar
       items={RECRUITER_NAV}
-      brandTitle="CareerLink"
+      brandTitle="Hire Me"
       homeHref="/dashboard/recruiter"
       className={className}
       footerAction={

@@ -22,9 +22,9 @@ import { HeroVisual } from './HeroVisual'
 import { Reveal } from './Reveal'
 
 export const metadata: Metadata = {
-  title: 'DK24 CareerLink — Get hired for what you build',
+  title: 'DK24 Hire Me — Get hired for what you build',
   description:
-    'CareerLink is the hiring platform for the DK24 community. Students showcase real projects and skills; recruiters discover verified talent and track every application.',
+    'Hire Me is the hiring platform for the DK24 community. Students showcase real projects and skills; recruiters discover verified talent and track every application.',
 }
 
 const NAV_LINKS = [
@@ -524,7 +524,7 @@ export default function LandingPage() {
                   Your next opportunity is a sign-in away.
                 </h2>
                 <p className="mt-5 text-base leading-relaxed text-text-main/80 sm:text-lg">
-                  Join the DK24 community on CareerLink.
+                  Join the DK24 community on Hire Me.
                 </p>
                 <div className="mt-9 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center [&>a]:w-full sm:[&>a]:w-auto">
                   <Button asChild size="lg">
@@ -577,7 +577,7 @@ export default function LandingPage() {
               height={288}
               className="-my-5 h-20 w-auto"
             />
-            <p className="text-[11px] text-text-muted">© 2026 DK24 CareerLink</p>
+            <p className="text-[11px] text-text-muted">© 2026 DK24 Hire Me</p>
           </div>
         </div>
       </footer>
