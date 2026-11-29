@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import {
   Briefcase,
   FileText,
@@ -10,12 +10,14 @@ import {
   Menu,
   X,
   CircleHelp,
+  LogOut,
   ShieldCheck,
   Users,
   type LucideIcon,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { authClient } from '@/lib/auth/client'
 import { useAuth } from '@/lib/hooks/use-auth'
 
 export interface NavItem {
@@ -46,9 +48,25 @@ export default function Sidebar({
   footerAction,
 }: CommonSidebarProps) {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [isLoggingOut, setIsLoggingOut] = useState(false)
+  const router = useRouter()
   const currentPath = usePathname()
   const pathname = currentPath || ''
   const { user } = useAuth()
+
+  const handleLogout = async () => {
+    if (isLoggingOut) return
+    setIsLoggingOut(true)
+    try {
+      await authClient.signOut()
+    } catch {
+      // Redirect even if signOut request fails
+    } finally {
+      setMobileOpen(false)
+      router.push('/login')
+      router.refresh()
+    }
+  }
 
   const isClubAdmin = user?.roles?.includes('club_admin') ?? false
   const isCoreAdmin = user?.roles?.includes('core_admin') ?? false
@@ -183,7 +201,17 @@ export default function Sidebar({
             <CircleHelp className="w-4 h-4 text-text-muted shrink-0" />
             <span>Help & Support</span>
           </Link>
-          {footerAction}
+          {footerAction ?? (
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={isLoggingOut}
+              className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 transition-colors active:scale-95 cursor-pointer mt-1 disabled:opacity-50"
+            >
+              <LogOut className="w-4 h-4 shrink-0" />
+              <span>{isLoggingOut ? 'Logging out...' : 'Logout'}</span>
+            </button>
+          )}
         </div>
       </aside>
     </>
