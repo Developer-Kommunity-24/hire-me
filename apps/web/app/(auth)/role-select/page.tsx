@@ -1,11 +1,11 @@
 'use client'
 
 import { motion } from 'motion/react'
-import { ArrowRight, Briefcase, Check, CircleHelp, GraduationCap } from 'lucide-react'
-import Link from 'next/link'
+import { ArrowRight, Briefcase, Check, GraduationCap } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { BrandLogo } from '@/components/common/BrandLogo'
+import { ContactHelpLink } from '@/components/common/ContactHelpLink'
 import { ApiError } from '@/lib/api-client'
 import { useAuth, useSetUserRole } from '@/lib/hooks/use-auth'
 import { type SelfAssignableRole } from '@/lib/schemas/auth.schema'
@@ -137,13 +137,10 @@ export default function RoleSelectPage() {
       <header className="h-16 border-b border-border-subtle bg-card/90 backdrop-blur-md w-full sticky top-0 z-20 shrink-0 font-sans">
         <div className="w-full max-w-[1600px] mx-auto px-6 sm:px-12 md:px-16 lg:px-20 h-full flex items-center justify-between">
           <BrandLogo size="default" />
-          <Link
-            href="/help"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-text-muted hover:text-text-main transition-all px-3 py-1.5 rounded-xl hover:bg-slate-50 border border-transparent hover:border-border-subtle active:scale-95 cursor-pointer"
-          >
-            <CircleHelp className="w-3.5 h-3.5 text-text-muted" />
-            <span>Need Help?</span>
-          </Link>
+          <ContactHelpLink
+            label="Need Help?"
+            className="px-3 py-1.5 rounded-xl hover:bg-slate-50 border border-transparent hover:border-border-subtle active:scale-95"
+          />
         </div>
       </header>
 

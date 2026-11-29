@@ -2,9 +2,10 @@
 
 import React from 'react'
 import Link from 'next/link'
-import { CircleHelp, Users } from 'lucide-react'
+import { Users } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { BrandLogo } from '@/components/common/BrandLogo'
+import { ContactHelpLink } from '@/components/common/ContactHelpLink'
 
 export interface OnboardingHeaderProps {
   className?: string
@@ -41,13 +42,10 @@ export function OnboardingHeader({
           )}
 
           {showHelp && (
-            <Link
-              href="/help"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-text-muted hover:text-text-main transition-all px-3 py-1.5 rounded-xl hover:bg-slate-50 border border-transparent hover:border-border-subtle active:scale-95 cursor-pointer"
-            >
-              <CircleHelp className="w-3.5 h-3.5 text-text-muted" />
-              <span>Need Help?</span>
-            </Link>
+            <ContactHelpLink
+              label="Need Help?"
+              className="px-3 py-1.5 rounded-xl hover:bg-slate-50 border border-transparent hover:border-border-subtle active:scale-95"
+            />
           )}
         </div>
       </div>
