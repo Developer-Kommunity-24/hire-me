@@ -30,7 +30,7 @@ export const requireRecruiterOrAdmin = createMiddleware<
   const db = c.var.db
 
   const [callerUser] = await db
-    .select({ roles: users.roles })
+    .select({ roles: users.roles, fullName: users.fullName, email: users.email })
     .from(users)
     .where(eq(users.id, authUser.id))
     .limit(1)
@@ -40,21 +40,42 @@ export const requireRecruiterOrAdmin = createMiddleware<
   if (isAdmin) {
     const { onBehalfOfRecruiterId } = c.req.valid('json')
 
-    if (!onBehalfOfRecruiterId) {
-      return c.json({ error: 'onBehalfOfRecruiterId is required for core admins' }, 400)
+    if (onBehalfOfRecruiterId) {
+      const [target] = await db
+        .select({ userId: recruiters.userId })
+        .from(recruiters)
+        .where(and(eq(recruiters.userId, onBehalfOfRecruiterId), eq(recruiters.isDeleted, false)))
+        .limit(1)
+
+      if (!target) {
+        return c.json({ error: 'Target recruiter not found' }, 404)
+      }
+
+      c.set('recruiterId', target.userId)
+      return next()
     }
 
-    const [target] = await db
+    const [ownRecruiter] = await db
       .select({ userId: recruiters.userId })
       .from(recruiters)
-      .where(and(eq(recruiters.userId, onBehalfOfRecruiterId), eq(recruiters.isDeleted, false)))
+      .where(and(eq(recruiters.userId, authUser.id), eq(recruiters.isDeleted, false)))
       .limit(1)
 
-    if (!target) {
-      return c.json({ error: 'Target recruiter not found' }, 404)
+    if (!ownRecruiter) {
+      await db
+        .insert(recruiters)
+        .values({
+          userId: authUser.id,
+          companyName: callerUser?.fullName || 'DK24 Admin',
+          companyMail: callerUser?.email || authUser.email,
+        })
+        .onConflictDoUpdate({
+          target: recruiters.userId,
+          set: { isDeleted: false },
+        })
     }
 
-    c.set('recruiterId', target.userId)
+    c.set('recruiterId', authUser.id)
     return next()
   }
 
