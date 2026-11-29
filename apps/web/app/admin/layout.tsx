@@ -13,10 +13,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const isCoreAdmin = user?.roles?.includes('core_admin') ?? false
 
   useEffect(() => {
-    if (!isLoading && user && !isCoreAdmin) {
+    if (!isLoading && !user) {
+      router.replace('/login')
+    } else if (!isLoading && user && !isCoreAdmin) {
       router.replace('/student/jobs')
     }
   }, [user, isLoading, isCoreAdmin, router])
+
+  if (isLoading || !user) {
+    return null
+  }
 
   if (!isLoading && user && !isCoreAdmin) {
     return (

@@ -211,7 +211,7 @@ export default function StudentJobsPage() {
           onSortChange={setSortBy}
         />
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-[240px_1fr]">
+        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[240px_1fr]">
           <JobFilters
             roleType={roleType}
             onRoleTypeChange={setRoleType}
@@ -219,7 +219,7 @@ export default function StudentJobsPage() {
             onWorkModelChange={setWorkModel}
           />
 
-          <section className="space-y-4">
+          <section className="space-y-4 min-w-0">
             <div className="flex items-center justify-between px-1">
               <p className="text-xs font-semibold text-text-muted uppercase tracking-wider">
                 {isFetching
