@@ -16,6 +16,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { BrandLogo } from '@/components/common/BrandLogo'
 import { cn } from '@/lib/utils'
 import { authClient } from '@/lib/auth/client'
 import { useAuth } from '@/lib/hooks/use-auth'
@@ -42,7 +43,6 @@ export interface CommonSidebarProps {
 
 export default function Sidebar({
   items,
-  brandTitle = 'Hire Me',
   homeHref = '/',
   className,
   footerAction,
@@ -136,12 +136,7 @@ export default function Sidebar({
       >
         {/* Brand Logo Header */}
         <div className="flex h-16 items-center justify-between px-6 border-b border-border-subtle shrink-0">
-          <Link href={homeHref} className="flex items-center gap-2 group" aria-label="Hire Me home">
-            <span className="text-2xl font-black tracking-tight text-brand font-mono">DK24</span>
-            <span className="text-xl font-extrabold tracking-tight text-text-main group-hover:text-brand transition-colors">
-              {brandTitle}
-            </span>
-          </Link>
+          <BrandLogo href={homeHref} size="default" />
 
           <div className="lg:hidden">
             <Button

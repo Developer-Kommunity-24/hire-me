@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ShieldCheck, ArrowLeft } from 'lucide-react'
+import { BrandLogo } from '@/components/common/BrandLogo'
 import { useAuth } from '@/lib/hooks/use-auth'
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -49,12 +50,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       {/* Top Admin Navbar */}
       <header className="h-16 bg-white border-b border-slate-200/80 px-6 flex items-center justify-between shrink-0 shadow-xs">
         <div className="flex items-center gap-4">
-          <Link href="/admin" className="flex items-center gap-2">
-            <span className="text-2xl font-black tracking-tight text-emerald-600 font-mono">
-              DK24
-            </span>
-            <span className="text-xl font-extrabold tracking-tight text-slate-900">Hire Me</span>
-          </Link>
+          <BrandLogo href="/admin" size="default" />
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-800 border border-purple-200">
             <ShieldCheck className="w-3.5 h-3.5" />
             Super Admin
