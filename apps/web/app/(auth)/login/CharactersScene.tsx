@@ -230,6 +230,7 @@ export function CharactersScene({ state, onCharacterPoke }: CharactersSceneProps
                   <motion.circle
                     cx={0}
                     cy={0}
+                    initial={{ cx: 0, cy: 0 }}
                     r={pokeId === 'red' ? 6.5 : 4.5}
                     fill="#1E2024"
                     animate={{
@@ -249,6 +250,7 @@ export function CharactersScene({ state, onCharacterPoke }: CharactersSceneProps
                   <motion.circle
                     cx={0}
                     cy={0}
+                    initial={{ cx: 0, cy: 0 }}
                     r={pokeId === 'red' ? 6.5 : 4.5}
                     fill="#1E2024"
                     animate={{
@@ -380,6 +382,7 @@ export function CharactersScene({ state, onCharacterPoke }: CharactersSceneProps
                     <motion.circle
                       cx={0}
                       cy={0}
+                      initial={{ cx: 0, cy: 0 }}
                       r={8}
                       fill="#1E2024"
                       animate={{ cx: gaze.x * 9, cy: gaze.y * 9, scaleY: blink ? 0.1 : 1 }}
@@ -531,6 +534,7 @@ export function CharactersScene({ state, onCharacterPoke }: CharactersSceneProps
                     <motion.circle
                       cx={0}
                       cy={0}
+                      initial={{ cx: 0, cy: 0 }}
                       r={pokeId === 'cyan' ? 6 : 4.5}
                       fill="#1E2024"
                       animate={{ cx: gaze.x * 5, cy: gaze.y * 5, scaleY: blink ? 0.1 : 1 }}
@@ -545,6 +549,7 @@ export function CharactersScene({ state, onCharacterPoke }: CharactersSceneProps
                     <motion.circle
                       cx={0}
                       cy={0}
+                      initial={{ cx: 0, cy: 0 }}
                       r={pokeId === 'cyan' ? 6 : 4.5}
                       fill="#1E2024"
                       animate={{ cx: gaze.x * 5, cy: gaze.y * 5, scaleY: blink ? 0.1 : 1 }}
@@ -707,6 +712,7 @@ export function CharactersScene({ state, onCharacterPoke }: CharactersSceneProps
                         <motion.circle
                           cx={0}
                           cy={0}
+                          initial={{ cx: 0, cy: 0 }}
                           r={4}
                           fill="#1E2024"
                           animate={{ cx: gaze.x * 5, cy: gaze.y * 5, scaleY: blink ? 0.1 : 1 }}
@@ -726,6 +732,7 @@ export function CharactersScene({ state, onCharacterPoke }: CharactersSceneProps
                         <motion.circle
                           cx={0}
                           cy={0}
+                          initial={{ cx: 0, cy: 0 }}
                           r={4}
                           fill="#1E2024"
                           animate={{ cx: gaze.x * 5, cy: gaze.y * 5, scaleY: blink ? 0.1 : 1 }}
@@ -870,6 +877,7 @@ export function CharactersScene({ state, onCharacterPoke }: CharactersSceneProps
                   <motion.circle
                     cx={0}
                     cy={0}
+                    initial={{ cx: 0, cy: 0 }}
                     r={3}
                     fill="#1E2024"
                     animate={{ cx: gaze.x * 3.5, cy: gaze.y * 3.5, scaleY: blink ? 0.1 : 1 }}
@@ -885,6 +893,7 @@ export function CharactersScene({ state, onCharacterPoke }: CharactersSceneProps
                   <motion.circle
                     cx={0}
                     cy={0}
+                    initial={{ cx: 0, cy: 0 }}
                     r={3}
                     fill="#1E2024"
                     animate={{ cx: gaze.x * 3.5, cy: gaze.y * 3.5, scaleY: blink ? 0.1 : 1 }}

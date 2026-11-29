@@ -27,32 +27,46 @@ export interface ApiFetchOptions {
 
 const SESSION_EXPIRED_MESSAGE = 'Your session has expired. Please sign in again.'
 
+let inFlightTokenPromise: Promise<string> | null = null
+
 /**
  * Asks the auth proxy for a JWT the Worker will accept.
  *
- * Neon Auth issues these with a ~15 minute lifetime, so one is fetched per call
- * rather than cached.
+ * Deduplicates concurrent in-flight token requests so parallel hooks on page
+ * load share a single `/api/auth/token` round trip.
  */
 async function fetchAccessToken(): Promise<string> {
-  const response = await fetch('/api/auth/token', {
-    headers: { accept: 'application/json' },
-  })
-
-  if (!response.ok) {
-    throw new ApiError(401, SESSION_EXPIRED_MESSAGE)
+  if (inFlightTokenPromise) {
+    return inFlightTokenPromise
   }
 
-  const payload: unknown = await response.json()
-  const token =
-    typeof payload === 'object' && payload !== null && 'token' in payload
-      ? (payload as { token: unknown }).token
-      : null
+  inFlightTokenPromise = (async () => {
+    const response = await fetch('/api/auth/token', {
+      headers: { accept: 'application/json' },
+    })
 
-  if (typeof token !== 'string' || !token) {
-    throw new ApiError(401, SESSION_EXPIRED_MESSAGE)
+    if (!response.ok) {
+      throw new ApiError(401, SESSION_EXPIRED_MESSAGE)
+    }
+
+    const payload: unknown = await response.json()
+    const token =
+      typeof payload === 'object' && payload !== null && 'token' in payload
+        ? (payload as { token: unknown }).token
+        : null
+
+    if (typeof token !== 'string' || !token) {
+      throw new ApiError(401, SESSION_EXPIRED_MESSAGE)
+    }
+
+    return token
+  })()
+
+  try {
+    return await inFlightTokenPromise
+  } finally {
+    inFlightTokenPromise = null
   }
-
-  return token
 }
 
 /**

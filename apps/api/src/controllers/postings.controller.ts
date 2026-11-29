@@ -80,10 +80,16 @@ function buildWhereConditions(filters: PostingFilters) {
     or(isNull(postings.deadline), gte(postings.deadline, today)),
   ]
 
-  // Text search — ilike on title OR description
+  // Text search — ilike on title, description, OR company name
   if (filters.q) {
     const pattern = `%${filters.q}%`
-    conditions.push(or(ilike(postings.title, pattern), ilike(postings.description, pattern))!)
+    conditions.push(
+      or(
+        ilike(postings.title, pattern),
+        ilike(postings.description, pattern),
+        ilike(recruiters.companyName, pattern),
+      )!,
+    )
   }
 
   // Stack filter — array overlap: posting.stack && ARRAY[...requested tags]
