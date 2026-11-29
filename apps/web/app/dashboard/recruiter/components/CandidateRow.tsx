@@ -28,6 +28,8 @@ export default function CandidateRow({
         <div className="shrink-0">
           <UserAvatar
             name={candidate.name}
+            userId={candidate.studentId || candidate.id}
+            email={candidate.email}
             size="40"
             round={false}
             className="rounded-xl shadow-xs"

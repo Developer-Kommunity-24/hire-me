@@ -67,6 +67,9 @@ export default function ProfileHeader({ profile }: { profile: ProfileData }) {
           <figure className="relative shrink-0">
             <UserAvatar
               name={profile.name}
+              userId={profile.id}
+              email={profile.email}
+              photoUrl={profile.photoUrl}
               size={AVATAR_SIZE}
               className="ring-4 ring-card shadow-md"
               round

@@ -8,6 +8,7 @@ import { BrandLogo } from './BrandLogo'
 import NotificationsPopover from './NotificationsPopover'
 import UserAvatar from '@/components/student-profile/UserAvatar'
 import { useOptionalProfile } from '@/components/student-profile/ProfileContext'
+import { useAuth } from '@/lib/hooks/use-auth'
 
 export interface HeaderProps {
   title?: string
@@ -29,6 +30,9 @@ export interface HeaderProps {
   profileHref?: string
   userName?: string
   userInitials?: string
+  userId?: string
+  userEmail?: string
+  userPhotoUrl?: string
   leftAction?: React.ReactNode
   rightAction?: React.ReactNode
   children?: React.ReactNode
@@ -55,17 +59,28 @@ export default function Header({
   profileHref,
   userName,
   userInitials,
+  userId,
+  userEmail,
+  userPhotoUrl,
   leftAction,
   rightAction,
   children,
   className,
 }: HeaderProps) {
   const optionalProfile = useOptionalProfile()
+  const { user } = useAuth()
+
+  const activeUserId = userId || optionalProfile?.profile?.id || user?.id
+
+  const activeEmail = userEmail || optionalProfile?.profile?.email || user?.email
+
+  const activePhotoUrl = userPhotoUrl || optionalProfile?.profile?.photoUrl
 
   const activeName =
     userName ||
     userInitials ||
     optionalProfile?.profile?.name ||
+    user?.name ||
     (role === 'recruiter' ? 'Recruiter' : role === 'admin' ? 'Admin' : 'Student')
 
   const resolvedProfileHref =
@@ -179,14 +194,17 @@ export default function Header({
             {showProfile && (
               <Link
                 href={resolvedProfileHref}
-                className="group relative flex h-9 w-9 items-center justify-center rounded-xl overflow-hidden transition-all shadow-xs active:scale-95 cursor-pointer outline-none ring-2 ring-transparent hover:ring-brand/40"
+                className="group relative flex h-9 w-9 items-center justify-center rounded-full overflow-hidden transition-all shadow-xs active:scale-95 cursor-pointer outline-none ring-2 ring-transparent hover:ring-brand/40"
                 aria-label={`User Profile (${activeName})`}
               >
                 <UserAvatar
                   name={activeName}
+                  userId={activeUserId}
+                  email={activeEmail}
+                  photoUrl={activePhotoUrl}
                   size="36"
-                  round={false}
-                  className="rounded-xl w-9 h-9"
+                  round
+                  className="rounded-full w-9 h-9"
                 />
               </Link>
             )}

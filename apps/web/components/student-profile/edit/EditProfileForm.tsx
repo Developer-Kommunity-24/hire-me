@@ -210,7 +210,10 @@ function EditProfileFormContent({ initialData }: { initialData: FullProfileState
   return (
     <FormProvider {...methods}>
       <Header
-        userName={initialData.profile.name}
+        userName={watchedProfile.name}
+        userId={watchedProfile.id}
+        userEmail={watchedProfile.email}
+        userPhotoUrl={watchedProfile.photoUrl}
         backHref="/student/profile"
         backLabel="Back to Profile"
       />
