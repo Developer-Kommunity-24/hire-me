@@ -19,7 +19,7 @@ import {
 import { useAuth } from '@/lib/hooks/use-auth'
 import { applyToPosting, listMyApplications, ApiError } from '@/lib/applications-api'
 import { showConfetti } from '@/lib/utils/confetti'
-import type { Job } from '../../types/job'
+import type { Job } from '@/app/types/job'
 
 interface ApplyButtonProps {
   job: Job

@@ -245,7 +245,7 @@ export default function RecruiterOnboardingPage() {
     (isAuthLoading || isProfileCheckLoading || isRedirectingToDashboard)
   ) {
     return (
-      <div className="h-screen w-screen bg-bg-page text-text-main flex items-center justify-center font-sans">
+      <div className="h-screen w-screen bg-page text-text-main flex items-center justify-center font-sans">
         <div className="text-center">
           <div className="w-8 h-8 border-4 border-brand border-t-transparent rounded-full animate-spin mx-auto mb-4" />
           <p className="text-sm text-text-muted">
@@ -259,7 +259,7 @@ export default function RecruiterOnboardingPage() {
   }
 
   return (
-    <div className="h-screen w-screen bg-bg-page text-text-main flex flex-col justify-between overflow-hidden font-sans select-none selection:bg-brand/20 selection:text-text-main">
+    <div className="h-screen w-screen bg-page text-text-main flex flex-col justify-between overflow-hidden font-sans select-none selection:bg-brand/20 selection:text-text-main">
       <OnboardingHeader />
 
       <main className="flex-1 w-full flex items-center justify-center px-4 sm:px-8 py-2 z-10 overflow-hidden">

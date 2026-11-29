@@ -1,4 +1,5 @@
 import { apiFetch } from '@/lib/api-client'
+import { formatDate, getInitials } from '@/lib/utils'
 import {
   studentApplicationListSchema,
   type ApplicationStatus,
@@ -285,27 +286,13 @@ export async function fetchStudentApplications(): Promise<StudentApplicationItem
     const normalizedStatus: ApplicationStatus =
       raw.status === 'shortlisted' ? 'interviewing' : (raw.status as ApplicationStatus) || 'applied'
 
-    const appliedDateStr = raw.appliedAt
-      ? new Date(raw.appliedAt).toLocaleDateString('en-US', {
-          month: 'short',
-          day: 'numeric',
-          year: 'numeric',
-        })
-      : 'Recently'
+    const appliedDateStr = raw.appliedAt ? formatDate(raw.appliedAt) || 'Recently' : 'Recently'
 
     return {
       id: raw.id ?? `app-${index}`,
       postingId: raw.postingId ?? raw.posting?.id ?? `post-${index}`,
       companyName: compName,
-      companyLogoText:
-        raw.companyLogoText ||
-        compName
-          .split(' ')
-          .map((w) => w[0])
-          .join('')
-          .slice(0, 2)
-          .toUpperCase() ||
-        'CO',
+      companyLogoText: raw.companyLogoText || getInitials(compName, 'CO'),
       companyLogoBg: raw.companyLogoBg || 'bg-slate-100 text-slate-800',
       companyUrl: cleanCompanyUrl,
       roleTitle: raw.roleTitle || raw.posting?.title || 'Open Position',

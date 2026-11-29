@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ExternalLink, FileText, Globe, Link2, Loader2, RefreshCw, Users, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { formatDate } from '@/lib/utils'
 import RecruiterProfileForm from './components/RecruiterProfileForm'
 import CandidateRow from './components/CandidateRow'
 import MetricCard from './components/MetricCard'
@@ -88,11 +89,7 @@ function RecruiterDashboardContent() {
               headline: app.student.headline ?? 'Candidate',
               skills: [],
               status: app.status as CandidateStatus,
-              appliedAt: new Date(app.appliedAt).toLocaleDateString('en-IN', {
-                month: 'short',
-                day: 'numeric',
-                year: 'numeric',
-              }),
+              appliedAt: formatDate(app.appliedAt),
               postingId: posting.id,
               studentId: app.studentId,
               resumeUrl: app.student.resumeUrl,
@@ -177,7 +174,7 @@ function RecruiterDashboardContent() {
   }, [candidatesList, selectedJobFilter])
 
   return (
-    <div className="flex min-h-screen bg-bg-page font-sans">
+    <div className="flex min-h-screen bg-page font-sans">
       <Sidebar />
 
       <div className="min-w-0 flex-1 lg:ml-64 flex flex-col">
@@ -366,7 +363,7 @@ function RecruiterDashboardContent() {
                   {selectedCandidate.skills.map((skill) => (
                     <span
                       key={skill}
-                      className="rounded-md bg-bg-name px-3 py-1 text-xs text-text-muted font-medium"
+                      className="rounded-md bg-page-subtle px-3 py-1 text-xs text-text-muted font-medium"
                     >
                       {skill}
                     </span>

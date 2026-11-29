@@ -3,7 +3,7 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
-import { Job } from '../../types/job'
+import { Job } from '@/app/types/job'
 import { Button } from '@/components/ui/button'
 import { Bookmark, Share2, MapPin, Building2, Briefcase, Globe, IndianRupee } from 'lucide-react'
 import { toast } from 'sonner'
