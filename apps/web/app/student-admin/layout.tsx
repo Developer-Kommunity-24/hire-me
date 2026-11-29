@@ -23,7 +23,7 @@ export default function StudentAdminLayout({ children }: { children: React.React
 
   if (!isLoading && user && !isClubAdmin) {
     return (
-      <div className="min-h-screen bg-bg-page flex items-center justify-center p-4">
+      <div className="min-h-screen bg-page flex items-center justify-center p-4">
         <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-xs max-w-md text-center">
           <h2 className="text-lg font-semibold text-gray-900 mb-2">Access Restricted</h2>
           <p className="text-sm text-gray-600 mb-4">
@@ -43,7 +43,7 @@ export default function StudentAdminLayout({ children }: { children: React.React
 
   return (
     <ProfileProvider>
-      <div className="min-h-screen bg-bg-page flex">
+      <div className="min-h-screen bg-page flex">
         <Sidebar />
         <div className="flex-1 lg:ml-64 flex flex-col min-h-screen">
           <Header />

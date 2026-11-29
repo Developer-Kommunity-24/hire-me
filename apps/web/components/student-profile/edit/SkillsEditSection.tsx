@@ -125,7 +125,7 @@ function SkillCategoryEditor({
   const skillCount = isFieldArrayActive ? skillFields.length : category.skills.length
 
   return (
-    <div className="p-5 rounded-2xl bg-bg-page border border-border-subtle hover:border-border-muted transition-all duration-200 space-y-3.5">
+    <div className="p-5 rounded-2xl bg-page border border-border-subtle hover:border-border-muted transition-all duration-200 space-y-3.5">
       <div className="flex items-center gap-2">
         <CategoryIcon className="w-4 h-4 text-brand-dark" />
         <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider">
@@ -185,7 +185,7 @@ function SkillCategoryEditor({
                 <button
                   type="button"
                   onClick={() => handleStartEdit(sIdx, skill)}
-                  className="h-5 w-5 p-0.5 opacity-60 hover:opacity-100 text-text-muted hover:text-brand-dark hover:bg-bg-page rounded flex items-center justify-center transition-colors"
+                  className="h-5 w-5 p-0.5 opacity-60 hover:opacity-100 text-text-muted hover:text-brand-dark hover:bg-page rounded flex items-center justify-center transition-colors"
                   title="Edit skill"
                   aria-label={`Edit ${skill}`}
                 >
@@ -249,7 +249,7 @@ function SkillCategoryEditor({
                 <button
                   type="button"
                   onClick={() => handleStartEdit(sIdx, skill)}
-                  className="h-5 w-5 p-0.5 opacity-60 hover:opacity-100 text-text-muted hover:text-brand-dark hover:bg-bg-page rounded flex items-center justify-center transition-colors"
+                  className="h-5 w-5 p-0.5 opacity-60 hover:opacity-100 text-text-muted hover:text-brand-dark hover:bg-page rounded flex items-center justify-center transition-colors"
                   title="Edit skill"
                   aria-label={`Edit ${skill}`}
                 >

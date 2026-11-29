@@ -1,4 +1,5 @@
 import { ApiError, apiFetch } from '@/lib/api-client'
+import { formatDate } from '@/lib/utils'
 
 // ---- Types ----
 export type Member = {
@@ -64,9 +65,7 @@ function toMember(api: ApiMember): Member {
     usn: api.usn,
     email: api.email,
     ...(api.isVerified !== undefined ? { isVerified: api.isVerified } : {}),
-    joinedDate: dateStr
-      ? new Date(dateStr).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })
-      : null,
+    joinedDate: dateStr ? formatDate(dateStr, { month: 'long', year: 'numeric' }, 'en-IN') : null,
   }
 }
 
@@ -139,11 +138,15 @@ export async function fetchClubRequests(): Promise<MemberRequest[]> {
     email: r.email,
     usn: r.usn,
     submittedAt: r.submittedAt
-      ? new Date(r.submittedAt).toLocaleDateString('en-IN', {
-          day: 'numeric',
-          month: 'short',
-          year: 'numeric',
-        })
+      ? formatDate(
+          r.submittedAt,
+          {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+          },
+          'en-IN',
+        )
       : null,
     status: r.status,
   }))

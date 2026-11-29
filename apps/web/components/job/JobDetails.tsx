@@ -1,5 +1,5 @@
 import React from 'react'
-import { Job } from '../../types/job'
+import { Job } from '@/app/types/job'
 
 export const JobDetails = ({ job }: { job: Job }) => {
   const aboutRole = job.aboutRole ?? [job.description ?? 'No description provided.']

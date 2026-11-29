@@ -4,11 +4,8 @@ import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { AuthUser } from '@/lib/hooks/use-auth'
 import { ApplyButton } from './ApplyButton'
-import type { Job } from '../../types/job'
+import type { Job } from '@/app/types/job'
 
-// ==========================================
-// MOCKS
-// ==========================================
 const mockPush = vi.fn()
 vi.mock('next/navigation', () => ({
   useRouter: () => ({

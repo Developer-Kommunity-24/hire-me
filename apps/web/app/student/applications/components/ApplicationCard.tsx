@@ -17,7 +17,7 @@ import { formatEmploymentType, formatWorkArrangement } from '@/lib/student-appli
 import { ApplicationStatusBadge } from './ApplicationStatusBadge'
 import { MilestoneStepper } from './MilestoneStepper'
 import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
+import { cn, formatDate } from '@/lib/utils'
 
 interface ApplicationCardProps {
   application: StudentApplicationItem
@@ -43,11 +43,7 @@ export function ApplicationCard({
     }
   }
 
-  const formattedAppliedDate = new Date(application.appliedAt).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  })
+  const formattedAppliedDate = formatDate(application.appliedAt)
 
   return (
     <article

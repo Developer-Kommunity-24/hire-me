@@ -13,12 +13,12 @@ export function Dk24VerifiedIcon({ className = 'w-4 h-4' }: { className?: string
       {/* Scalloped rosette seal */}
       <path
         d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"
-        fill="#48B854"
+        className="fill-brand"
       />
       {/* Checkmark */}
       <path
         d="M8.5 12.5L11 15L16 9"
-        stroke="#ffffff"
+        className="stroke-white"
         strokeWidth="2.4"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -65,7 +65,7 @@ export default function Dk24VerifiedBadge({
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-full font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/80 shadow-2xs',
+        'inline-flex items-center rounded-full font-semibold bg-brand-light text-brand-dark border border-brand/20 shadow-2xs',
         sizeClasses,
         className,
       )}

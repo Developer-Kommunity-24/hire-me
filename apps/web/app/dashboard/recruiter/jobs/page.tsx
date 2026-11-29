@@ -174,7 +174,7 @@ export default function JobPostingsPage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-bg-page">
+    <div className="flex min-h-screen bg-page">
       <Sidebar />
 
       <div className="min-w-0 flex-1 lg:ml-64 flex flex-col">

@@ -185,7 +185,7 @@ export default function StudentOnboardingPage() {
     <div
       ref={containerRef}
       onMouseMove={handleMouseMove}
-      className="h-screen w-screen bg-bg-page text-text-main flex flex-col justify-between overflow-hidden font-sans select-none selection:bg-brand/20 selection:text-text-main"
+      className="h-screen w-screen bg-page text-text-main flex flex-col justify-between overflow-hidden font-sans select-none selection:bg-brand/20 selection:text-text-main"
     >
       {/* Top Header Bar */}
       <OnboardingHeader />

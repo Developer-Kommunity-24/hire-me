@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useMemo } from 'react'
-import { cn } from '@/lib/utils'
+import { cn, getInitials as baseGetInitials } from '@/lib/utils'
 import type { UserAvatarProps } from './types'
 
 export interface AnimalAvatarOption {
@@ -23,11 +23,7 @@ export const ANIMAL_AVATARS: AnimalAvatarOption[] = [
 ]
 
 export function getInitials(name?: string): string {
-  if (!name || !name.trim()) return 'U'
-  const parts = name.trim().split(/\s+/).filter(Boolean)
-  if (parts.length === 0) return 'U'
-  if (parts.length === 1) return parts[0]!.charAt(0).toUpperCase()
-  return (parts[0]!.charAt(0) + parts[parts.length - 1]!.charAt(0)).toUpperCase()
+  return baseGetInitials(name, 'U')
 }
 
 function hashString(str: string): number {

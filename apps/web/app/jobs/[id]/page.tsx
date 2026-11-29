@@ -1,9 +1,9 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
-import { JobHeader } from '../../components/job/JobHeader'
-import { JobDetails } from '../../components/job/JobDetails'
-import { JobSidebar } from '../../components/job/JobSidebar'
+import { JobHeader } from '@/components/job/JobHeader'
+import { JobDetails } from '@/components/job/JobDetails'
+import { JobSidebar } from '@/components/job/JobSidebar'
 import { getJobServer } from './get-job'
 
 interface PageProps {

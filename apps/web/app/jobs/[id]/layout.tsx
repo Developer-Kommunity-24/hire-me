@@ -1,5 +1,5 @@
 import { Metadata } from 'next'
-import { AppLayout } from '../../components/layout/AppLayout'
+import { AppLayout } from '@/components/layout/AppLayout'
 import { getJobServer } from './get-job'
 
 interface Props {

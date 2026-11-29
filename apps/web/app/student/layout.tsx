@@ -6,7 +6,7 @@ import Footer from '@/components/student-profile/Footer'
 export default function StudentLayout({ children }: { children: ReactNode }) {
   return (
     <ProfileProvider>
-      <div className="min-h-screen bg-bg-page flex">
+      <div className="min-h-screen bg-page flex">
         <Sidebar />
         <div className="flex-1 lg:ml-64 flex flex-col min-h-screen">
           <div className="flex-1 flex flex-col">{children}</div>
