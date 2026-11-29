@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { CheckCircle2, ExternalLink, Loader2, Send } from 'lucide-react'
@@ -30,9 +30,14 @@ export function ApplyButton({ job }: ApplyButtonProps) {
   const queryClient = useQueryClient()
   const { user, isLoading: isAuthLoading } = useAuth()
 
+  const [isMounted, setIsMounted] = useState(false)
   const [isOpen, setIsOpen] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [hasAppliedLocally, setHasAppliedLocally] = useState(false)
+
+  useEffect(() => {
+    setIsMounted(true)
+  }, [])
 
   // Query student's applications to determine if they already applied to this posting
   const { data: myApplications, isLoading: isAppsLoading } = useQuery({
@@ -102,7 +107,7 @@ export function ApplyButton({ job }: ApplyButtonProps) {
     }
   }
 
-  if (isAppsLoading && !hasAppliedLocally) {
+  if (isMounted && isAppsLoading && !hasAppliedLocally) {
     return (
       <Button disabled variant="outline">
         <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />

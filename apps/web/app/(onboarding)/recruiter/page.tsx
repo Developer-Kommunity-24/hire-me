@@ -58,7 +58,7 @@ export default function RecruiterOnboardingPage() {
   }, [])
 
   // Check whether a recruiter profile already exists on the backend to avoid re-onboarding
-  const { data: profileCheck } = useQuery({
+  const { data: profileCheck, isLoading: isProfileCheckLoading } = useQuery({
     queryKey: [...ONBOARDING_QUERY_KEYS.recruiterProfileCheck, user?.id],
     queryFn: async () => {
       try {
@@ -236,13 +236,23 @@ export default function RecruiterOnboardingPage() {
 
   const isSaving = createRecruiterMutation.isPending
 
-  // Prevent flash while authenticating
-  if (!isCompleted && !isSaving && isAuthLoading) {
+  const isRedirectingToDashboard = Boolean(profileCheck?.recruiter)
+
+  // Prevent flash while authenticating, checking existing profile, or redirecting
+  if (
+    !isCompleted &&
+    !isSaving &&
+    (isAuthLoading || isProfileCheckLoading || isRedirectingToDashboard)
+  ) {
     return (
       <div className="h-screen w-screen bg-bg-page text-text-main flex items-center justify-center font-sans">
         <div className="text-center">
           <div className="w-8 h-8 border-4 border-brand border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-sm text-text-muted">Loading your profile...</p>
+          <p className="text-sm text-text-muted">
+            {isRedirectingToDashboard
+              ? 'Redirecting to your dashboard...'
+              : 'Loading your profile...'}
+          </p>
         </div>
       </div>
     )

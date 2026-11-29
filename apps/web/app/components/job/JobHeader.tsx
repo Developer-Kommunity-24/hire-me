@@ -5,7 +5,7 @@
 import React, { useState, useEffect } from 'react'
 import { Job } from '../../types/job'
 import { Button } from '@/components/ui/button'
-import { Bookmark, Share2, MapPin, Building2 } from 'lucide-react'
+import { Bookmark, Share2, MapPin, Building2, Briefcase, Globe, IndianRupee } from 'lucide-react'
 import { toast } from 'sonner'
 import { ApplyButton } from './ApplyButton'
 
@@ -60,7 +60,7 @@ export const JobHeader = ({ job }: { job: Job }) => {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">{job.title}</h1>
-          <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-2 text-sm text-muted-foreground">
             {job.company && (
               <span className="flex items-center gap-1">
                 <Building2 className="w-4 h-4" />
@@ -71,6 +71,24 @@ export const JobHeader = ({ job }: { job: Job }) => {
               <span className="flex items-center gap-1">
                 <MapPin className="w-4 h-4" />
                 {job.location}
+              </span>
+            )}
+            {job.type && (
+              <span className="inline-flex items-center gap-1 rounded-md bg-page-subtle px-2.5 py-0.5 text-xs font-medium text-text-main">
+                <Briefcase className="w-3.5 h-3.5 text-text-muted" />
+                {job.type}
+              </span>
+            )}
+            {job.category && (
+              <span className="inline-flex items-center gap-1 rounded-md bg-page-subtle px-2.5 py-0.5 text-xs font-medium text-text-main">
+                <Globe className="w-3.5 h-3.5 text-text-muted" />
+                {job.category}
+              </span>
+            )}
+            {job.salaryRange && (
+              <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200/70 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                <IndianRupee className="w-3.5 h-3.5" />
+                {job.salaryRange}
               </span>
             )}
           </div>

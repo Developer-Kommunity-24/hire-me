@@ -228,6 +228,7 @@ function EditProfileFormContent({ initialData }: { initialData: FullProfileState
 
               <div className="flex items-center gap-3">
                 <Button
+                  type="button"
                   onClick={handleCancel}
                   variant="secondary"
                   size="default"

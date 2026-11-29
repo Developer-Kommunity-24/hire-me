@@ -83,7 +83,7 @@ export default function LandingPage() {
             {/* Right: Visual Showcase */}
             <div className="relative h-[420px] lg:h-[460px] w-full hidden lg:block select-none">
               {/* Dark container with DK24 branding */}
-              <div className="absolute right-12 top-4 w-[280px] h-[380px] bg-action-dark rounded-3xl p-6 flex flex-col justify-between shadow-2xl border border-neutral-800 z-10">
+              <div className="absolute right-24 top-2 w-[280px] h-[360px] bg-action-dark rounded-3xl p-6 flex flex-col justify-between shadow-2xl border border-neutral-800 z-10">
                 <div className="flex items-center justify-between">
                   <span className="text-xl font-black font-mono text-brand">DK24</span>
                   <span className="w-2.5 h-2.5 rounded-full bg-brand animate-pulse" />
@@ -100,12 +100,12 @@ export default function LandingPage() {
 
                 <div className="pt-4 border-t border-neutral-800 flex items-center justify-between text-xs text-neutral-400">
                   <span>DK24 Community</span>
-                  <span className="text-brand font-bold">&check; Verified</span>
+                  <span className="text-brand font-bold">✓ Verified</span>
                 </div>
               </div>
 
               {/* Floating Talent Preview Card */}
-              <div className="absolute right-[-10px] bottom-6 w-[240px] bg-card rounded-2xl p-4 shadow-xl border border-border-subtle z-20">
+              <div className="absolute right-0 bottom-2 w-[240px] bg-card rounded-2xl p-4 shadow-xl border border-border-subtle z-20">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-brand-light text-brand-dark flex items-center justify-center font-bold text-sm">
                     AC
