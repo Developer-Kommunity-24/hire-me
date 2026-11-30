@@ -4,8 +4,8 @@ import { Briefcase, Search, Sparkles, UserCheck, Users } from 'lucide-react'
 
 export function RecruiterHero() {
   return (
-    <div className="lg:col-span-5 bg-gradient-to-b from-surface-hero-start to-surface-hero-end border-b lg:border-b-0 lg:border-r border-border-subtle/50 p-6 sm:p-8 lg:p-10 flex flex-col justify-between h-full relative overflow-hidden">
-      <div className="w-full flex flex-col items-center justify-center py-6 select-none relative">
+    <div className="lg:col-span-5 bg-gradient-to-b from-surface-hero-start to-surface-hero-end border-b lg:border-b-0 lg:border-r border-border-subtle/50 p-5 sm:p-8 lg:p-10 flex flex-col justify-between lg:h-full relative overflow-hidden">
+      <div className="w-full hidden sm:flex flex-col items-center justify-center py-4 lg:py-6 select-none relative">
         <div className="absolute inset-0 bg-brand/10 blur-3xl rounded-full max-w-[280px] mx-auto pointer-events-none" />
 
         <div className="relative z-10 w-full max-w-[320px] bg-card/90 backdrop-blur-md rounded-2xl p-5 border border-border-subtle shadow-[0_10px_30px_-5px_rgba(0,0,0,0.08)] space-y-3.5">

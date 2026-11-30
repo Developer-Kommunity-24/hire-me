@@ -166,11 +166,11 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Tab Controls */}
-        <div className="flex bg-slate-200/80 p-1 rounded-xl self-start sm:self-auto">
+        <div className="grid grid-cols-3 sm:flex w-full sm:w-auto bg-slate-200/80 p-1 rounded-xl">
           <button
             type="button"
             onClick={() => setActiveTab('admins')}
-            className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+            className={`px-2 sm:px-4 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap text-center transition-all ${
               activeTab === 'admins'
                 ? 'bg-white text-slate-900 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
@@ -181,7 +181,7 @@ export default function AdminDashboardPage() {
           <button
             type="button"
             onClick={() => setActiveTab('clubs')}
-            className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+            className={`px-2 sm:px-4 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap text-center transition-all ${
               activeTab === 'clubs'
                 ? 'bg-white text-slate-900 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
@@ -192,7 +192,7 @@ export default function AdminDashboardPage() {
           <button
             type="button"
             onClick={() => setActiveTab('overview')}
-            className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+            className={`px-2 sm:px-4 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap text-center transition-all ${
               activeTab === 'overview'
                 ? 'bg-white text-slate-900 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
@@ -276,7 +276,7 @@ export default function AdminDashboardPage() {
                   {stats.applicationsByStatus?.accepted ?? 0}
                 </span>
               </div>
-              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200">
+              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 col-span-2 sm:col-span-1">
                 <span className="text-xs text-rose-700 block">Rejected</span>
                 <span className="text-lg font-bold text-rose-900">
                   {stats.applicationsByStatus?.rejected ?? 0}
@@ -291,7 +291,7 @@ export default function AdminDashboardPage() {
       {activeTab === 'admins' && (
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="relative max-w-sm w-full">
+            <div className="relative w-full sm:max-w-sm">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
               <input
                 type="text"
@@ -302,14 +302,16 @@ export default function AdminDashboardPage() {
               />
             </div>
 
-            <Button onClick={() => setIsAppointOpen(true)}>
-              <Plus className="w-4 h-4" />
-              <span>Appoint Student Admin</span>
-            </Button>
+            <div className="[&>button]:w-full sm:[&>button]:w-auto">
+              <Button onClick={() => setIsAppointOpen(true)}>
+                <Plus className="w-4 h-4" />
+                <span>Appoint Student Admin</span>
+              </Button>
+            </div>
           </div>
 
           <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-            <div className="p-5 border-b border-slate-200/80">
+            <div className="p-4 sm:p-5 border-b border-slate-200/80">
               <h2 className="text-base font-semibold text-slate-900">
                 Assigned Club Administrators
               </h2>
@@ -319,8 +321,8 @@ export default function AdminDashboardPage() {
               </p>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-sm">
-                <thead>
+              <table className="block md:table w-full text-left border-collapse text-sm">
+                <thead className="hidden md:table-header-group">
                   <tr className="border-b border-slate-200 bg-slate-50/75 text-xs font-semibold text-slate-600">
                     <th className="py-3 px-4">Student Name</th>
                     <th className="py-3 px-4">Email</th>
@@ -328,31 +330,44 @@ export default function AdminDashboardPage() {
                     <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="block md:table-row-group divide-y divide-slate-100">
                   {isLoadingAdmins ? (
-                    <tr>
-                      <td colSpan={4} className="py-8 text-center text-slate-500">
+                    <tr className="block md:table-row">
+                      <td
+                        colSpan={4}
+                        className="block md:table-cell py-8 px-4 text-center text-slate-500"
+                      >
                         Loading administrators…
                       </td>
                     </tr>
                   ) : filteredAdmins.length === 0 ? (
-                    <tr>
-                      <td colSpan={4} className="py-8 text-center text-slate-500">
+                    <tr className="block md:table-row">
+                      <td
+                        colSpan={4}
+                        className="block md:table-cell py-8 px-4 text-center text-slate-500"
+                      >
                         No student administrators assigned yet. Click &ldquo;Appoint Student
                         Admin&rdquo; above.
                       </td>
                     </tr>
                   ) : (
                     filteredAdmins.map((item) => (
-                      <tr key={item.userId} className="hover:bg-slate-50/60 transition-colors">
-                        <td className="py-3 px-4 font-medium text-slate-900">{item.userName}</td>
-                        <td className="py-3 px-4 text-slate-600">{item.userEmail}</td>
-                        <td className="py-3 px-4">
+                      <tr
+                        key={item.userId}
+                        className="relative flex flex-col gap-1.5 p-4 pr-12 md:table-row md:p-0 hover:bg-slate-50/60 transition-colors"
+                      >
+                        <td className="block md:table-cell md:py-3 md:px-4 font-medium text-slate-900">
+                          {item.userName}
+                        </td>
+                        <td className="block md:table-cell md:py-3 md:px-4 text-xs sm:text-sm text-slate-600 break-all">
+                          {item.userEmail}
+                        </td>
+                        <td className="block md:table-cell md:py-3 md:px-4 pt-1 md:pt-3">
                           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                             {item.clubName}
                           </span>
                         </td>
-                        <td className="py-3 px-4 text-right">
+                        <td className="block md:table-cell md:py-3 md:px-4 md:text-right absolute top-3 right-3 md:static">
                           <button
                             type="button"
                             onClick={() => setPendingRevokeAdmin(item)}
@@ -375,51 +390,65 @@ export default function AdminDashboardPage() {
       {/* Tab: Clubs Management */}
       {activeTab === 'clubs' && (
         <div className="space-y-4">
-          <div className="flex justify-between items-center">
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
             <h2 className="text-base font-semibold text-slate-900">Campus Clubs Directory</h2>
-            <Button onClick={() => setIsCreateClubOpen(true)}>
-              <Plus className="w-4 h-4" />
-              <span>Create New Club</span>
-            </Button>
+            <div className="[&>button]:w-full sm:[&>button]:w-auto">
+              <Button onClick={() => setIsCreateClubOpen(true)}>
+                <Plus className="w-4 h-4" />
+                <span>Create New Club</span>
+              </Button>
+            </div>
           </div>
 
           <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-            <table className="w-full text-left border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/75 text-xs font-semibold text-slate-600">
-                  <th className="py-3 px-4">Club Name</th>
-                  <th className="py-3 px-4">Slug</th>
-                  <th className="py-3 px-4">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {clubs.length === 0 ? (
-                  <tr>
-                    <td colSpan={3} className="py-8 text-center text-slate-500">
-                      No clubs found.
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="block md:table w-full text-left border-collapse text-sm">
+                <thead className="hidden md:table-header-group">
+                  <tr className="border-b border-slate-200 bg-slate-50/75 text-xs font-semibold text-slate-600">
+                    <th className="py-3 px-4">Club Name</th>
+                    <th className="py-3 px-4">Slug</th>
+                    <th className="py-3 px-4">Status</th>
                   </tr>
-                ) : (
-                  clubs.map((club) => (
-                    <tr key={club.id} className="hover:bg-slate-50/60 transition-colors">
-                      <td className="py-3 px-4 font-medium text-slate-900">{club.name}</td>
-                      <td className="py-3 px-4 font-mono text-xs text-slate-500">{club.slug}</td>
-                      <td className="py-3 px-4">
-                        <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${
-                            club.isActive
-                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                              : 'bg-slate-100 text-slate-500 border border-slate-200'
-                          }`}
-                        >
-                          {club.isActive ? 'Active' : 'Inactive'}
-                        </span>
+                </thead>
+                <tbody className="block md:table-row-group divide-y divide-slate-100">
+                  {clubs.length === 0 ? (
+                    <tr className="block md:table-row">
+                      <td
+                        colSpan={3}
+                        className="block md:table-cell py-8 px-4 text-center text-slate-500"
+                      >
+                        No clubs found.
                       </td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+                  ) : (
+                    clubs.map((club) => (
+                      <tr
+                        key={club.id}
+                        className="flex flex-wrap items-center justify-between gap-2 p-4 md:table-row md:p-0 hover:bg-slate-50/60 transition-colors"
+                      >
+                        <td className="block md:table-cell md:py-3 md:px-4 font-medium text-slate-900 w-full md:w-auto">
+                          {club.name}
+                        </td>
+                        <td className="block md:table-cell md:py-3 md:px-4 font-mono text-xs text-slate-500 break-all">
+                          {club.slug}
+                        </td>
+                        <td className="block md:table-cell md:py-3 md:px-4">
+                          <span
+                            className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${
+                              club.isActive
+                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                : 'bg-slate-100 text-slate-500 border border-slate-200'
+                            }`}
+                          >
+                            {club.isActive ? 'Active' : 'Inactive'}
+                          </span>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}

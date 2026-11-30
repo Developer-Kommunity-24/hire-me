@@ -50,7 +50,7 @@ export function Pagination({
 
   return (
     <div className="flex flex-col sm:flex-row items-center justify-between gap-4 py-4 px-2 border-t border-slate-200/80 text-sm">
-      <div className="flex items-center gap-3 text-slate-500">
+      <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 text-slate-500">
         <span data-testid="pagination-summary">
           Showing <strong>{start}</strong>–<strong>{end}</strong> of <strong>{totalItems}</strong>{' '}
           applications
@@ -75,16 +75,19 @@ export function Pagination({
         )}
       </div>
 
-      <nav aria-label="Pagination Navigation" className="flex items-center gap-1.5">
+      <nav
+        aria-label="Pagination Navigation"
+        className="flex flex-wrap items-center justify-center gap-1.5"
+      >
         <button
           type="button"
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage <= 1}
           aria-label="Previous page"
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100 active:scale-95 transition-all shadow-xs cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100 active:scale-95 transition-all shadow-xs cursor-pointer"
         >
           <ChevronLeft className="w-3.5 h-3.5" />
-          <span>Previous</span>
+          <span className="hidden sm:inline">Previous</span>
         </button>
 
         <div className="flex items-center gap-1">
@@ -123,9 +126,9 @@ export function Pagination({
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage >= totalPages}
           aria-label="Next page"
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100 active:scale-95 transition-all shadow-xs cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100 active:scale-95 transition-all shadow-xs cursor-pointer"
         >
-          <span>Next</span>
+          <span className="hidden sm:inline">Next</span>
           <ChevronRight className="w-3.5 h-3.5" />
         </button>
       </nav>

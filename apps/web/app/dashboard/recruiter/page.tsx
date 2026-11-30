@@ -180,14 +180,14 @@ function RecruiterDashboardContent() {
       <div className="min-w-0 flex-1 lg:ml-64 flex flex-col">
         <Topbar />
 
-        <main className="p-6 lg:p-8 max-w-7xl mx-auto">
+        <main className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
           {/* Header & Company Title */}
           <div className="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
               <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-brand">
                 Recruiter Dashboard
               </p>
-              <h1 className="text-3xl font-bold tracking-tight text-text-main">
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-main">
                 Welcome back{profile?.companyName ? `, ${profile.companyName}` : ''}!
               </h1>
               <p className="mt-1 text-text-muted">
@@ -195,7 +195,7 @@ function RecruiterDashboardContent() {
               </p>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <Button asChild variant="outline" size="sm">
                 <Link href="/dashboard/recruiter/candidates">
                   <Users className="w-3.5 h-3.5 mr-1.5" />

@@ -144,7 +144,7 @@ export default function LoginPage() {
         {/* Left Pane: Characters Scene */}
         <section
           id="characters-pane"
-          className="w-full md:w-[48%] lg:w-1/2 min-h-[380px] sm:min-h-[440px] md:min-h-[560px] bg-stage flex shrink-0"
+          className="w-full md:w-[48%] lg:w-1/2 h-[260px] sm:h-[340px] md:h-auto md:min-h-[560px] bg-stage flex shrink-0"
         >
           <CharactersScene state={state} />
         </section>

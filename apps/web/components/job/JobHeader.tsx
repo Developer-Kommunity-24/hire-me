@@ -98,14 +98,14 @@ export const JobHeader = ({ job }: { job: Job }) => {
         <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
           <ApplyButton job={job} />
 
-          <div className="flex-1 sm:flex-initial">
+          <div className="flex-1 sm:flex-initial [&>button]:w-full sm:[&>button]:w-auto">
             <Button variant={isSaved ? 'default' : 'outline'} onClick={handleToggleSave}>
               <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
               {isSaved ? 'Saved' : 'Save'}
             </Button>
           </div>
 
-          <div className="flex-1 sm:flex-initial">
+          <div className="flex-1 sm:flex-initial [&>button]:w-full sm:[&>button]:w-auto">
             <Button variant="outline" onClick={handleShare}>
               <Share2 className="w-4 h-4" />
               {copied ? 'Copied!' : 'Share'}

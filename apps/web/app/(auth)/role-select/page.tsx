@@ -131,11 +131,11 @@ export default function RoleSelectPage() {
     <main
       ref={containerRef}
       onMouseMove={handleMouseMove}
-      className="min-h-screen w-full bg-card flex flex-col justify-between select-none font-['Plus_Jakarta_Sans',sans-serif] relative overflow-hidden"
+      className="min-h-screen w-full bg-card flex flex-col justify-between select-none font-['Plus_Jakarta_Sans',sans-serif] relative overflow-x-clip"
     >
       {/* Top Header */}
       <header className="h-16 border-b border-border-subtle bg-card/90 backdrop-blur-md w-full sticky top-0 z-20 shrink-0 font-sans">
-        <div className="w-full max-w-[1600px] mx-auto px-6 sm:px-12 md:px-16 lg:px-20 h-full flex items-center justify-between">
+        <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-12 md:px-16 lg:px-20 h-full flex items-center justify-between">
           <BrandLogo size="default" />
           <ContactHelpLink
             label="Need Help?"
@@ -145,7 +145,7 @@ export default function RoleSelectPage() {
       </header>
 
       {/* Main Content Area */}
-      <div className="flex-1 w-full flex items-center justify-center px-6 sm:px-12 md:px-16 lg:px-20 py-4 sm:py-8 z-10">
+      <div className="flex-1 w-full flex items-center justify-center px-4 sm:px-12 md:px-16 lg:px-20 py-4 sm:py-8 z-10">
         <div className="w-full max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 xl:gap-24 items-center justify-between">
           {/* Left Column: Role Selection */}
           <div className="lg:col-span-6 xl:col-span-6 flex flex-col justify-center max-w-[620px]">
@@ -272,7 +272,7 @@ export default function RoleSelectPage() {
           </div>
 
           {/* Right Column: Exact Vector 3D Scene */}
-          <div className="lg:col-span-6 xl:col-span-6 relative flex items-center justify-center lg:justify-end select-none min-h-[520px] sm:min-h-[580px]">
+          <div className="lg:col-span-6 xl:col-span-6 relative flex items-center justify-center lg:justify-end select-none min-h-[260px] sm:min-h-[380px] lg:min-h-[580px]">
             <div className="relative w-full max-w-[540px] sm:max-w-[580px] aspect-[520/500] flex items-center justify-center">
               <svg
                 viewBox="0 0 520 500"

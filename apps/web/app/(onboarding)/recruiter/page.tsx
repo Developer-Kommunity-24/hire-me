@@ -259,17 +259,17 @@ export default function RecruiterOnboardingPage() {
   }
 
   return (
-    <div className="h-screen w-screen bg-page text-text-main flex flex-col justify-between overflow-hidden font-sans select-none selection:bg-brand/20 selection:text-text-main">
+    <div className="min-h-screen lg:h-screen w-full bg-page text-text-main flex flex-col justify-between lg:overflow-hidden font-sans select-none selection:bg-brand/20 selection:text-text-main">
       <OnboardingHeader />
 
-      <main className="flex-1 w-full flex items-center justify-center px-4 sm:px-8 py-2 z-10 overflow-hidden">
-        <div className="w-full max-w-6xl h-full max-h-[580px] bg-card rounded-3xl sm:rounded-2xl border border-border-subtle shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+      <main className="flex-1 w-full flex items-center justify-center px-4 sm:px-8 py-4 sm:py-6 lg:py-2 z-10 lg:overflow-hidden">
+        <div className="w-full max-w-6xl lg:h-full lg:max-h-[580px] bg-card rounded-3xl sm:rounded-2xl border border-border-subtle shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
           <RecruiterHero />
 
-          <div className="lg:col-span-7 p-6 sm:p-8 lg:p-9 flex flex-col justify-between h-full overflow-hidden">
+          <div className="lg:col-span-7 p-5 sm:p-8 lg:p-9 flex flex-col justify-between lg:h-full lg:overflow-hidden">
             <RecruiterOnboardingStepper currentStep={step} onStepClick={handleStepClick} />
 
-            <div className="flex-1 py-3 overflow-y-auto">
+            <div className="flex-1 py-3 lg:overflow-y-auto">
               <AnimatePresence mode="wait">
                 {step === FIRST_STEP && (
                   <motion.div
@@ -309,7 +309,7 @@ export default function RecruiterOnboardingPage() {
               </AnimatePresence>
             </div>
 
-            <div className="flex items-center justify-between pt-3 border-t border-border-subtle/50 shrink-0">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-border-subtle/50 shrink-0">
               <Button
                 type="button"
                 variant="outline"

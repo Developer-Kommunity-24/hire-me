@@ -30,11 +30,11 @@ export function OnboardingHeader({
         <BrandLogo size="default" />
 
         {/* Header Actions */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-1 sm:gap-3">
           {showSwitchRole && (
             <Link
               href="/role-select"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-muted hover:text-text-main transition-all px-3 py-1.5 rounded-xl hover:bg-slate-50 border border-transparent hover:border-border-subtle active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-muted hover:text-text-main transition-all px-2 sm:px-3 py-1.5 rounded-xl hover:bg-slate-50 border border-transparent hover:border-border-subtle active:scale-95 cursor-pointer"
             >
               <Users className="w-3.5 h-3.5 text-text-muted" />
               <span>Switch Role</span>
@@ -44,7 +44,8 @@ export function OnboardingHeader({
           {showHelp && (
             <ContactHelpLink
               label="Need Help?"
-              className="px-3 py-1.5 rounded-xl hover:bg-slate-50 border border-transparent hover:border-border-subtle active:scale-95"
+              labelClassName="hidden sm:inline"
+              className="px-2 sm:px-3 py-1.5 rounded-xl hover:bg-slate-50 border border-transparent hover:border-border-subtle active:scale-95"
             />
           )}
         </div>

@@ -180,7 +180,7 @@ export default function JobPostingsPage() {
       <div className="min-w-0 flex-1 lg:ml-64 flex flex-col">
         <Topbar />
 
-        <main className="p-6 lg:p-8">
+        <main className="p-4 sm:p-6 lg:p-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-brand">
@@ -193,7 +193,7 @@ export default function JobPostingsPage() {
               </p>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <Button
                 type="button"
                 variant="outline"
@@ -330,7 +330,7 @@ export default function JobPostingsPage() {
                         ? 'Try adjusting your search or filters.'
                         : 'You haven’t created any job postings yet.'}
                     </p>
-                    <div className="mt-6 flex gap-3">
+                    <div className="mt-6 flex flex-wrap justify-center gap-3">
                       {Boolean(searchQuery || statusFilter !== 'all') && (
                         <Button type="button" variant="outline" onClick={handleResetFilters}>
                           Reset Filters

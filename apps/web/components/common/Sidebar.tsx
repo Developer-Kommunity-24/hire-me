@@ -128,7 +128,7 @@ export default function Sidebar({
       {/* Sidebar Panel */}
       <aside
         className={cn(
-          'fixed left-0 top-0 z-50 flex flex-col w-64 min-h-screen bg-card border-r border-border-subtle transition-transform duration-200 ease-in-out lg:translate-x-0 lg:z-30',
+          'fixed left-0 top-0 z-50 flex flex-col w-64 h-dvh overflow-y-auto bg-card border-r border-border-subtle transition-transform duration-200 ease-in-out lg:translate-x-0 lg:z-30',
           mobileOpen ? 'translate-x-0' : '-translate-x-full',
           className,
         )}

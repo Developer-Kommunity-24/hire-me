@@ -124,11 +124,11 @@ function CandidatesContent() {
       <div className="min-w-0 flex-1 lg:ml-64 flex flex-col">
         <Topbar />
 
-        <main className="p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
+        <main className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-2xl font-bold tracking-tight text-text-main flex items-center gap-2">
                   <Users className="w-6 h-6 text-brand" />
                   Candidate Directory
@@ -287,7 +287,7 @@ function CandidatesContent() {
                       <div>
                         {/* Top Profile Header */}
                         <div className="flex items-start justify-between gap-3">
-                          <div className="flex items-center gap-3">
+                          <div className="flex items-center gap-3 min-w-0">
                             <UserAvatar
                               name={candidate.fullName}
                               userId={candidate.id}

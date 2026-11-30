@@ -164,7 +164,7 @@ export default function LandingPage() {
       <header className="sticky top-0 z-50 w-full border-b border-border-subtle bg-card/85 backdrop-blur-md">
         <nav
           aria-label="Primary"
-          className="mx-auto flex w-full max-w-[1360px] items-center justify-between px-6 py-3.5 md:px-12 lg:px-16"
+          className="mx-auto flex w-full max-w-[1360px] items-center justify-between px-4 py-3.5 sm:px-6 md:px-12 lg:px-16"
         >
           <BrandLogo />
 
@@ -462,7 +462,7 @@ export default function LandingPage() {
 
               <Reveal delay={0.1}>
                 <div className="mx-auto w-full max-w-md rounded-3xl border border-white/10 bg-white/[0.06] p-6 shadow-2xl backdrop-blur-md sm:p-8">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
                       Verification
                     </p>

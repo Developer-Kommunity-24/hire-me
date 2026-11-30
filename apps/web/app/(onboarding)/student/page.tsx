@@ -200,24 +200,24 @@ export default function StudentOnboardingPage() {
     <div
       ref={containerRef}
       onMouseMove={handleMouseMove}
-      className="h-screen w-screen bg-page text-text-main flex flex-col justify-between overflow-hidden font-sans select-none selection:bg-brand/20 selection:text-text-main"
+      className="min-h-screen lg:h-screen w-full bg-page text-text-main flex flex-col justify-between lg:overflow-hidden font-sans select-none selection:bg-brand/20 selection:text-text-main"
     >
       {/* Top Header Bar */}
       <OnboardingHeader />
 
       {/* Main Container Fixed-Height Card */}
-      <main className="flex-1 w-full flex items-center justify-center px-4 sm:px-8 py-2 z-10 overflow-hidden">
-        <div className="w-full max-w-6xl h-full max-h-[580px] bg-card rounded-3xl sm:rounded-2xl border border-border-subtle shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+      <main className="flex-1 w-full flex items-center justify-center px-4 sm:px-8 py-4 sm:py-6 lg:py-2 z-10 lg:overflow-hidden">
+        <div className="w-full max-w-6xl lg:h-full lg:max-h-[580px] bg-card rounded-3xl sm:rounded-2xl border border-border-subtle shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
           {/* LEFT COLUMN: HERO & 3D MASCOT */}
           <StudentMascotHero mousePos={mousePos} blink={blink} />
 
           {/* RIGHT COLUMN: MULTI-STEP WIZARD FORM */}
-          <div className="lg:col-span-7 p-6 sm:p-8 lg:p-9 flex flex-col justify-between h-full overflow-hidden">
+          <div className="lg:col-span-7 p-5 sm:p-8 lg:p-9 flex flex-col justify-between lg:h-full lg:overflow-hidden">
             {/* Top Stepper Indicator */}
             <StudentOnboardingStepper currentStep={step} onStepClick={setStep} />
 
             {/* Scrollable Form Content */}
-            <div className="flex-1 overflow-y-auto py-4 sm:py-5 pr-1 space-y-5 scrollbar-thin">
+            <div className="flex-1 lg:overflow-y-auto py-4 sm:py-5 pr-1 space-y-5 scrollbar-thin">
               <AnimatePresence mode="wait">
                 {/* STEP 1: BASIC INFO */}
                 {step === 1 && (

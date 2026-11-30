@@ -37,7 +37,7 @@ export default function CandidateRow({
         </div>
 
         <div className="min-w-0">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-semibold text-foreground">{candidate.name}</h3>
             {candidate.gradYear && (
               <span className="text-xs text-muted-foreground font-medium">
