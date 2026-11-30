@@ -1,8 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { Bookmark, BriefcaseBusiness, MapPin } from 'lucide-react'
-import { useState } from 'react'
+import { BriefcaseBusiness, MapPin } from 'lucide-react'
 
 export type Job = {
   id: string
@@ -20,8 +19,6 @@ type JobCardProps = {
 }
 
 export default function JobCard({ job }: JobCardProps) {
-  const [bookmarked, setBookmarked] = useState(false)
-
   return (
     <article className="group rounded-2xl border border-border-subtle bg-card p-4 sm:p-5 transition-all hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-lg cursor-pointer">
       <div className="flex items-start justify-between gap-4">
@@ -38,24 +35,6 @@ export default function JobCard({ job }: JobCardProps) {
             <p className="mt-1 text-sm font-medium text-text-muted">{job.company}</p>
           </div>
         </Link>
-
-        <button
-          type="button"
-          onClick={(e) => {
-            e.preventDefault()
-            e.stopPropagation()
-            setBookmarked((current) => !current)
-          }}
-          aria-label={bookmarked ? `Remove ${job.title} bookmark` : `Bookmark ${job.title}`}
-          aria-pressed={bookmarked}
-          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-all active:scale-95 shadow-2xs cursor-pointer ${
-            bookmarked
-              ? 'border-brand bg-brand-light text-brand-dark'
-              : 'border-border-subtle bg-white text-text-muted hover:border-slate-300 hover:bg-slate-50 hover:text-text-main'
-          }`}
-        >
-          <Bookmark className="h-4 w-4" fill={bookmarked ? 'currentColor' : 'none'} />
-        </button>
       </div>
 
       <Link href={`/jobs/${job.id}`} className="block">
