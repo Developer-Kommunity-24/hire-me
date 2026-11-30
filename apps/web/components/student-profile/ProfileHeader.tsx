@@ -63,7 +63,7 @@ export default function ProfileHeader({ profile }: { profile: ProfileData }) {
   return (
     <Card>
       <CardContent>
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
           <figure className="relative shrink-0">
             <UserAvatar
               name={profile.name}
@@ -76,9 +76,9 @@ export default function ProfileHeader({ profile }: { profile: ProfileData }) {
             />
           </figure>
 
-          <div className="flex-1 min-w-0 pt-0.5">
+          <div className="flex-1 min-w-0 w-full pt-0.5">
             <div className="flex flex-wrap items-center gap-2.5 mb-1.5">
-              <h1 className="text-2xl font-extrabold text-text-main tracking-tight leading-tight">
+              <h1 className="text-xl sm:text-2xl font-extrabold text-text-main tracking-tight leading-tight">
                 {profile.name}
               </h1>
               {profile.isVerified && <Dk24VerifiedBadge size="md" label="DK24 Verified" />}
@@ -110,7 +110,7 @@ export default function ProfileHeader({ profile }: { profile: ProfileData }) {
                   <ContactDetail icon={<Mail className="w-3.5 h-3.5 shrink-0" />}>
                     <a
                       href={`mailto:${profile.email}`}
-                      className="hover:text-text-main hover:underline transition-colors"
+                      className="hover:text-text-main hover:underline transition-colors break-all"
                     >
                       {profile.email}
                     </a>
@@ -134,7 +134,7 @@ export default function ProfileHeader({ profile }: { profile: ProfileData }) {
                       href={githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="hover:text-text-main hover:underline transition-colors"
+                      className="hover:text-text-main hover:underline transition-colors break-all"
                     >
                       {profile.github}
                     </a>

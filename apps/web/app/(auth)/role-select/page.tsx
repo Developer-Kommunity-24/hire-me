@@ -1,11 +1,11 @@
 'use client'
 
 import { motion } from 'motion/react'
-import { ArrowRight, Briefcase, Check, CircleHelp, GraduationCap } from 'lucide-react'
-import Link from 'next/link'
+import { ArrowRight, Briefcase, Check, GraduationCap } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { BrandLogo } from '@/components/common/BrandLogo'
+import { ContactHelpLink } from '@/components/common/ContactHelpLink'
 import { ApiError } from '@/lib/api-client'
 import { useAuth, useSetUserRole } from '@/lib/hooks/use-auth'
 import { type SelfAssignableRole } from '@/lib/schemas/auth.schema'
@@ -135,26 +135,24 @@ export default function RoleSelectPage() {
     >
       {/* Top Header */}
       <header className="h-16 border-b border-border-subtle bg-card/90 backdrop-blur-md w-full sticky top-0 z-20 shrink-0 font-sans">
-        <div className="w-full max-w-[1600px] mx-auto px-6 sm:px-12 md:px-16 lg:px-20 h-full flex items-center justify-between">
+        <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-12 md:px-16 lg:px-20 h-full flex items-center justify-between gap-3">
           <BrandLogo size="default" />
-          <Link
-            href="/help"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-text-muted hover:text-text-main transition-all px-3 py-1.5 rounded-xl hover:bg-slate-50 border border-transparent hover:border-border-subtle active:scale-95 cursor-pointer"
-          >
-            <CircleHelp className="w-3.5 h-3.5 text-text-muted" />
-            <span>Need Help?</span>
-          </Link>
+          <ContactHelpLink
+            label="Need Help?"
+            labelClassName="hidden sm:inline"
+            className="px-2.5 sm:px-3 py-1.5 rounded-xl hover:bg-slate-50 border border-transparent hover:border-border-subtle active:scale-95"
+          />
         </div>
       </header>
 
       {/* Main Content Area */}
-      <div className="flex-1 w-full flex items-center justify-center px-6 sm:px-12 md:px-16 lg:px-20 py-4 sm:py-8 z-10">
-        <div className="w-full max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 xl:gap-24 items-center justify-between">
+      <div className="flex-1 w-full flex items-center justify-center px-4 sm:px-12 md:px-16 lg:px-20 py-6 sm:py-8 z-10">
+        <div className="w-full max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 xl:gap-24 items-center justify-between">
           {/* Left Column: Role Selection */}
-          <div className="lg:col-span-6 xl:col-span-6 flex flex-col justify-center max-w-[620px]">
+          <div className="lg:col-span-6 xl:col-span-6 flex flex-col justify-center w-full max-w-[620px] mx-auto lg:mx-0">
             {/* Title */}
             <div className="space-y-2">
-              <h1 className="text-4xl sm:text-5xl md:text-[54px] font-extrabold text-text-main tracking-tight leading-[1.12]">
+              <h1 className="text-3xl sm:text-5xl md:text-[54px] font-extrabold text-text-main tracking-tight leading-[1.12]">
                 Welcome! <span className="inline-block animate-wave origin-bottom-right">👋</span>
                 <br />
                 Choose <span className="text-brand">your role</span>
@@ -194,7 +192,7 @@ export default function RoleSelectPage() {
                 </h3>
 
                 {/* Description */}
-                <p className="text-xs sm:text-sm text-slate-400 mt-2.5 leading-relaxed min-h-[48px]">
+                <p className="text-xs sm:text-sm text-slate-400 mt-2.5 leading-relaxed sm:min-h-[48px]">
                   Find opportunities, showcase your skills, and connect with top companies.
                 </p>
 
@@ -241,7 +239,7 @@ export default function RoleSelectPage() {
                 </h3>
 
                 {/* Description */}
-                <p className="text-xs sm:text-sm text-slate-400 mt-2.5 leading-relaxed min-h-[48px]">
+                <p className="text-xs sm:text-sm text-slate-400 mt-2.5 leading-relaxed sm:min-h-[48px]">
                   Post jobs, discover top campus talent, and build your dream team faster.
                 </p>
 
@@ -275,10 +273,10 @@ export default function RoleSelectPage() {
           </div>
 
           {/* Right Column: Exact Vector 3D Scene */}
-          <div className="lg:col-span-6 xl:col-span-6 relative flex items-center justify-center lg:justify-end select-none min-h-[520px] sm:min-h-[580px]">
-            <div className="relative w-full max-w-[540px] sm:max-w-[580px] aspect-[520/500] flex items-center justify-center">
+          <div className="lg:col-span-6 xl:col-span-6 relative flex items-center justify-center lg:justify-end select-none py-2 lg:min-h-[540px]">
+            <div className="relative w-full max-w-[440px] sm:max-w-[540px] lg:max-w-[580px] aspect-[645/490] flex items-center justify-center">
               <svg
-                viewBox="0 0 520 500"
+                viewBox="0 10 645 490"
                 className="w-full h-full overflow-visible"
                 xmlns="http://www.w3.org/2000/svg"
               >

@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ShieldCheck, ArrowLeft } from 'lucide-react'
+import { BrandLogo } from '@/components/common/BrandLogo'
 import { useAuth } from '@/lib/hooks/use-auth'
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -47,33 +48,29 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
       {/* Top Admin Navbar */}
-      <header className="h-16 bg-white border-b border-slate-200/80 px-6 flex items-center justify-between shrink-0 shadow-xs">
-        <div className="flex items-center gap-4">
-          <Link href="/admin" className="flex items-center gap-2">
-            <span className="text-2xl font-black tracking-tight text-emerald-600 font-mono">
-              DK24
-            </span>
-            <span className="text-xl font-extrabold tracking-tight text-slate-900">Hire Me</span>
-          </Link>
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-800 border border-purple-200">
+      <header className="h-16 bg-white border-b border-slate-200/80 px-3 sm:px-6 flex items-center justify-between gap-2 shrink-0 shadow-xs">
+        <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+          <BrandLogo href="/admin" size="default" />
+          <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-800 border border-purple-200 shrink-0">
             <ShieldCheck className="w-3.5 h-3.5" />
             Super Admin
           </span>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <Link
             href="/student/jobs"
-            className="text-xs font-semibold text-slate-600 hover:text-slate-900 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 transition-colors inline-flex items-center gap-1.5"
+            className="text-xs font-semibold text-slate-600 hover:text-slate-900 px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Go to Student View</span>
+            <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+            <span className="hidden sm:inline">Go to Student View</span>
+            <span className="sm:hidden">Student View</span>
           </Link>
         </div>
       </header>
 
       {/* Main Container */}
-      <main className="flex-1 p-6 md:p-8 max-w-7xl w-full mx-auto">{children}</main>
+      <main className="flex-1 p-4 sm:p-6 md:p-8 max-w-7xl w-full mx-auto">{children}</main>
     </div>
   )
 }

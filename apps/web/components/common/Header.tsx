@@ -2,9 +2,10 @@
 
 import React from 'react'
 import Link from 'next/link'
-import { ArrowLeft, CircleHelp, Search, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, Search, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { BrandLogo } from './BrandLogo'
+import { ContactHelpLink } from './ContactHelpLink'
 import NotificationsPopover from './NotificationsPopover'
 import UserAvatar from '@/components/student-profile/UserAvatar'
 import { useOptionalProfile } from '@/components/student-profile/ProfileContext'
@@ -89,14 +90,14 @@ export default function Header({
   return (
     <header
       className={cn(
-        'h-16 border-b border-border-subtle bg-white/95 backdrop-blur-md px-4 sm:px-6 lg:px-8 flex items-center justify-between shrink-0 sticky top-0 z-20 font-sans',
+        'h-16 border-b border-border-subtle bg-white/95 backdrop-blur-md px-3 sm:px-6 lg:px-8 flex items-center justify-between shrink-0 sticky top-0 z-20 font-sans',
         className,
       )}
     >
       {/* Left Section */}
       <div
         className={cn(
-          'flex items-center gap-3 min-w-0 flex-1',
+          'flex items-center gap-2 sm:gap-3 min-w-0 flex-1',
           hasMobileSidebar && 'pl-11 lg:pl-0',
         )}
       >
@@ -156,7 +157,7 @@ export default function Header({
       </div>
 
       {/* Right Section */}
-      <div className="flex items-center gap-2 sm:gap-3 shrink-0 ml-3">
+      <div className="flex items-center gap-1.5 sm:gap-3 shrink-0 ml-2 sm:ml-3">
         {rightAction !== undefined ? (
           rightAction
         ) : (
@@ -178,13 +179,11 @@ export default function Header({
 
             {/* Need Help? Link */}
             {showHelp && (
-              <Link
-                href="/help"
-                className="text-xs font-medium text-text-muted hover:text-text-main flex items-center gap-1.5 transition-colors px-2 py-1.5 rounded-lg hover:bg-slate-50"
-              >
-                <CircleHelp className="w-4 h-4 text-text-muted" />
-                <span className="hidden md:inline">Need Help?</span>
-              </Link>
+              <ContactHelpLink
+                label="Need Help?"
+                labelClassName="hidden md:inline"
+                className="px-2 py-1.5 rounded-lg hover:bg-slate-50"
+              />
             )}
 
             {/* Notification Bell */}

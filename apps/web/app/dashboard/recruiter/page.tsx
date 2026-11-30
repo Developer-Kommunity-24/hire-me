@@ -180,14 +180,14 @@ function RecruiterDashboardContent() {
       <div className="min-w-0 flex-1 lg:ml-64 flex flex-col">
         <Topbar />
 
-        <main className="p-6 lg:p-8 max-w-7xl mx-auto">
+        <main className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
           {/* Header & Company Title */}
           <div className="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
               <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-brand">
                 Recruiter Dashboard
               </p>
-              <h1 className="text-3xl font-bold tracking-tight text-text-main">
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-main">
                 Welcome back{profile?.companyName ? `, ${profile.companyName}` : ''}!
               </h1>
               <p className="mt-1 text-text-muted">
@@ -195,7 +195,7 @@ function RecruiterDashboardContent() {
               </p>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
               <Button asChild variant="outline" size="sm">
                 <Link href="/dashboard/recruiter/candidates">
                   <Users className="w-3.5 h-3.5 mr-1.5" />
@@ -240,20 +240,22 @@ function RecruiterDashboardContent() {
           <section className="mt-10">
             <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <h2 className="text-2xl font-bold text-text-main">Applicant Pipeline Management</h2>
+                <h2 className="text-xl sm:text-2xl font-bold text-text-main">
+                  Applicant Pipeline Management
+                </h2>
                 <p className="mt-1 text-sm text-text-muted">
                   Review and progress candidates through each stage of your hiring pipeline.
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
                 {/* Filter by Job Posting */}
                 {postings.length > 0 && (
                   <select
                     value={selectedJobFilter}
                     onChange={(e) => setSelectedJobFilter(e.target.value)}
                     aria-label="Filter applicants by job posting"
-                    className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-text-main outline-none focus:border-brand shadow-xs"
+                    className="w-full sm:w-auto max-w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-text-main outline-none focus:border-brand shadow-xs"
                   >
                     <option value="all">All Postings ({candidatesList.length})</option>
                     {postings.map((p) => (
@@ -269,7 +271,7 @@ function RecruiterDashboardContent() {
                   value={sortOrder}
                   onChange={(e) => setSortOrder(e.target.value as 'newest' | 'oldest')}
                   aria-label="Sort applicants by date"
-                  className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-text-main outline-none focus:border-brand shadow-xs"
+                  className="w-full sm:w-auto rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-text-main outline-none focus:border-brand shadow-xs"
                 >
                   <option value="newest">Date Applied (Newest)</option>
                   <option value="oldest">Date Applied (Oldest)</option>
@@ -321,12 +323,14 @@ function RecruiterDashboardContent() {
           onClick={() => setSelectedCandidate(null)}
         >
           <div
-            className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl max-h-[90vh] overflow-y-auto"
+            className="w-full max-w-lg rounded-2xl bg-white p-4 sm:p-6 shadow-xl max-h-[90vh] overflow-y-auto"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="flex items-start justify-between">
-              <div>
-                <h2 className="text-2xl font-bold text-text-main">{selectedCandidate.name}</h2>
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="text-xl sm:text-2xl font-bold text-text-main break-words">
+                  {selectedCandidate.name}
+                </h2>
                 <p className="mt-1 text-text-muted">{selectedCandidate.headline}</p>
                 {selectedCandidate.gradYear && (
                   <p className="text-xs text-text-muted mt-0.5">
@@ -377,7 +381,7 @@ function RecruiterDashboardContent() {
                 Contact & Links
               </p>
               <div className="mt-2 space-y-2 text-sm">
-                <p className="text-text-main">{selectedCandidate.email}</p>
+                <p className="text-text-main break-all">{selectedCandidate.email}</p>
                 <div className="flex flex-wrap gap-3 pt-1">
                   {selectedCandidate.resumeUrl && (
                     <a
@@ -440,7 +444,7 @@ function RecruiterDashboardContent() {
             <h2 className="text-xl font-bold text-text-main">Contact {contactCandidate.name}</h2>
             <p className="mt-2 text-sm text-text-muted">{contactCandidate.email}</p>
 
-            <div className="mt-6 flex gap-3 *:flex-1">
+            <div className="mt-6 flex flex-wrap gap-3 *:flex-1">
               <Button type="button" variant="outline" onClick={() => setContactCandidate(null)}>
                 Cancel
               </Button>

@@ -105,68 +105,72 @@ export default function RequestsTable() {
 
       {/* Table */}
       <div className="w-full bg-white border border-gray-200 rounded-lg overflow-hidden shadow-xs">
-        <table className="w-full border-collapse text-left">
-          <thead>
-            <tr className="border-b border-gray-200 bg-gray-50/50">
-              <th className="py-3 px-4 text-xs font-semibold text-gray-600">Student Name</th>
-              <th className="py-3 px-4 text-xs font-semibold text-gray-600">USN / Roll Number</th>
-              <th className="py-3 px-4 text-xs font-semibold text-gray-600">Email</th>
-              <th className="py-3 px-4 text-xs font-semibold text-gray-600">Submitted Date</th>
-              <th className="py-3 px-4 text-xs font-semibold text-gray-600">Status</th>
-              <th className="py-3 px-4 text-xs font-semibold text-gray-600 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-100">
-            {filteredRequests.map((req) => (
-              <tr key={req.id} className="hover:bg-gray-50/60 transition-colors">
-                <td className="py-3 px-4 text-sm font-medium text-gray-900">{req.name}</td>
-                <td className="py-3 px-4 text-sm font-mono text-gray-600">{req.usn}</td>
-                <td className="py-3 px-4 text-sm text-gray-600">
-                  <a href={`mailto:${req.email}`} className="text-blue-600 hover:underline">
-                    {req.email}
-                  </a>
-                </td>
-                <td className="py-3 px-4 text-sm text-gray-500">{req.submittedAt ?? '—'}</td>
-                <td className="py-3 px-4">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-                    <Clock className="w-3.5 h-3.5 text-amber-600" />
-                    Pending Review
-                  </span>
-                </td>
-                <td className="py-3 px-4 text-right">
-                  <div className="flex items-center justify-end gap-2">
-                    <Button
-                      size="sm"
-                      onClick={() => acceptMutation.mutate(req.id)}
-                      disabled={acceptMutation.isPending || rejectMutation.isPending}
-                      aria-label={`Accept ${req.name}`}
-                    >
-                      <Check className="w-3.5 h-3.5" />
-                      Accept
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => setPendingRejectItem(req)}
-                      disabled={acceptMutation.isPending || rejectMutation.isPending}
-                      aria-label={`Reject ${req.name}`}
-                    >
-                      <X className="w-3.5 h-3.5" />
-                      Reject
-                    </Button>
-                  </div>
-                </td>
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left">
+            <thead>
+              <tr className="border-b border-gray-200 bg-gray-50/50">
+                <th className="py-3 px-4 text-xs font-semibold text-gray-600">Student Name</th>
+                <th className="py-3 px-4 text-xs font-semibold text-gray-600">USN / Roll Number</th>
+                <th className="py-3 px-4 text-xs font-semibold text-gray-600">Email</th>
+                <th className="py-3 px-4 text-xs font-semibold text-gray-600">Submitted Date</th>
+                <th className="py-3 px-4 text-xs font-semibold text-gray-600">Status</th>
+                <th className="py-3 px-4 text-xs font-semibold text-gray-600 text-right">
+                  Actions
+                </th>
               </tr>
-            ))}
-            {filteredRequests.length === 0 && (
-              <tr>
-                <td colSpan={6} className="py-8 text-center text-sm text-gray-500">
-                  No pending student requests.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {filteredRequests.map((req) => (
+                <tr key={req.id} className="hover:bg-gray-50/60 transition-colors">
+                  <td className="py-3 px-4 text-sm font-medium text-gray-900">{req.name}</td>
+                  <td className="py-3 px-4 text-sm font-mono text-gray-600">{req.usn}</td>
+                  <td className="py-3 px-4 text-sm text-gray-600">
+                    <a href={`mailto:${req.email}`} className="text-blue-600 hover:underline">
+                      {req.email}
+                    </a>
+                  </td>
+                  <td className="py-3 px-4 text-sm text-gray-500">{req.submittedAt ?? '—'}</td>
+                  <td className="py-3 px-4">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                      <Clock className="w-3.5 h-3.5 text-amber-600" />
+                      Pending Review
+                    </span>
+                  </td>
+                  <td className="py-3 px-4 text-right">
+                    <div className="flex items-center justify-end gap-2">
+                      <Button
+                        size="sm"
+                        onClick={() => acceptMutation.mutate(req.id)}
+                        disabled={acceptMutation.isPending || rejectMutation.isPending}
+                        aria-label={`Accept ${req.name}`}
+                      >
+                        <Check className="w-3.5 h-3.5" />
+                        Accept
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setPendingRejectItem(req)}
+                        disabled={acceptMutation.isPending || rejectMutation.isPending}
+                        aria-label={`Reject ${req.name}`}
+                      >
+                        <X className="w-3.5 h-3.5" />
+                        Reject
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+              {filteredRequests.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="py-8 text-center text-sm text-gray-500">
+                    No pending student requests.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {/* Reject Confirmation Dialog */}

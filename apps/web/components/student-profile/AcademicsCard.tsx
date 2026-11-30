@@ -4,9 +4,11 @@ import type { AcademicData } from './types'
 
 function AcademicRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-start justify-between py-2.5 first:pt-0">
-      <dt className="text-sm text-text-muted font-normal">{label}</dt>
-      <dd className="text-sm font-semibold text-text-main text-right">{value}</dd>
+    <div className="flex items-start justify-between gap-4 py-2.5 first:pt-0">
+      <dt className="text-sm text-text-muted font-normal shrink-0">{label}</dt>
+      <dd className="text-sm font-semibold text-text-main text-right min-w-0 break-words">
+        {value}
+      </dd>
     </div>
   )
 }

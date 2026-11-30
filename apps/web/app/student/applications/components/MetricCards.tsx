@@ -39,7 +39,7 @@ export function MetricCards({ metrics, selectedStatus, onSelectStatus }: MetricC
   ]
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 sm:gap-8 py-2">
+    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-8 py-2">
       {items.map((item) => {
         const Icon = item.icon
         const isSelected = selectedStatus === item.id

@@ -2,20 +2,23 @@
 
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import {
   Briefcase,
   FileText,
   User,
   Menu,
   X,
-  CircleHelp,
+  LogOut,
   ShieldCheck,
   Users,
   type LucideIcon,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { BrandLogo } from '@/components/common/BrandLogo'
+import { ContactHelpLink } from '@/components/common/ContactHelpLink'
 import { cn } from '@/lib/utils'
+import { authClient } from '@/lib/auth/client'
 import { useAuth } from '@/lib/hooks/use-auth'
 
 export interface NavItem {
@@ -40,15 +43,30 @@ export interface CommonSidebarProps {
 
 export default function Sidebar({
   items,
-  brandTitle = 'Hire Me',
   homeHref = '/',
   className,
   footerAction,
 }: CommonSidebarProps) {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [isLoggingOut, setIsLoggingOut] = useState(false)
+  const router = useRouter()
   const currentPath = usePathname()
   const pathname = currentPath || ''
   const { user } = useAuth()
+
+  const handleLogout = async () => {
+    if (isLoggingOut) return
+    setIsLoggingOut(true)
+    try {
+      await authClient.signOut()
+    } catch {
+      // Redirect even if signOut request fails
+    } finally {
+      setMobileOpen(false)
+      router.push('/login')
+      router.refresh()
+    }
+  }
 
   const isClubAdmin = user?.roles?.includes('club_admin') ?? false
   const isCoreAdmin = user?.roles?.includes('core_admin') ?? false
@@ -118,12 +136,7 @@ export default function Sidebar({
       >
         {/* Brand Logo Header */}
         <div className="flex h-16 items-center justify-between px-6 border-b border-border-subtle shrink-0">
-          <Link href={homeHref} className="flex items-center gap-2 group" aria-label="Hire Me home">
-            <span className="text-2xl font-black tracking-tight text-brand font-mono">DK24</span>
-            <span className="text-xl font-extrabold tracking-tight text-text-main group-hover:text-brand transition-colors">
-              {brandTitle}
-            </span>
-          </Link>
+          <BrandLogo href={homeHref} size="default" />
 
           <div className="lg:hidden">
             <Button
@@ -176,14 +189,22 @@ export default function Sidebar({
 
         {/* Bottom Helper Section */}
         <div className="p-3 border-t border-border-subtle shrink-0">
-          <Link
-            href="/help"
-            className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-medium text-text-muted hover:text-text-main hover:bg-page transition-colors"
-          >
-            <CircleHelp className="w-4 h-4 text-text-muted shrink-0" />
-            <span>Help & Support</span>
-          </Link>
-          {footerAction}
+          <ContactHelpLink
+            label="Help & Support"
+            placement="top"
+            className="w-full gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-page"
+          />
+          {footerAction ?? (
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={isLoggingOut}
+              className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 transition-colors active:scale-95 cursor-pointer mt-1 disabled:opacity-50"
+            >
+              <LogOut className="w-4 h-4 shrink-0" />
+              <span>{isLoggingOut ? 'Logging out...' : 'Logout'}</span>
+            </button>
+          )}
         </div>
       </aside>
     </>

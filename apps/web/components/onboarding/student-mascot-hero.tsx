@@ -23,7 +23,7 @@ export function StudentMascotHero({ mousePos, blink }: StudentMascotHeroProps) {
   const highlightCy = mousePos.y * HIGHLIGHT_MOVE_SCALE + HIGHLIGHT_OFFSET_Y
 
   return (
-    <div className="lg:col-span-5 bg-gradient-to-b from-surface-hero-start to-surface-hero-end border-b lg:border-b-0 lg:border-r border-border-subtle/50 p-6 sm:p-8 lg:p-9 flex flex-col justify-between h-full relative overflow-hidden">
+    <div className="lg:col-span-5 bg-gradient-to-b from-surface-hero-start to-surface-hero-end border-b lg:border-b-0 lg:border-r border-border-subtle/50 p-5 sm:p-8 lg:p-9 flex flex-col justify-between lg:h-full relative overflow-hidden">
       {/* Top Header Content */}
       <div className="space-y-4 z-10">
         <div>
@@ -38,7 +38,7 @@ export function StudentMascotHero({ mousePos, blink }: StudentMascotHeroProps) {
       </div>
 
       {/* Interactive 3D Mascot Character with Laptop */}
-      <div className="relative w-full flex-1 min-h-[220px] max-h-[340px] flex items-center justify-center select-none py-1">
+      <div className="relative w-full flex-1 min-h-[150px] max-h-[200px] sm:min-h-[180px] sm:max-h-[240px] lg:min-h-[220px] lg:max-h-[340px] flex items-center justify-center select-none py-1">
         <svg
           viewBox="35 65 310 195"
           className="w-full h-full max-h-[320px] overflow-visible drop-shadow-sm"

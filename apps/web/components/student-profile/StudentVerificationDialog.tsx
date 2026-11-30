@@ -72,7 +72,7 @@ export default function StudentVerificationDialog({
       aria-modal="true"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 font-sans"
     >
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl relative animate-fade-in">
+      <div className="w-full max-w-md rounded-2xl bg-white p-4 sm:p-6 shadow-xl relative animate-fade-in max-h-[90vh] overflow-y-auto">
         <button
           type="button"
           onClick={onClose}
@@ -143,7 +143,7 @@ export default function StudentVerificationDialog({
             </div>
           )}
 
-          <div className="flex justify-end gap-3 pt-2">
+          <div className="flex flex-wrap justify-end gap-3 pt-2">
             <Button
               type="button"
               variant="outline"
