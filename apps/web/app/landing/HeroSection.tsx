@@ -3,9 +3,25 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
-import { cn } from '@/lib/utils'
 import { HeroVisual, type HeroPreviewRole } from './HeroVisual'
 import { Reveal } from './Reveal'
+
+const ROLES: {
+  id: HeroPreviewRole
+  title: string
+  description: string
+}[] = [
+  {
+    id: 'student',
+    title: "I'm a Student",
+    description: 'Get the opportunity that boosts your early career.',
+  },
+  {
+    id: 'recruiter',
+    title: "I'm a Recruiter",
+    description: 'Find verified, early-career talent in minutes.',
+  },
+]
 
 export function HeroSection() {
   const [hoveredRole, setHoveredRole] = useState<HeroPreviewRole | null>(null)
@@ -26,67 +42,35 @@ export function HeroSection() {
 
             <div
               id="who-its-for"
-              className="scroll-mt-24 mt-9 grid w-full max-w-lg grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6"
+              className="scroll-mt-24 mt-9 grid w-full max-w-lg grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-8"
             >
-              <div
-                onMouseEnter={() => setHoveredRole('student')}
-                onMouseLeave={() => setHoveredRole(null)}
-                onFocus={() => setHoveredRole('student')}
-                onBlur={() => setHoveredRole(null)}
-                className={cn(
-                  'group flex flex-col items-start rounded-2xl border p-4 transition-all duration-200',
-                  hoveredRole === 'student'
-                    ? 'border-emerald-200 bg-brand-light/40 shadow-xs'
-                    : 'border-transparent hover:border-emerald-200 hover:bg-brand-light/30',
-                )}
-              >
-                <h2 className="text-xl font-bold tracking-tight text-text-main">
-                  I&apos;m a Student
-                </h2>
-                <p className="mt-1.5 text-sm leading-relaxed text-text-muted">
-                  Get the opportunity that boosts your early career.
-                </p>
-                <Link
-                  href="/login"
-                  className="mt-3.5 inline-flex items-center gap-1.5 text-sm font-bold text-text-main transition-colors group-hover:text-brand-dark"
+              {ROLES.map((role) => (
+                <div
+                  key={role.id}
+                  onMouseEnter={() => setHoveredRole(role.id)}
+                  onMouseLeave={() => setHoveredRole(null)}
+                  onFocus={() => setHoveredRole(role.id)}
+                  onBlur={() => setHoveredRole(null)}
+                  className="group flex flex-col items-start"
                 >
-                  <span>Get Started</span>
-                  <ArrowUpRight
-                    aria-hidden="true"
-                    className="size-4 shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                  />
-                </Link>
-              </div>
-
-              <div
-                onMouseEnter={() => setHoveredRole('recruiter')}
-                onMouseLeave={() => setHoveredRole(null)}
-                onFocus={() => setHoveredRole('recruiter')}
-                onBlur={() => setHoveredRole(null)}
-                className={cn(
-                  'group flex flex-col items-start rounded-2xl border p-4 transition-all duration-200',
-                  hoveredRole === 'recruiter'
-                    ? 'border-purple-200 bg-recruiter-light/50 shadow-xs'
-                    : 'border-transparent hover:border-purple-200 hover:bg-recruiter-light/40',
-                )}
-              >
-                <h2 className="text-xl font-bold tracking-tight text-text-main">
-                  I&apos;m a Recruiter
-                </h2>
-                <p className="mt-1.5 text-sm leading-relaxed text-text-muted">
-                  Find verified, early-career talent in minutes.
-                </p>
-                <Link
-                  href="/login"
-                  className="mt-3.5 inline-flex items-center gap-1.5 text-sm font-bold text-text-main transition-colors group-hover:text-recruiter-dark"
-                >
-                  <span>Get Started</span>
-                  <ArrowUpRight
-                    aria-hidden="true"
-                    className="size-4 shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                  />
-                </Link>
-              </div>
+                  <h2 className="text-xl font-bold tracking-tight text-text-main">{role.title}</h2>
+                  <p className="mt-1.5 text-sm leading-relaxed text-text-muted">
+                    {role.description}
+                  </p>
+                  <Link
+                    href="/login"
+                    className="mt-3.5 inline-flex items-center gap-1.5 text-sm font-bold text-text-main transition-colors group-hover:text-brand-dark focus-visible:text-brand-dark"
+                  >
+                    <span className="decoration-brand decoration-2 underline-offset-4 group-hover:underline group-focus-within:underline">
+                      Get Started
+                    </span>
+                    <ArrowUpRight
+                      aria-hidden="true"
+                      className="size-4 shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    />
+                  </Link>
+                </div>
+              ))}
             </div>
           </div>
         </Reveal>
