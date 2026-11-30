@@ -16,7 +16,7 @@ function TimelineEntry({ experience, isLast }: { experience: Experience; isLast:
       </div>
 
       <div className={cn('flex-1 min-w-0', isLast ? 'pb-0' : 'pb-6')}>
-        <div className="flex items-center justify-between gap-3 mb-1">
+        <div className="flex flex-wrap items-start sm:items-center justify-between gap-2 sm:gap-3 mb-1">
           <h3 className="font-bold text-text-main text-sm sm:text-base tracking-tight">
             {experience.title}
           </h3>

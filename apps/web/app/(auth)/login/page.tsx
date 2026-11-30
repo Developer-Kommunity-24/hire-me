@@ -139,12 +139,12 @@ export default function LoginPage() {
       {/* Centered Interactive Login Card */}
       <div
         id="login-card"
-        className="w-full max-w-4xl bg-white rounded-3xl shadow-[0_20px_50px_-10px_rgba(15,23,42,0.12)] border border-slate-200/80 overflow-hidden flex flex-col md:flex-row transition-all"
+        className="w-full max-w-4xl bg-white rounded-2xl sm:rounded-3xl shadow-[0_20px_50px_-10px_rgba(15,23,42,0.12)] border border-slate-200/80 overflow-hidden flex flex-col md:flex-row transition-all"
       >
         {/* Left Pane: Characters Scene */}
         <section
           id="characters-pane"
-          className="w-full md:w-[48%] lg:w-1/2 min-h-[380px] sm:min-h-[440px] md:min-h-[560px] bg-stage flex shrink-0"
+          className="w-full md:w-[48%] lg:w-1/2 h-[230px] sm:h-[320px] md:h-auto md:min-h-[560px] bg-stage flex shrink-0"
         >
           <CharactersScene state={state} />
         </section>

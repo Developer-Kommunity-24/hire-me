@@ -178,25 +178,32 @@ export default function JobPostingCard({
 
         <CardContent>
           <div className="grid grid-cols-3 divide-x divide-border-subtle rounded-lg border border-border-subtle py-3 text-center">
-            <div className="px-2">
-              <p className={cn('text-3xl font-bold', getApplicantCountClass(job.applicants))}>
+            <div className="px-1.5 sm:px-2">
+              <p
+                className={cn(
+                  'text-xl sm:text-3xl font-bold',
+                  getApplicantCountClass(job.applicants),
+                )}
+              >
                 {job.applicants.toLocaleString()}
               </p>
-              <p className="mt-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <p className="mt-1 text-[10px] sm:text-xs font-medium uppercase tracking-wide text-muted-foreground">
                 Applicants
               </p>
             </div>
-            <div className="px-2">
-              <p className="text-3xl font-bold text-text-main">{job.inReview.toLocaleString()}</p>
-              <p className="mt-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <div className="px-1.5 sm:px-2">
+              <p className="text-xl sm:text-3xl font-bold text-text-main">
+                {job.inReview.toLocaleString()}
+              </p>
+              <p className="mt-1 text-[10px] sm:text-xs font-medium uppercase tracking-wide text-muted-foreground">
                 In Review
               </p>
             </div>
-            <div className="px-2">
-              <p className="text-3xl font-bold text-text-main">
+            <div className="px-1.5 sm:px-2">
+              <p className="text-xl sm:text-3xl font-bold text-text-main">
                 {job.interviewing.toLocaleString()}
               </p>
-              <p className="mt-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <p className="mt-1 text-[10px] sm:text-xs font-medium uppercase tracking-wide text-muted-foreground">
                 Interviewing
               </p>
             </div>

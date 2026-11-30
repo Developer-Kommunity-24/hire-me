@@ -56,10 +56,10 @@ export const JobHeader = ({ job }: { job: Job }) => {
   }
 
   return (
-    <div className="bg-card border rounded-2xl p-6 space-y-4 shadow-sm">
+    <div className="bg-card border rounded-2xl p-4 sm:p-6 space-y-4 shadow-sm">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">{job.title}</h1>
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight">{job.title}</h1>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-2 text-sm text-muted-foreground">
             {job.company && (
               <span className="flex items-center gap-1">
@@ -95,17 +95,17 @@ export const JobHeader = ({ job }: { job: Job }) => {
         </div>
 
         {/* Action Buttons */}
-        <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
           <ApplyButton job={job} />
 
-          <div className="flex-1 sm:flex-initial">
+          <div className="flex-1 sm:flex-initial *:w-full sm:*:w-auto">
             <Button variant={isSaved ? 'default' : 'outline'} onClick={handleToggleSave}>
               <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
               {isSaved ? 'Saved' : 'Save'}
             </Button>
           </div>
 
-          <div className="flex-1 sm:flex-initial">
+          <div className="flex-1 sm:flex-initial *:w-full sm:*:w-auto">
             <Button variant="outline" onClick={handleShare}>
               <Share2 className="w-4 h-4" />
               {copied ? 'Copied!' : 'Share'}

@@ -23,7 +23,7 @@ export default function CandidateRow({
   isUpdating = false,
 }: CandidateRowProps) {
   return (
-    <div className="flex flex-col gap-5 rounded-xl border bg-card p-5 transition-shadow hover:shadow-sm md:flex-row md:items-center md:justify-between">
+    <div className="flex flex-col gap-5 rounded-xl border bg-card p-4 sm:p-5 transition-shadow hover:shadow-sm md:flex-row md:items-center md:justify-between">
       <div className="flex min-w-0 items-center gap-4">
         <div className="shrink-0">
           <UserAvatar
@@ -37,7 +37,7 @@ export default function CandidateRow({
         </div>
 
         <div className="min-w-0">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-semibold text-foreground">{candidate.name}</h3>
             {candidate.gradYear && (
               <span className="text-xs text-muted-foreground font-medium">

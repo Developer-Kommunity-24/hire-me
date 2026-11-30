@@ -79,8 +79,12 @@ export default function MembersPage() {
       </div>
 
       {/* Tabs Row */}
-      <div className="border-b border-gray-200 mb-6">
-        <div className="flex gap-8" role="tablist" aria-label="Member management tabs">
+      <div className="border-b border-gray-200 mb-6 overflow-x-auto">
+        <div
+          className="flex gap-5 sm:gap-8 whitespace-nowrap"
+          role="tablist"
+          aria-label="Member management tabs"
+        >
           <button
             type="button"
             role="tab"

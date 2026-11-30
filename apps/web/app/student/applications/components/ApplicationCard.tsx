@@ -58,7 +58,7 @@ export function ApplicationCard({
       {/* Clickable Header Area */}
       <div
         onClick={handleToggle}
-        className="p-5 cursor-pointer flex flex-col md:flex-row md:items-center justify-between gap-4 select-none"
+        className="p-4 sm:p-5 cursor-pointer flex flex-col md:flex-row md:items-center justify-between gap-4 select-none"
       >
         {/* Left Side: Avatar + Role + Metadata + Tech Stack */}
         <div className="flex items-start gap-3.5 min-w-0 flex-1">
@@ -130,7 +130,7 @@ export function ApplicationCard({
         </div>
 
         {/* Right Side: Applied Date + Stage + Expand Toggle Button */}
-        <div className="flex md:flex-col items-center md:items-end justify-between md:justify-center gap-1.5 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100">
+        <div className="flex flex-wrap md:flex-col items-center md:items-end justify-between md:justify-center gap-1.5 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100">
           <div className="inline-flex items-center gap-1.5 text-xs text-slate-400">
             <Calendar className="w-3.5 h-3.5 text-slate-400" />
             <span>Applied {formattedAppliedDate}</span>
@@ -172,7 +172,7 @@ export function ApplicationCard({
           />
 
           {/* Quick Actions Footer inside the expanded card */}
-          <div className="flex items-center justify-between pt-4 mt-4 border-t border-slate-200/60 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 mt-4 border-t border-slate-200/60 text-xs">
             {onWithdraw && application.status !== 'rejected' && (
               <Button
                 type="button"
