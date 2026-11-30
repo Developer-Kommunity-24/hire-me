@@ -18,13 +18,14 @@ import {
 import BrandLogo from '@/components/common/BrandLogo'
 import Button from '@/components/common/Button'
 import Dk24VerifiedBadge from '@/components/common/Dk24VerifiedBadge'
+import { buildSocialMetadata, SITE_DESCRIPTION, SITE_TITLE } from '@/lib/site-metadata'
 import { HeroSection } from './HeroSection'
 import { Reveal } from './Reveal'
 
 export const metadata: Metadata = {
-  title: 'DK24 Hireme — Get hired for what you build',
-  description:
-    'HireMe helps DK24 students showcase their work and helps recruiters find verified talent.',
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  ...buildSocialMetadata(),
 }
 
 const NAV_LINKS: { href: string; label: string; external?: boolean }[] = [

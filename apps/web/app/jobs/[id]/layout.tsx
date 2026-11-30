@@ -1,5 +1,6 @@
 import { Metadata } from 'next'
 import { AppLayout } from '@/components/layout/AppLayout'
+import { buildSocialMetadata } from '@/lib/site-metadata'
 import { getJobServer } from './get-job'
 
 interface Props {
@@ -21,22 +22,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = `${job.title} at ${job.company ?? 'Hire Me'}`
   const description = job.description
     ? job.description.slice(0, 160)
-    : `Apply for the ${job.title} position in ${job.location ?? 'Remote'}.`
+    : `Apply for the ${job.title} position at ${job.company ?? 'DK24 HireMe'} (${job.location ?? 'Remote'}). Showcase your skills, get DK24 verified, and track your application.`
 
   return {
     title: `${title} | Hire Me`,
     description,
-    openGraph: {
+    ...buildSocialMetadata({
       title,
       description,
       type: 'article',
       url: `/jobs/${id}`,
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-    },
+    }),
   }
 }
 
