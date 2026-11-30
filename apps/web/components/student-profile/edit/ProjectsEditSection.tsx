@@ -62,7 +62,7 @@ function ProjectCardEditor({ index, onDelete, errors }: ProjectCardEditorProps) 
   }
 
   return (
-    <div className="p-5 sm:p-6 rounded-2xl bg-page border border-border-subtle transition-all duration-200 hover:border-border-muted hover:shadow-xs">
+    <div className="p-4 sm:p-6 rounded-2xl bg-page border border-border-subtle transition-all duration-200 hover:border-border-muted hover:shadow-xs">
       <div className="flex items-center justify-between gap-3 pb-3 mb-4 border-b border-border-subtle">
         <span className="text-xs font-bold text-brand-dark bg-brand-light px-2.5 py-0.5 rounded-full uppercase tracking-wider border border-brand-mint/50">
           Project #{index + 1}
@@ -127,7 +127,7 @@ function ProjectCardEditor({ index, onDelete, errors }: ProjectCardEditorProps) 
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-2">
           <div>
             <label
               htmlFor={`proj-start-${index}`}

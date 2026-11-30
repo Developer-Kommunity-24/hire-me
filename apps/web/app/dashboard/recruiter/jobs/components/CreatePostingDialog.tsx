@@ -113,7 +113,7 @@ export default function CreatePostingDialog({
       aria-labelledby="create-posting-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
     >
-      <div className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
+      <div className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-4 sm:p-6 shadow-2xl">
         <div className="flex items-center justify-between border-b pb-4">
           <div>
             <h2 id="create-posting-title" className="text-xl font-bold text-text-main">
@@ -250,7 +250,7 @@ export default function CreatePostingDialog({
             />
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4">
+          <div className="flex flex-wrap items-center justify-end gap-3 pt-4">
             <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
               Cancel
             </Button>

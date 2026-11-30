@@ -125,7 +125,7 @@ function SkillCategoryEditor({
   const skillCount = isFieldArrayActive ? skillFields.length : category.skills.length
 
   return (
-    <div className="p-5 rounded-2xl bg-page border border-border-subtle hover:border-border-muted transition-all duration-200 space-y-3.5">
+    <div className="p-4 sm:p-5 rounded-2xl bg-page border border-border-subtle hover:border-border-muted transition-all duration-200 space-y-3.5">
       <div className="flex items-center gap-2">
         <CategoryIcon className="w-4 h-4 text-brand-dark" />
         <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider">
@@ -272,7 +272,7 @@ function SkillCategoryEditor({
       </div>
 
       <div className="flex items-center gap-2 pt-1">
-        <div className="relative flex-1">
+        <div className="relative flex-1 min-w-0">
           <Input
             type="text"
             value={newSkillText}

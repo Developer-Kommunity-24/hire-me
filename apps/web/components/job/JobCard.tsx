@@ -23,7 +23,7 @@ export default function JobCard({ job }: JobCardProps) {
   const [bookmarked, setBookmarked] = useState(false)
 
   return (
-    <article className="group rounded-2xl border border-border-subtle bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-lg cursor-pointer">
+    <article className="group rounded-2xl border border-border-subtle bg-card p-4 sm:p-5 transition-all hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-lg cursor-pointer">
       <div className="flex items-start justify-between gap-4">
         <Link href={`/jobs/${job.id}`} className="flex min-w-0 flex-1 items-start gap-4">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-light font-bold text-brand-dark">

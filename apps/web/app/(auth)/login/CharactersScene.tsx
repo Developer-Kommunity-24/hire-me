@@ -107,7 +107,7 @@ export function CharactersScene({ state, onCharacterPoke }: CharactersSceneProps
       ref={containerRef}
       onMouseMove={handleMouseMove}
       id="characters-stage"
-      className="relative w-full h-full min-h-[380px] sm:min-h-[420px] md:min-h-[560px] bg-stage overflow-hidden flex items-end justify-center select-none cursor-pointer p-2 sm:p-4 md:p-6"
+      className="relative w-full h-full min-h-[230px] sm:min-h-[320px] md:min-h-[560px] bg-stage overflow-hidden flex items-end justify-center select-none cursor-pointer p-2 sm:p-4 md:p-6"
     >
       <div className="absolute inset-0 bg-gradient-to-b from-surface-hero-start via-stage to-border-subtle pointer-events-none" />
       <div className="absolute bottom-0 inset-x-0 h-24 bg-gradient-to-t from-border-muted/50 to-transparent pointer-events-none" />

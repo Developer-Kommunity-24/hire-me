@@ -164,7 +164,7 @@ export default function LandingPage() {
       <header className="sticky top-0 z-50 w-full border-b border-border-subtle bg-card/85 backdrop-blur-md">
         <nav
           aria-label="Primary"
-          className="mx-auto flex w-full max-w-[1360px] items-center justify-between px-6 py-3.5 md:px-12 lg:px-16"
+          className="mx-auto flex w-full max-w-[1360px] items-center justify-between gap-3 px-4 py-3.5 sm:px-6 md:px-12 lg:px-16"
         >
           <BrandLogo />
 
@@ -220,7 +220,7 @@ export default function LandingPage() {
                 Built for the DK24 community
               </div>
 
-              <h1 className="mt-6 text-[42px] font-black leading-[1.04] tracking-tight text-balance text-text-main sm:text-6xl lg:text-[68px]">
+              <h1 className="mt-6 text-4xl font-black leading-[1.04] tracking-tight text-balance text-text-main sm:text-6xl lg:text-[68px]">
                 Get hired for{' '}
                 <span className="bg-gradient-to-r from-brand-dark via-brand to-brand-emerald bg-clip-text text-transparent">
                   what you build.
@@ -461,8 +461,8 @@ export default function LandingPage() {
               </Reveal>
 
               <Reveal delay={0.1}>
-                <div className="mx-auto w-full max-w-md rounded-3xl border border-white/10 bg-white/[0.06] p-6 shadow-2xl backdrop-blur-md sm:p-8">
-                  <div className="flex items-center justify-between">
+                <div className="mx-auto w-full max-w-md rounded-3xl border border-white/10 bg-white/[0.06] p-5 shadow-2xl backdrop-blur-md sm:p-8">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
                       Verification
                     </p>
@@ -596,7 +596,7 @@ export default function LandingPage() {
               alt="DK24 Consortium"
               width={866}
               height={288}
-              className="-my-5 h-20 w-auto"
+              className="-my-3 h-14 w-auto sm:-my-5 sm:h-20"
             />
             <p className="text-[11px] text-text-muted">© 2026 DK24 Hire Me</p>
           </div>

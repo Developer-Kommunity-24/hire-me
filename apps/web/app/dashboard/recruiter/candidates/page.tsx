@@ -124,13 +124,13 @@ function CandidatesContent() {
       <div className="min-w-0 flex-1 lg:ml-64 flex flex-col">
         <Topbar />
 
-        <main className="p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
+        <main className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-bold tracking-tight text-text-main flex items-center gap-2">
-                  <Users className="w-6 h-6 text-brand" />
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-main flex items-center gap-2">
+                  <Users className="w-6 h-6 text-brand shrink-0" />
                   Candidate Directory
                 </h1>
                 <Badge variant="secondary">
@@ -153,7 +153,7 @@ function CandidatesContent() {
           </div>
 
           {/* Search & Filter Controls Card */}
-          <div className="rounded-2xl border border-border-subtle bg-white p-5 shadow-xs space-y-4">
+          <div className="rounded-2xl border border-border-subtle bg-white p-4 sm:p-5 shadow-xs space-y-4">
             {/* Primary Search Input */}
             <div className="relative w-full">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -287,7 +287,7 @@ function CandidatesContent() {
                       <div>
                         {/* Top Profile Header */}
                         <div className="flex items-start justify-between gap-3">
-                          <div className="flex items-center gap-3">
+                          <div className="flex items-center gap-3 min-w-0">
                             <UserAvatar
                               name={candidate.fullName}
                               userId={candidate.id}
@@ -446,13 +446,13 @@ function CandidatesContent() {
 
               {/* Pagination Controls */}
               {meta.totalPages > 1 && (
-                <div className="flex items-center justify-between border-t border-slate-200 pt-4">
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-200 pt-4">
                   <p className="text-xs text-slate-500">
                     Showing {(meta.page - 1) * meta.limit + 1}–
                     {Math.min(meta.page * meta.limit, meta.total)} of {meta.total} candidates
                   </p>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center justify-center gap-2">
                     <Button
                       variant="outline"
                       size="sm"
@@ -489,22 +489,22 @@ function CandidatesContent() {
               onClick={() => setSelectedCandidate(null)}
             >
               <div
-                className="w-full max-w-xl rounded-2xl bg-white p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto"
+                className="w-full max-w-xl rounded-2xl bg-white p-4 sm:p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto"
                 onClick={(e) => e.stopPropagation()}
               >
                 {/* Header */}
-                <div className="flex items-start justify-between border-b pb-4">
-                  <div className="flex items-center gap-3">
+                <div className="flex items-start justify-between gap-3 border-b pb-4">
+                  <div className="flex items-center gap-3 min-w-0">
                     <UserAvatar
                       name={selectedCandidate.fullName}
                       userId={selectedCandidate.id}
                       email={selectedCandidate.email}
                       size="52"
                       round={false}
-                      className="rounded-xl shadow-xs"
+                      className="rounded-xl shadow-xs shrink-0"
                     />
-                    <div>
-                      <h2 className="text-xl font-bold text-text-main flex items-center gap-2">
+                    <div className="min-w-0">
+                      <h2 className="text-lg sm:text-xl font-bold text-text-main flex flex-wrap items-center gap-2">
                         {selectedCandidate.fullName}
                         {selectedCandidate.dk24Status === 'verified' && (
                           <Dk24VerifiedBadge size="sm" label="DK24 Verified" />
@@ -526,7 +526,7 @@ function CandidatesContent() {
                 </div>
 
                 {/* Candidate Email Box */}
-                <div className="flex items-center justify-between rounded-xl bg-slate-50 p-3.5 border border-slate-200">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl bg-slate-50 p-3.5 border border-slate-200">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                       <Mail className="w-4 h-4" />
@@ -636,7 +636,7 @@ function CandidatesContent() {
                           key={project.id}
                           className="p-3 rounded-xl border border-slate-100 bg-slate-50/60 space-y-1.5"
                         >
-                          <div className="flex items-center justify-between">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
                             <span className="text-xs font-bold text-slate-800">
                               {project.title}
                             </span>

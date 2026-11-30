@@ -7,7 +7,7 @@ export const JobDetails = ({ job }: { job: Job }) => {
   const qualifications = job.qualifications ?? []
 
   return (
-    <article className="rounded-2xl border border-border-subtle bg-card p-6 space-y-6 shadow-xs">
+    <article className="rounded-2xl border border-border-subtle bg-card p-4 sm:p-6 space-y-6 shadow-xs">
       {/* About the Role */}
       <section className="space-y-3">
         <h2 className="text-lg font-bold text-text-main">About the Role</h2>

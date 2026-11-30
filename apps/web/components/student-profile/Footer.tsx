@@ -12,12 +12,12 @@ export default function Footer() {
   return (
     <footer className="border-t border-border-subtle bg-card py-4 px-5" role="contentinfo">
       <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-2 text-sm text-text-muted">
-          <Globe className="w-4 h-4" />
+        <div className="flex items-center gap-2 text-sm text-text-muted text-center sm:text-left">
+          <Globe className="w-4 h-4 shrink-0" />
           <small className="font-medium">© 2026 Hire Me PLATFORM. ALL RIGHTS RESERVED.</small>
         </div>
         <nav aria-label="Footer navigation">
-          <ul className="flex flex-wrap items-center gap-6" role="list">
+          <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2" role="list">
             {footerLinks.map((link) => (
               <li key={link.label}>
                 <Link

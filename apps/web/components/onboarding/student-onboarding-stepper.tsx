@@ -48,7 +48,7 @@ export function StudentOnboardingStepper({
                 className="flex flex-col items-center gap-1.5 cursor-pointer group shrink-0 bg-transparent border-0 outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 rounded-lg transition-transform active:scale-95"
               >
                 <div
-                  className={`size-8.5 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300 ${
+                  className={`size-7 sm:size-8.5 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300 ${
                     isPassed
                       ? 'bg-brand text-white shadow-xs'
                       : isCurrent
@@ -59,7 +59,7 @@ export function StudentOnboardingStepper({
                   {isPassed ? <Check className="w-4 h-4 stroke-2" /> : step.id}
                 </div>
                 <span
-                  className={`text-xs whitespace-nowrap transition-colors ${
+                  className={`text-[11px] sm:text-xs whitespace-nowrap transition-colors ${
                     isCurrent
                       ? 'font-bold text-brand'
                       : isPassed
@@ -73,7 +73,7 @@ export function StudentOnboardingStepper({
 
               {/* Connector Line (between steps) */}
               {idx < STEPS.length - 1 && (
-                <div className="flex-1 h-0.5 bg-border-subtle mt-4 mx-1 sm:mx-2 relative overflow-hidden rounded-full">
+                <div className="flex-1 h-0.5 bg-border-subtle mt-3.5 sm:mt-4 mx-1 sm:mx-2 relative overflow-hidden rounded-full">
                   <div
                     className="h-full bg-brand transition-all duration-300 ease-out"
                     style={{ width: currentStep > step.id ? '100%' : '0%' }}

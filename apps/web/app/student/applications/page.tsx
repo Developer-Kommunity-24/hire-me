@@ -161,7 +161,7 @@ export default function StudentApplicationsPage() {
           </div>
 
           {/* Top Right Controls: Filters Button + Sort Dropdown */}
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={() => setShowFilterPills(!showFilterPills)}
@@ -200,7 +200,7 @@ export default function StudentApplicationsPage() {
 
         {/* Error Banner with Retry */}
         {isError && (
-          <div className="flex items-center justify-between p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-900 text-xs animate-fade-in">
+          <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-900 text-xs animate-fade-in">
             <div className="flex items-center gap-2">
               <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
               <span>Failed to synchronize applications with the server. Using cached data.</span>
@@ -409,7 +409,7 @@ export default function StudentApplicationsPage() {
                   undone.
                 </p>
               </div>
-              <div className="flex items-center justify-end gap-2 pt-2">
+              <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
                 <Button
                   type="button"
                   variant="outline"

@@ -4,7 +4,7 @@ import { Job } from '@/app/types/job'
 
 export const JobSidebar = ({ job }: { job: Job }) => {
   return (
-    <aside className="rounded-2xl border border-border-subtle bg-card p-6 shadow-xs space-y-5">
+    <aside className="rounded-2xl border border-border-subtle bg-card p-4 sm:p-6 shadow-xs space-y-5">
       <div className="pb-3 border-b border-border-subtle">
         <h2 className="text-lg font-bold text-text-main">Company Overview</h2>
       </div>

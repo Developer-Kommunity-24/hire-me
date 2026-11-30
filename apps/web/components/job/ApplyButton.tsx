@@ -152,9 +152,9 @@ export function ApplyButton({ job }: ApplyButtonProps) {
 
           {user && (
             <div className="rounded-lg border bg-slate-50/80 p-3 text-xs space-y-1.5 text-slate-600">
-              <div className="flex justify-between items-center">
+              <div className="flex flex-wrap justify-between items-center gap-1 min-w-0">
                 <span className="font-semibold text-slate-800">{user.name}</span>
-                <span className="text-slate-500">{user.email}</span>
+                <span className="text-slate-500 break-all">{user.email}</span>
               </div>
               <p className="text-[11px] text-slate-500">
                 Want to update your resume or portfolio first?{' '}
