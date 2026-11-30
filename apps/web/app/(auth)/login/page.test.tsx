@@ -43,11 +43,13 @@ describe('LoginPage', () => {
     socialMock.mockResolvedValue({ error: null })
   })
 
-  it('renders the Google and email options', () => {
+  it('renders the Google sign-in option without email form or sign-up toggle', () => {
     renderWithProviders(<LoginPage />)
 
     expect(screen.getByRole('button', { name: /continue with google/i })).toBeInTheDocument()
-    expect(screen.getByLabelText(/email/i)).toBeInTheDocument()
+    expect(screen.queryByLabelText(/email/i)).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /continue with email/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /sign up/i })).not.toBeInTheDocument()
   })
 
   it('starts the Google handshake and returns to role selection', async () => {
@@ -78,51 +80,5 @@ describe('LoginPage', () => {
     fireEvent.click(screen.getByRole('button', { name: /continue with google/i }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Provider unavailable')
-  })
-
-  it('redirects directly to dashboard when user already has an account', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({
-        exists: true,
-        hasAccount: true,
-        dashboardUrl: '/dashboard/recruiter',
-      }),
-    } as Response)
-
-    renderWithProviders(<LoginPage />)
-
-    fireEvent.change(screen.getByLabelText(/email/i), { target: { value: 'hr@byteforge.io' } })
-    fireEvent.click(screen.getByRole('button', { name: /continue with email/i }))
-
-    await waitFor(() => {
-      expect(pushMock).toHaveBeenCalledWith('/dashboard/recruiter')
-    })
-  })
-
-  it('shows error when entered email has no account in sign in mode', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({ exists: false }),
-    } as Response)
-
-    renderWithProviders(<LoginPage />)
-
-    fireEvent.change(screen.getByLabelText(/email/i), { target: { value: 'unknown@example.com' } })
-    fireEvent.click(screen.getByRole('button', { name: /continue with email/i }))
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(/account not found/i)
-    expect(pushMock).not.toHaveBeenCalled()
-  })
-
-  it('validates email format with Zod schema', async () => {
-    renderWithProviders(<LoginPage />)
-
-    fireEvent.change(screen.getByLabelText(/email/i), { target: { value: 'invalid-email' } })
-    fireEvent.click(screen.getByRole('button', { name: /continue with email/i }))
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      /please enter a valid email address/i,
-    )
   })
 })
