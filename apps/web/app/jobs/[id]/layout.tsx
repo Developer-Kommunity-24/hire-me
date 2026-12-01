@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = `${job.title} at ${job.company ?? 'Hire Me'}`
   const description = job.description
     ? job.description.slice(0, 160)
-    : `Apply for the ${job.title} position at ${job.company ?? 'DK24 HireMe'} (${job.location ?? 'Remote'}). Showcase your skills, get DK24 verified, and track your application.`
+    : `Apply for the ${job.title} position at ${job.company ?? 'Hire Me by DK24'} (${job.location ?? 'Remote'}). Showcase your skills, get DK24 verified, and track your application.`
 
   return {
     title: `${title} | Hire Me`,
