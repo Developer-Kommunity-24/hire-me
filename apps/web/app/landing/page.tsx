@@ -248,7 +248,7 @@ export default function LandingPage() {
           <div className="mx-auto grid w-full max-w-[1000px] gap-8 md:grid-cols-[1.1fr_0.9fr] md:items-center">
             <Reveal>
               <h2 className="text-3xl font-bold leading-tight tracking-tight text-text-main text-balance sm:text-4xl">
-                The community behind HireMe
+                The community behind Hire Me
               </h2>
               <p className="mt-4 leading-relaxed text-text-muted">
                 DK24 is a consortium connecting college tech communities across Mangaluru. It helps
@@ -287,7 +287,7 @@ export default function LandingPage() {
               <h2 className="text-3xl font-bold leading-tight tracking-tight text-text-main text-balance sm:text-4xl">
                 Your next opportunity starts here.
               </h2>
-              <p className="mt-3 text-text-main/80">Join the DK24 community on Hireme.</p>
+              <p className="mt-3 text-text-main/80">Join the DK24 community on Hire Me.</p>
               <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
                 <Button asChild size="lg">
                   <Link href="/login">
@@ -327,7 +327,7 @@ export default function LandingPage() {
                   className="h-14 w-auto object-contain"
                 />
               </div>
-              <p className="text-xs leading-relaxed text-text-muted">© 2026 DK24 HireMe</p>
+              <p className="text-xs leading-relaxed text-text-muted">© 2026 Hire Me by DK24</p>
             </div>
           </div>
         </Reveal>
