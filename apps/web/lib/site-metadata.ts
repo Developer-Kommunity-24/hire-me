@@ -20,7 +20,7 @@ export function getMetadataBase(): URL {
 }
 
 export const SITE_NAME = 'Hire Me by DK24'
-export const SITE_TITLE = 'Hire Me by DK24 — Showcase Skills, Get Verified & Get Hired'
+export const SITE_TITLE = 'Hire Me by DK24 | Showcase Skills, Get Verified & Get Hired'
 export const SITE_DESCRIPTION =
   'Connect with teams hiring across the DK24 network. Showcase your skills, get verified, track applications, and find early-career talent.'
 

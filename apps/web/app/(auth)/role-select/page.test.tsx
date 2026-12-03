@@ -80,6 +80,21 @@ describe('RoleSelectPage', () => {
     expect(screen.queryByRole('button', { name: /i'm a student/i })).not.toBeInTheDocument()
   })
 
+  it('keeps an incomplete recruiter (hasAccount: false) on role-select instead of redirecting to dashboard', async () => {
+    apiFetchMock.mockResolvedValue({
+      user: {
+        roles: ['recruiter'],
+        hasAccount: false,
+        dashboardUrl: '/recruiter',
+      },
+    })
+
+    renderWithProviders(<RoleSelectPage />)
+
+    expect(await screen.findByRole('button', { name: /i'm a recruiter/i })).toBeInTheDocument()
+    expect(replaceMock).not.toHaveBeenCalledWith('/dashboard/recruiter')
+  })
+
   it('persists the student role before navigating', async () => {
     renderWithProviders(<RoleSelectPage />)
 

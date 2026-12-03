@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { BrandLogo } from '@/components/common/BrandLogo'
 import { ContactHelpLink } from '@/components/common/ContactHelpLink'
 import { ApiError } from '@/lib/api-client'
-import { useAuth, useSetUserRole } from '@/lib/hooks/use-auth'
+import { resolveAuthRedirectTarget, useAuth, useSetUserRole } from '@/lib/hooks/use-auth'
 import { type SelfAssignableRole } from '@/lib/schemas/auth.schema'
 
 export default function RoleSelectPage() {
@@ -21,18 +21,9 @@ export default function RoleSelectPage() {
   const [errorMsg, setErrorMsg] = useState('')
   const containerRef = useRef<HTMLDivElement>(null)
 
-  const redirectTarget =
-    !isAuthLoading && user
-      ? user.hasAccount && user.dashboardUrl
-        ? user.dashboardUrl
-        : user.roles?.includes('recruiter')
-          ? '/dashboard/recruiter'
-          : user.roles?.includes('core_admin')
-            ? '/admin'
-            : user.roles?.includes('club_admin')
-              ? '/student-admin/members'
-              : null
-      : null
+  const redirectTarget = resolveAuthRedirectTarget(user, isAuthLoading, {
+    allowIncompleteRoleSelection: true,
+  })
 
   // If user already has an account, redirect directly to dashboard
   useEffect(() => {

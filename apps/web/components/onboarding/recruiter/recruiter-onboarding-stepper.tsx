@@ -17,11 +17,13 @@ export const RECRUITER_STEPS: readonly RecruiterStepItem[] = [
 
 export interface RecruiterOnboardingStepperProps {
   currentStep: RecruiterStepNumber
+  maxStep?: RecruiterStepNumber
   onStepClick: (step: RecruiterStepNumber) => void
 }
 
 export function RecruiterOnboardingStepper({
   currentStep,
+  maxStep = currentStep,
   onStepClick,
 }: RecruiterOnboardingStepperProps) {
   return (
@@ -60,9 +62,9 @@ export function RecruiterOnboardingStepper({
                 role="tab"
                 aria-selected={isCurrent}
                 aria-label={`Step ${step.id}: ${step.label}`}
-                disabled={step.id > currentStep}
+                disabled={step.id > maxStep}
                 onClick={() => onStepClick(step.id)}
-                className="flex flex-col items-center gap-1.5 cursor-pointer group shrink-0 bg-transparent border-0 outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 rounded-lg transition-transform active:scale-95"
+                className="flex flex-col items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed group shrink-0 bg-transparent border-0 outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 rounded-lg transition-transform active:scale-95 disabled:active:scale-100"
               >
                 <div className={circleClasses}>
                   {isPassed ? <Check className="w-4 h-4 stroke-2" /> : step.id}
