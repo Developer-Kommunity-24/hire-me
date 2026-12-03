@@ -79,6 +79,88 @@ describe('SearchableCombobox', () => {
     expect(onChange).toHaveBeenCalledWith('Quantum Computing')
   })
 
+  it('supports selecting Other to type an unlisted college name', () => {
+    const onChange = vi.fn()
+    render(
+      <SearchableCombobox
+        value=""
+        onChange={onChange}
+        options={MANGALORE_SCHOOL_OPTIONS}
+        allowCustom
+        otherOptionLabel="Other (college not listed)"
+        otherPlaceholder="Type your college / university name..."
+      />,
+    )
+
+    const input = screen.getByRole('combobox')
+    fireEvent.focus(input)
+
+    const otherOption = screen.getByRole('option', { name: /Other \(college not listed\)/i })
+    fireEvent.mouseDown(otherOption)
+
+    expect(input).toHaveAttribute('placeholder', 'Type your college / university name...')
+    fireEvent.change(input, { target: { value: 'Manipal Institute of Technology' } })
+    expect(onChange).toHaveBeenLastCalledWith('Manipal Institute of Technology')
+  })
+
+  it('auto-selects Other when typing an unlisted college name without requiring an extra click', () => {
+    const onChange = vi.fn()
+    render(
+      <SearchableCombobox
+        value=""
+        onChange={onChange}
+        options={MANGALORE_SCHOOL_OPTIONS}
+        allowCustom
+        otherOptionLabel="Other (college not listed)"
+        otherPlaceholder="Type your college / university name..."
+      />,
+    )
+
+    const input = screen.getByRole('combobox')
+    fireEvent.focus(input)
+
+    // Fixed Other option is immediately visible in the footer
+    expect(
+      screen.getByRole('option', { name: /Other \(college not listed\)/i }),
+    ).toBeInTheDocument()
+
+    // Typing an unlisted college automatically chooses Other and updates the value
+    fireEvent.change(input, { target: { value: 'RV College of Engineering' } })
+    expect(onChange).toHaveBeenLastCalledWith('RV College of Engineering')
+    expect(
+      screen.getByRole('option', { name: /Other: “RV College of Engineering”/i }),
+    ).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('auto-selects Other when typing an unlisted college name without requiring an extra click', () => {
+    const onChange = vi.fn()
+    render(
+      <SearchableCombobox
+        value=""
+        onChange={onChange}
+        options={MANGALORE_SCHOOL_OPTIONS}
+        allowCustom
+        otherOptionLabel="Other (college not listed)"
+        otherPlaceholder="Type your college / university name..."
+      />,
+    )
+
+    const input = screen.getByRole('combobox')
+    fireEvent.focus(input)
+
+    // Fixed Other option is immediately visible in the footer
+    expect(
+      screen.getByRole('option', { name: /Other \(college not listed\)/i }),
+    ).toBeInTheDocument()
+
+    // Typing an unlisted college automatically chooses Other and updates the value
+    fireEvent.change(input, { target: { value: 'RV College of Engineering' } })
+    expect(onChange).toHaveBeenLastCalledWith('RV College of Engineering')
+    expect(
+      screen.getByRole('option', { name: /Other: “RV College of Engineering”/i }),
+    ).toHaveAttribute('aria-selected', 'true')
+  })
+
   it('supports keyboard navigation with ArrowDown and Enter', () => {
     const onChange = vi.fn()
     render(

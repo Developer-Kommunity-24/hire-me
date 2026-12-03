@@ -16,6 +16,8 @@ export interface SearchableComboboxProps {
   placeholder?: string
   emptyMessage?: string
   allowCustom?: boolean
+  otherOptionLabel?: string
+  otherPlaceholder?: string
   disabled?: boolean
   className?: string
   'aria-invalid'?: boolean
@@ -51,6 +53,8 @@ export function SearchableCombobox({
   placeholder = 'Search or select...',
   emptyMessage = 'No matching options found',
   allowCustom = false,
+  otherOptionLabel,
+  otherPlaceholder = 'Type a custom value...',
   disabled = false,
   className,
   'aria-invalid': ariaInvalid,
@@ -65,6 +69,7 @@ export function SearchableCombobox({
 
   const [isOpen, setIsOpen] = React.useState(false)
   const [isFiltering, setIsFiltering] = React.useState(false)
+  const [isOtherMode, setIsOtherMode] = React.useState(false)
   const [inputValue, setInputValue] = React.useState(value)
   const [highlightedIndex, setHighlightedIndex] = React.useState(0)
   const [popupStyle, setPopupStyle] = React.useState<React.CSSProperties>({})
@@ -91,13 +96,26 @@ export function SearchableCombobox({
     )
   }, [options, trimmedQuery])
 
-  const showCustomOption = allowCustom && isFiltering && trimmedQuery.length > 0 && !hasExactMatch
-  const totalSelectableCount = filteredOptions.length + (showCustomOption ? 1 : 0)
+  const showOtherOption = Boolean(allowCustom && otherOptionLabel)
+  const isAutoOther = Boolean(
+    showOtherOption && isFiltering && trimmedQuery.length > 0 && filteredOptions.length === 0,
+  )
+  const showCustomOption =
+    allowCustom && !showOtherOption && isFiltering && trimmedQuery.length > 0 && !hasExactMatch
+  const totalSelectableCount =
+    filteredOptions.length + (showCustomOption ? 1 : 0) + (showOtherOption ? 1 : 0)
 
   React.useEffect(() => {
     if (!isOpen) return
     setHighlightedIndex(0)
   }, [isOpen, inputValue])
+
+  React.useEffect(() => {
+    if (!isOpen) return
+    document
+      .getElementById(`${listboxId}-option-${highlightedIndex}`)
+      ?.scrollIntoView?.({ block: 'nearest' })
+  }, [isOpen, highlightedIndex, listboxId])
 
   const updatePosition = React.useCallback(() => {
     const el = containerRef.current
@@ -134,6 +152,7 @@ export function SearchableCombobox({
   const commitAndClose = React.useCallback(
     (nextValue: string) => {
       setIsFiltering(false)
+      setIsOtherMode(false)
       setIsOpen(false)
       setInputValue(nextValue)
       if (nextValue !== value) {
@@ -142,6 +161,17 @@ export function SearchableCombobox({
     },
     [onChange, value],
   )
+
+  const handleSelectOther = () => {
+    setIsOtherMode(true)
+    setIsFiltering(true)
+    setIsOpen(false)
+    setInputValue('')
+    if (value) {
+      onChange('')
+    }
+    inputRef.current?.focus()
+  }
 
   const finalizeOnClose = React.useCallback(() => {
     if (!isFiltering) {
@@ -201,6 +231,7 @@ export function SearchableCombobox({
   const handleClear = (e: React.MouseEvent) => {
     e.stopPropagation()
     setIsFiltering(false)
+    setIsOtherMode(false)
     setInputValue('')
     onChange('')
     setIsOpen(true)
@@ -232,13 +263,22 @@ export function SearchableCombobox({
       if (!isOpen) return
       e.preventDefault()
 
+      const customOptionIdx = filteredOptions.length
+      const otherOptionIdx = filteredOptions.length + (showCustomOption ? 1 : 0)
+
       if (highlightedIndex < filteredOptions.length) {
         const option = filteredOptions[highlightedIndex]
         if (option) {
           handleSelectOption(option.value)
         }
-      } else if (showCustomOption) {
+      } else if (showCustomOption && highlightedIndex === customOptionIdx) {
         handleSelectOption(trimmedQuery)
+      } else if (showOtherOption && highlightedIndex === otherOptionIdx) {
+        if (isAutoOther) {
+          commitAndClose(trimmedQuery)
+        } else {
+          handleSelectOther()
+        }
       }
     } else if (e.key === 'Escape') {
       if (!isOpen) return
@@ -264,76 +304,118 @@ export function SearchableCombobox({
             id={listboxId}
             role="listbox"
             style={popupStyle}
-            className="max-h-60 overflow-y-auto rounded-xl border border-border-subtle bg-card p-1 text-text-main shadow-lg ring-1 ring-black/5"
+            className="flex flex-col overflow-hidden rounded-xl border border-border-subtle bg-card text-text-main shadow-lg ring-1 ring-black/5"
           >
-            {filteredOptions.length === 0 && !showCustomOption ? (
-              <div className="px-3 py-2.5 text-xs text-text-muted">{emptyMessage}</div>
-            ) : (
-              <>
-                {filteredOptions.map((option, idx) => {
-                  const label = getOptionLabel(option)
-                  const isSelected = value.toLowerCase() === option.value.toLowerCase()
-                  const isHighlighted = idx === highlightedIndex
+            <div className="max-h-52 overflow-y-auto p-1">
+              {filteredOptions.length === 0 && !showCustomOption ? (
+                <div className="px-3 py-2.5 text-xs text-text-muted">
+                  {isAutoOther
+                    ? `Not in the preset list — using "${trimmedQuery}" as Other.`
+                    : emptyMessage}
+                </div>
+              ) : (
+                <>
+                  {filteredOptions.map((option, idx) => {
+                    const label = getOptionLabel(option)
+                    const isSelected = value.toLowerCase() === option.value.toLowerCase()
+                    const isHighlighted = idx === highlightedIndex
 
-                  return (
+                    return (
+                      <button
+                        key={option.value}
+                        id={`${listboxId}-option-${idx}`}
+                        type="button"
+                        role="option"
+                        aria-selected={isSelected}
+                        onMouseDown={(e) => {
+                          e.preventDefault()
+                          handleSelectOption(option.value)
+                        }}
+                        onMouseEnter={() => setHighlightedIndex(idx)}
+                        className={cn(
+                          'flex w-full items-start justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs sm:text-sm transition-colors cursor-pointer',
+                          isHighlighted
+                            ? 'bg-brand-light text-brand-dark'
+                            : 'hover:bg-slate-50 text-text-main',
+                        )}
+                      >
+                        <span className="min-w-0 flex-1">
+                          <span className="block font-medium leading-snug">{label}</span>
+                          {option.description && (
+                            <span className="block text-[11px] text-text-muted leading-tight mt-0.5">
+                              {option.description}
+                            </span>
+                          )}
+                        </span>
+                        {isSelected && (
+                          <Check
+                            className="size-4 shrink-0 text-brand-dark mt-0.5"
+                            aria-hidden="true"
+                          />
+                        )}
+                      </button>
+                    )
+                  })}
+
+                  {showCustomOption && (
                     <button
-                      key={option.value}
-                      id={`${listboxId}-option-${idx}`}
+                      id={`${listboxId}-option-${filteredOptions.length}`}
                       type="button"
                       role="option"
-                      aria-selected={isSelected}
+                      aria-selected={false}
                       onMouseDown={(e) => {
                         e.preventDefault()
-                        handleSelectOption(option.value)
+                        handleSelectOption(trimmedQuery)
                       }}
-                      onMouseEnter={() => setHighlightedIndex(idx)}
+                      onMouseEnter={() => setHighlightedIndex(filteredOptions.length)}
                       className={cn(
-                        'flex w-full items-start justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs sm:text-sm transition-colors cursor-pointer',
-                        isHighlighted
+                        'flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs sm:text-sm transition-colors cursor-pointer border-t border-border-subtle/60 mt-1 pt-2',
+                        highlightedIndex === filteredOptions.length
                           ? 'bg-brand-light text-brand-dark'
                           : 'hover:bg-slate-50 text-text-main',
                       )}
                     >
-                      <span className="min-w-0 flex-1">
-                        <span className="block font-medium leading-snug">{label}</span>
-                        {option.description && (
-                          <span className="block text-[11px] text-text-muted leading-tight mt-0.5">
-                            {option.description}
-                          </span>
-                        )}
-                      </span>
-                      {isSelected && (
-                        <Check
-                          className="size-4 shrink-0 text-brand-dark mt-0.5"
-                          aria-hidden="true"
-                        />
-                      )}
+                      <span className="truncate font-medium">Use &ldquo;{trimmedQuery}&rdquo;</span>
                     </button>
-                  )
-                })}
+                  )}
+                </>
+              )}
+            </div>
 
-                {showCustomOption && (
-                  <button
-                    id={`${listboxId}-option-${filteredOptions.length}`}
-                    type="button"
-                    role="option"
-                    aria-selected={false}
-                    onMouseDown={(e) => {
-                      e.preventDefault()
-                      handleSelectOption(trimmedQuery)
-                    }}
-                    onMouseEnter={() => setHighlightedIndex(filteredOptions.length)}
-                    className={cn(
-                      'flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs sm:text-sm transition-colors cursor-pointer border-t border-border-subtle/60 mt-1 pt-2',
-                      highlightedIndex === filteredOptions.length
-                        ? 'bg-brand-light text-brand-dark'
-                        : 'hover:bg-slate-50 text-text-main',
-                    )}
-                  >
-                    <span className="truncate font-medium">Use &ldquo;{trimmedQuery}&rdquo;</span>
-                  </button>
-                )}
-              </>
+            {showOtherOption && (
+              <div className="border-t border-border-subtle bg-slate-50/70 p-1">
+                <button
+                  id={`${listboxId}-option-${filteredOptions.length + (showCustomOption ? 1 : 0)}`}
+                  type="button"
+                  role="option"
+                  aria-selected={isAutoOther}
+                  onMouseDown={(e) => {
+                    e.preventDefault()
+                    if (isAutoOther) {
+                      commitAndClose(trimmedQuery)
+                    } else {
+                      handleSelectOther()
+                    }
+                  }}
+                  onMouseEnter={() =>
+                    setHighlightedIndex(filteredOptions.length + (showCustomOption ? 1 : 0))
+                  }
+                  className={cn(
+                    'flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs sm:text-sm transition-colors cursor-pointer',
+                    isAutoOther ||
+                      highlightedIndex === filteredOptions.length + (showCustomOption ? 1 : 0)
+                      ? 'bg-brand-light text-brand-dark'
+                      : 'hover:bg-white text-text-main',
+                  )}
+                >
+                  <span className="truncate font-medium">
+                    {isAutoOther ? `Other: “${trimmedQuery}”` : otherOptionLabel}
+                  </span>
+                  {isAutoOther && (
+                    <Check className="size-4 shrink-0 text-brand-dark" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
             )}
           </div>,
           document.body,
@@ -361,21 +443,39 @@ export function SearchableCombobox({
           aria-invalid={ariaInvalid}
           disabled={disabled}
           value={inputValue}
-          placeholder={placeholder}
+          placeholder={isOtherMode ? otherPlaceholder : placeholder}
           onFocus={() => {
-            if (!disabled) {
+            if (!disabled && !isOtherMode) {
               setIsOpen(true)
             }
           }}
           onClick={() => {
-            if (!disabled) {
+            if (!disabled && !isOtherMode) {
               setIsOpen(true)
             }
           }}
           onChange={(e) => {
-            setInputValue(e.target.value)
+            const nextVal = e.target.value
+            setInputValue(nextVal)
             setIsFiltering(true)
+            const trimmed = nextVal.trim()
+
+            if (isOtherMode) {
+              onChange(trimmed)
+              return
+            }
+
             setIsOpen(true)
+            if (allowCustom && otherOptionLabel) {
+              if (trimmed) {
+                const hasMatches = options.some((option) => matchesOption(option, nextVal))
+                if (!hasMatches) {
+                  onChange(trimmed)
+                }
+              } else if (value) {
+                onChange('')
+              }
+            }
           }}
           onBlur={(e) => {
             const nextFocused = e.relatedTarget as Node | null
@@ -417,6 +517,8 @@ export function SearchableCombobox({
               if (isOpen) {
                 finalizeOnClose()
               } else {
+                setIsOtherMode(false)
+                setIsFiltering(false)
                 setIsOpen(true)
                 inputRef.current?.focus()
               }
