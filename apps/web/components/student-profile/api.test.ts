@@ -2,6 +2,7 @@ import { describe, expect, it, vi, afterEach } from 'vitest'
 import * as apiClient from '@/lib/api-client'
 import {
   mapFullProfileStateToUpdateInput,
+  mapStudentOnboardingToUpdateInput,
   mapStudentProfileToFullProfileState,
   toIsoDate,
   formatExperienceDate,
@@ -361,6 +362,92 @@ describe('mapFullProfileStateToUpdateInput', () => {
     expect(input.experienceCompany).toBeNull()
     expect(input.experienceSummary).toBeNull()
     expect(input.otherLinks).toBeNull()
+  })
+})
+
+describe('mapStudentOnboardingToUpdateInput', () => {
+  it('maps student onboarding fields into the PUT /api/student/profile payload', () => {
+    const input = mapStudentOnboardingToUpdateInput({
+      fullName: ' Alex Rivera ',
+      headline: 'CS Student | Full-Stack Dev',
+      bio: 'Building useful developer tools.',
+      avatarKey: 'avatar-1',
+      school: 'St. Joseph Engineering College (SJEC), Vamanjoor',
+      degree: 'B.E. / B.Tech',
+      graduationYear: '2026',
+      gpa: '3.8 / 4.0',
+      specialization: 'Computer Science',
+      skills: [' React ', 'TypeScript', 'React', ''],
+      experienceRole: 'Frontend Intern',
+      experienceCompany: 'Acme Corp',
+      experienceSummary: 'Shipped onboarding flows',
+      githubUrl: 'https://github.com/alexrivera',
+      linkedinUrl: 'https://linkedin.com/in/alexrivera',
+      portfolioUrl: 'https://alexrivera.dev',
+      resumeUrl: 'https://drive.google.com/file/d/resume',
+    })
+
+    expect(input).toEqual({
+      fullName: 'Alex Rivera',
+      headline: 'CS Student | Full-Stack Dev',
+      bio: 'Building useful developer tools.',
+      gradYear: 2026,
+      school: 'St. Joseph Engineering College (SJEC), Vamanjoor',
+      degree: 'B.E. / B.Tech',
+      gpa: 3.8,
+      specialization: 'Computer Science',
+      skills: ['React', 'TypeScript'],
+      experienceRole: 'Frontend Intern',
+      experienceCompany: 'Acme Corp',
+      experienceSummary: 'Shipped onboarding flows',
+      githubUrl: 'https://github.com/alexrivera',
+      linkedinUrl: 'https://linkedin.com/in/alexrivera',
+      portfolioUrl: 'https://alexrivera.dev',
+      resumeUrl: 'https://drive.google.com/file/d/resume',
+      otherLinks: { avatarKey: 'avatar-1' },
+    })
+  })
+
+  it('normalizes empty optional fields to null and omits empty otherLinks', () => {
+    const input = mapStudentOnboardingToUpdateInput({
+      fullName: 'Alex Rivera',
+      headline: '',
+      bio: '   ',
+      avatarKey: '',
+      school: 'NITK Surathkal',
+      degree: 'B.Tech',
+      graduationYear: '2027',
+      gpa: '',
+      specialization: '',
+      skills: ['Python'],
+      experienceRole: '',
+      experienceCompany: '',
+      experienceSummary: '',
+      githubUrl: '',
+      linkedinUrl: '',
+      portfolioUrl: '',
+      resumeUrl: '',
+    })
+
+    expect(input).toEqual({
+      fullName: 'Alex Rivera',
+      headline: null,
+      bio: null,
+      gradYear: 2027,
+      school: 'NITK Surathkal',
+      degree: 'B.Tech',
+      gpa: null,
+      specialization: null,
+      skills: ['Python'],
+      experienceRole: null,
+      experienceCompany: null,
+      experienceSummary: null,
+      githubUrl: null,
+      linkedinUrl: null,
+      portfolioUrl: null,
+      resumeUrl: null,
+    })
+    expect(input).not.toHaveProperty('otherLinks')
   })
 })
 
