@@ -46,6 +46,12 @@ describe('LoginPage', () => {
   it('renders the Google sign-in option without email form or sign-up toggle', () => {
     renderWithProviders(<LoginPage />)
 
+    expect(
+      screen.getByRole('heading', { level: 1, name: /sign in to hire me/i }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /hire me by dk24 home/i })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: /back to home/i })).toHaveAttribute('href', '/')
+    expect(screen.getByLabelText('Your vision board')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /continue with google/i })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /privacy policy/i })).toHaveAttribute(
       'href',
@@ -69,12 +75,15 @@ describe('LoginPage', () => {
     })
   })
 
-  it('shows a redirect notice while the handshake starts', async () => {
+  it('shows an inline loading state on the button while the handshake starts', async () => {
     renderWithProviders(<LoginPage />)
 
-    fireEvent.click(screen.getByRole('button', { name: /continue with google/i }))
+    const googleBtn = screen.getByRole('button', { name: /continue with google/i })
+    fireEvent.click(googleBtn)
 
     expect(await screen.findByText(/taking you to google/i)).toBeInTheDocument()
+    expect(googleBtn).toBeDisabled()
+    expect(screen.getByLabelText('Your vision board')).toBeInTheDocument()
   })
 
   it('surfaces a failure to start the handshake', async () => {

@@ -31,12 +31,7 @@ export function StepBioReview({ register, errors, values }: StepBioReviewProps) 
       </div>
 
       <div className="space-y-3 pt-1">
-        <FormField
-          label="Short Bio"
-          htmlFor="bio"
-          error={errors.bio?.message}
-          description="A quick summary of your team culture and hiring focus."
-        >
+        <FormField label="Short Bio" htmlFor="bio" error={errors.bio?.message}>
           <textarea
             id="bio"
             rows={BIO_TEXTAREA_ROWS}

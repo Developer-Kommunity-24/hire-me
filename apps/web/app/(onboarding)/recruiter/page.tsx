@@ -3,14 +3,16 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
 import { motion, AnimatePresence } from 'motion/react'
-import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Users } from 'lucide-react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 
+import ContactHelpLink from '@/components/common/ContactHelpLink'
 import { Button } from '@/components/ui/button'
-import { OnboardingHeader } from '@/components/onboarding/onboarding-header'
-import { RecruiterHero } from '@/components/onboarding/recruiter/recruiter-hero'
+import { SetupShell } from '@/components/onboarding/setup-shell'
+import { RecruiterSetupBoard } from '@/components/onboarding/recruiter/recruiter-setup-board'
 import { RecruiterOnboardingStepper } from '@/components/onboarding/recruiter/recruiter-onboarding-stepper'
 import { StepAboutYou } from '@/components/onboarding/recruiter/step-about-you'
 import { StepCompany } from '@/components/onboarding/recruiter/step-company'
@@ -96,6 +98,7 @@ export default function RecruiterOnboardingPage() {
     setValue,
     reset,
     watch,
+    control,
     getFieldState,
     formState: { errors },
   } = useForm<RecruiterWizardInput>({
@@ -103,6 +106,8 @@ export default function RecruiterOnboardingPage() {
     mode: 'onTouched',
     defaultValues: DEFAULT_RECRUITER_WIZARD_VALUES,
   })
+
+  const watchedValues = useWatch({ control })
 
   // Hydrate draft or existing profile once user identity is resolved
   useEffect(() => {
@@ -263,126 +268,130 @@ export default function RecruiterOnboardingPage() {
 
   const isRedirectingToDashboard = Boolean(profileCheck?.recruiter)
 
-  // Prevent flash while authenticating, checking existing profile, or redirecting
-  if (
+  const isCheckingSession =
     !isCompleted &&
     !isSaving &&
     (isAuthLoading || isProfileCheckLoading || isRedirectingToDashboard)
-  ) {
-    return (
-      <div className="min-h-screen w-full bg-page text-text-main flex items-center justify-center font-sans">
-        <div className="text-center">
-          <div className="w-8 h-8 border-4 border-brand border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-sm text-text-muted">
-            {isRedirectingToDashboard
-              ? 'Redirecting to your dashboard...'
-              : 'Loading your profile...'}
-          </p>
-        </div>
-      </div>
-    )
-  }
 
   return (
-    <div className="min-h-screen w-full lg:h-screen bg-page text-text-main flex flex-col justify-between lg:overflow-hidden font-sans select-none selection:bg-brand/20 selection:text-text-main">
-      <OnboardingHeader />
+    <SetupShell
+      contentClassName="max-w-[560px]"
+      topActions={
+        <>
+          <Link
+            href="/role-select"
+            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-muted transition-colors hover:bg-bg-page hover:text-text-main"
+          >
+            <Users className="size-3.5" aria-hidden="true" />
+            <span>Switch Role</span>
+          </Link>
+          <ContactHelpLink
+            label="Need help?"
+            labelClassName="hidden sm:inline"
+            className="rounded-lg px-2.5 py-1.5 hover:bg-bg-page"
+          />
+        </>
+      }
+      board={<RecruiterSetupBoard values={watchedValues} currentStep={step} />}
+    >
+      {isCheckingSession ? (
+        <div className="space-y-4 py-4" aria-busy="true">
+          <div className="h-6 w-48 animate-pulse rounded-lg bg-bg-page" />
+          <div className="h-10 w-full animate-pulse rounded-xl bg-bg-page" />
+          <div className="h-10 w-full animate-pulse rounded-xl bg-bg-page" />
+        </div>
+      ) : (
+        <div className="flex flex-col space-y-5 selection:bg-recruiter/20 selection:text-text-main">
+          <RecruiterOnboardingStepper
+            currentStep={step}
+            maxStep={highestStep}
+            onStepClick={handleStepClick}
+          />
 
-      <main className="flex-1 w-full flex items-center justify-center px-3 sm:px-8 py-4 sm:py-6 lg:py-2 z-10 lg:overflow-hidden">
-        <div className="w-full max-w-6xl lg:h-full lg:max-h-[580px] bg-card rounded-2xl border border-border-subtle shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-          <RecruiterHero />
+          <div>
+            <AnimatePresence mode="wait">
+              {step === FIRST_STEP && (
+                <motion.div
+                  key="step-1"
+                  initial={STEP_ANIM_INITIAL}
+                  animate={STEP_ANIM_ANIMATE}
+                  exit={STEP_ANIM_EXIT}
+                  transition={STEP_TRANSITION}
+                >
+                  <StepAboutYou register={register} errors={errors} />
+                </motion.div>
+              )}
 
-          <div className="lg:col-span-7 p-5 sm:p-8 lg:p-9 flex flex-col justify-between lg:h-full lg:overflow-hidden">
-            <RecruiterOnboardingStepper
-              currentStep={step}
-              maxStep={highestStep}
-              onStepClick={handleStepClick}
-            />
+              {step === SECOND_STEP && (
+                <motion.div
+                  key="step-2"
+                  initial={STEP_ANIM_INITIAL}
+                  animate={STEP_ANIM_ANIMATE}
+                  exit={STEP_ANIM_EXIT}
+                  transition={STEP_TRANSITION}
+                >
+                  <StepCompany register={register} errors={errors} />
+                </motion.div>
+              )}
 
-            <div className="flex-1 py-4 lg:py-3 lg:overflow-y-auto">
-              <AnimatePresence mode="wait">
-                {step === FIRST_STEP && (
-                  <motion.div
-                    key="step-1"
-                    initial={STEP_ANIM_INITIAL}
-                    animate={STEP_ANIM_ANIMATE}
-                    exit={STEP_ANIM_EXIT}
-                    transition={STEP_TRANSITION}
-                  >
-                    <StepAboutYou register={register} errors={errors} />
-                  </motion.div>
-                )}
+              {step === FINAL_STEP && (
+                <motion.div
+                  key="step-3"
+                  initial={STEP_ANIM_INITIAL}
+                  animate={STEP_ANIM_ANIMATE}
+                  exit={STEP_ANIM_EXIT}
+                  transition={STEP_TRANSITION}
+                >
+                  <StepBioReview register={register} errors={errors} values={getValues()} />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
 
-                {step === SECOND_STEP && (
-                  <motion.div
-                    key="step-2"
-                    initial={STEP_ANIM_INITIAL}
-                    animate={STEP_ANIM_ANIMATE}
-                    exit={STEP_ANIM_EXIT}
-                    transition={STEP_TRANSITION}
-                  >
-                    <StepCompany register={register} errors={errors} />
-                  </motion.div>
-                )}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-border-subtle/50 shrink-0">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleBack}
+              disabled={isSaving}
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Back</span>
+            </Button>
 
-                {step === FINAL_STEP && (
-                  <motion.div
-                    key="step-3"
-                    initial={STEP_ANIM_INITIAL}
-                    animate={STEP_ANIM_ANIMATE}
-                    exit={STEP_ANIM_EXIT}
-                    transition={STEP_TRANSITION}
-                  >
-                    <StepBioReview register={register} errors={errors} values={getValues()} />
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-border-subtle/50 shrink-0">
+            <div className="flex items-center gap-2">
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={handleBack}
-                disabled={isSaving}
+                onClick={() => saveDraft(step, getValues(), true, highestStep)}
+                disabled={isSaving || isCompleted}
               >
-                <ArrowLeft className="w-4 h-4" />
-                <span>Back</span>
+                <span>Save Draft</span>
               </Button>
 
-              <div className="flex items-center gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => saveDraft(step, getValues(), true, highestStep)}
-                  disabled={isSaving || isCompleted}
-                >
-                  <span>Save Draft</span>
-                </Button>
-
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={handleNext}
-                  disabled={isSaving || isCompleted}
-                >
-                  {step < FINAL_STEP ? (
-                    <>
-                      <span>Next</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </>
-                  ) : (
-                    <>
-                      <span>{isCompleted ? 'Profile Created!' : 'Complete Setup'}</span>
-                    </>
-                  )}
-                </Button>
-              </div>
+              <Button
+                type="button"
+                size="sm"
+                onClick={handleNext}
+                disabled={isSaving || isCompleted}
+              >
+                {step < FINAL_STEP ? (
+                  <>
+                    <span>Next</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                ) : (
+                  <>
+                    <span>{isCompleted ? 'Profile Created!' : 'Complete Setup'}</span>
+                  </>
+                )}
+              </Button>
             </div>
           </div>
         </div>
-      </main>
-    </div>
+      )}
+    </SetupShell>
   )
 }
