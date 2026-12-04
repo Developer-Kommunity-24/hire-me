@@ -2,6 +2,7 @@
 
 import { Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 
 import { resolveAuthRedirectTarget, useAuth, useSocialSignIn } from '@/lib/hooks/use-auth'
@@ -160,6 +161,16 @@ export default function LoginPage() {
                     </svg>
                     <span>Continue with Google</span>
                   </button>
+                  <p className="mt-4 text-center text-xs leading-relaxed text-zinc-500">
+                    By continuing, you acknowledge our{' '}
+                    <Link
+                      href="/privacy"
+                      className="font-medium text-zinc-700 underline underline-offset-2 hover:text-zinc-900"
+                    >
+                      Privacy Policy
+                    </Link>
+                    .
+                  </p>
                 </div>
               </div>
             )}
