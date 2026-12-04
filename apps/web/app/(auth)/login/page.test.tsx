@@ -47,6 +47,10 @@ describe('LoginPage', () => {
     renderWithProviders(<LoginPage />)
 
     expect(screen.getByRole('button', { name: /continue with google/i })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /privacy policy/i })).toHaveAttribute(
+      'href',
+      '/privacy',
+    )
     expect(screen.queryByLabelText(/email/i)).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /continue with email/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /sign up/i })).not.toBeInTheDocument()

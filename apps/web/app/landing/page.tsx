@@ -327,7 +327,13 @@ export default function LandingPage() {
                   className="h-14 w-auto object-contain"
                 />
               </div>
-              <p className="text-xs leading-relaxed text-text-muted">© 2026 Hire Me by DK24</p>
+              <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs leading-relaxed text-text-muted sm:justify-end">
+                <Link href="/privacy" className="font-medium hover:text-text-main hover:underline">
+                  Privacy Policy
+                </Link>
+                <span aria-hidden="true">·</span>
+                <p>© 2026 Hire Me by DK24</p>
+              </div>
             </div>
           </div>
         </Reveal>
