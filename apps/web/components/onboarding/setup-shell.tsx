@@ -1,8 +1,11 @@
 'use client'
 
+import { motion, useReducedMotion } from 'motion/react'
 import type { ReactNode } from 'react'
 import { BrandLogo } from '@/components/common/BrandLogo'
 import { cn } from '@/lib/utils'
+
+const EASE_OUT = [0.22, 1, 0.36, 1] as const
 
 export interface SetupShellProps {
   topActions?: ReactNode
@@ -19,6 +22,8 @@ export function SetupShell({
   rootId,
   contentClassName,
 }: SetupShellProps) {
+  const reduceMotion = useReducedMotion()
+
   return (
     <div
       id={rootId}
@@ -31,8 +36,15 @@ export function SetupShell({
           {topActions && <div className="flex items-center gap-2">{topActions}</div>}
         </header>
 
-        <main className="flex flex-1 items-center justify-center py-8 lg:min-h-0 lg:overflow-y-auto lg:py-6">
-          <div className={cn('w-full max-w-[440px]', contentClassName)}>{children}</div>
+        <main className="flex flex-1 justify-center py-8 lg:min-h-0 lg:overflow-y-auto lg:py-10">
+          <motion.div
+            initial={reduceMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.22, ease: EASE_OUT }}
+            className={cn('my-auto w-full max-w-[440px]', contentClassName)}
+          >
+            {children}
+          </motion.div>
         </main>
       </div>
 

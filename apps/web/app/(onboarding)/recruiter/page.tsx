@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
-import { motion, AnimatePresence } from 'motion/react'
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react'
 import { ArrowLeft, ArrowRight, Users } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -34,12 +34,13 @@ import {
 } from '@/lib/schemas/recruiter-onboarding.schema'
 import { showConfetti, ONBOARDING_REDIRECT_DELAY_MS } from '@/lib/utils/confetti'
 
-const STEP_TRANSITION = { duration: 0.18 }
-const STEP_ANIM_INITIAL = { opacity: 0, y: 6 }
-const STEP_ANIM_ANIMATE = { opacity: 1, y: 0 }
-const STEP_ANIM_EXIT = { opacity: 0, y: -6 }
+const STEP_TRANSITION = { duration: 0.16, ease: [0.22, 1, 0.36, 1] as const }
+const STEP_ANIM_INITIAL = { opacity: 0 }
+const STEP_ANIM_ANIMATE = { opacity: 1 }
+const STEP_ANIM_EXIT = { opacity: 0 }
 
 export default function RecruiterOnboardingPage() {
+  const reduceMotion = useReducedMotion()
   const router = useRouter()
   const [step, setStep] = useState<RecruiterStepNumber>(FIRST_STEP)
   const [highestStep, setHighestStep] = useState<RecruiterStepNumber>(FIRST_STEP)
@@ -294,104 +295,124 @@ export default function RecruiterOnboardingPage() {
       }
       board={<RecruiterSetupBoard values={watchedValues} currentStep={step} />}
     >
-      {isCheckingSession ? (
-        <div className="space-y-4 py-4" aria-busy="true">
-          <div className="h-6 w-48 animate-pulse rounded-lg bg-bg-page" />
-          <div className="h-10 w-full animate-pulse rounded-xl bg-bg-page" />
-          <div className="h-10 w-full animate-pulse rounded-xl bg-bg-page" />
-        </div>
-      ) : (
-        <div className="flex flex-col space-y-5 selection:bg-recruiter/20 selection:text-text-main">
-          <RecruiterOnboardingStepper
-            currentStep={step}
-            maxStep={highestStep}
-            onStepClick={handleStepClick}
-          />
-
-          <div>
-            <AnimatePresence mode="wait">
-              {step === FIRST_STEP && (
-                <motion.div
-                  key="step-1"
-                  initial={STEP_ANIM_INITIAL}
-                  animate={STEP_ANIM_ANIMATE}
-                  exit={STEP_ANIM_EXIT}
-                  transition={STEP_TRANSITION}
-                >
-                  <StepAboutYou register={register} errors={errors} />
-                </motion.div>
-              )}
-
-              {step === SECOND_STEP && (
-                <motion.div
-                  key="step-2"
-                  initial={STEP_ANIM_INITIAL}
-                  animate={STEP_ANIM_ANIMATE}
-                  exit={STEP_ANIM_EXIT}
-                  transition={STEP_TRANSITION}
-                >
-                  <StepCompany register={register} errors={errors} />
-                </motion.div>
-              )}
-
-              {step === FINAL_STEP && (
-                <motion.div
-                  key="step-3"
-                  initial={STEP_ANIM_INITIAL}
-                  animate={STEP_ANIM_ANIMATE}
-                  exit={STEP_ANIM_EXIT}
-                  transition={STEP_TRANSITION}
-                >
-                  <StepBioReview register={register} errors={errors} />
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-border-subtle/50 shrink-0">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleBack}
-              disabled={isSaving}
+      <div className="flex min-h-[540px] flex-col justify-between pt-4">
+        <AnimatePresence mode="wait" initial={false}>
+          {isCheckingSession ? (
+            <motion.div
+              key="loading"
+              initial={reduceMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={reduceMotion ? undefined : { opacity: 0 }}
+              transition={{ duration: 0.14 }}
+              className="flex min-h-0 flex-1 flex-col space-y-4 py-2"
+              aria-busy="true"
             >
-              <ArrowLeft className="w-4 h-4" />
-              <span>Back</span>
-            </Button>
+              <div className="h-12 w-full animate-pulse rounded-xl bg-bg-page" />
+              <div className="h-6 w-48 animate-pulse rounded-lg bg-bg-page" />
+              <div className="h-10 w-full animate-pulse rounded-xl bg-bg-page" />
+              <div className="h-10 w-full animate-pulse rounded-xl bg-bg-page" />
+            </motion.div>
+          ) : (
+            <motion.div
+              key="wizard"
+              initial={reduceMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={reduceMotion ? undefined : { opacity: 0 }}
+              transition={STEP_TRANSITION}
+              className="flex min-h-0 flex-1 flex-col justify-between pt-1.5 selection:bg-recruiter/20 selection:text-text-main"
+            >
+              <RecruiterOnboardingStepper
+                currentStep={step}
+                maxStep={highestStep}
+                onStepClick={handleStepClick}
+              />
 
-            <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => saveDraft(step, getValues(), true, highestStep)}
-                disabled={isSaving || isCompleted}
-              >
-                <span>Save Draft</span>
-              </Button>
+              <div className="flex-1 px-1 py-4">
+                <AnimatePresence mode="wait">
+                  {step === FIRST_STEP && (
+                    <motion.div
+                      key="step-1"
+                      initial={STEP_ANIM_INITIAL}
+                      animate={STEP_ANIM_ANIMATE}
+                      exit={STEP_ANIM_EXIT}
+                      transition={STEP_TRANSITION}
+                    >
+                      <StepAboutYou register={register} errors={errors} />
+                    </motion.div>
+                  )}
 
-              <Button
-                type="button"
-                size="sm"
-                onClick={handleNext}
-                disabled={isSaving || isCompleted}
-              >
-                {step < FINAL_STEP ? (
-                  <>
-                    <span>Next</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </>
-                ) : (
-                  <>
-                    <span>{isCompleted ? 'Profile Created!' : 'Complete Setup'}</span>
-                  </>
-                )}
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+                  {step === SECOND_STEP && (
+                    <motion.div
+                      key="step-2"
+                      initial={STEP_ANIM_INITIAL}
+                      animate={STEP_ANIM_ANIMATE}
+                      exit={STEP_ANIM_EXIT}
+                      transition={STEP_TRANSITION}
+                    >
+                      <StepCompany register={register} errors={errors} />
+                    </motion.div>
+                  )}
+
+                  {step === FINAL_STEP && (
+                    <motion.div
+                      key="step-3"
+                      initial={STEP_ANIM_INITIAL}
+                      animate={STEP_ANIM_ANIMATE}
+                      exit={STEP_ANIM_EXIT}
+                      transition={STEP_TRANSITION}
+                    >
+                      <StepBioReview register={register} errors={errors} />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-border-subtle/50 shrink-0">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleBack}
+                  disabled={isSaving}
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  <span>Back</span>
+                </Button>
+
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => saveDraft(step, getValues(), true, highestStep)}
+                    disabled={isSaving || isCompleted}
+                  >
+                    <span>Save Draft</span>
+                  </Button>
+
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={handleNext}
+                    disabled={isSaving || isCompleted}
+                  >
+                    {step < FINAL_STEP ? (
+                      <>
+                        <span>Next</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </>
+                    ) : (
+                      <>
+                        <span>{isCompleted ? 'Profile Created!' : 'Complete Setup'}</span>
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </SetupShell>
   )
 }

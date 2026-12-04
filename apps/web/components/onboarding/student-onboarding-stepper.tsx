@@ -31,7 +31,7 @@ export function StudentOnboardingStepper({
     <div
       role="tablist"
       aria-label="Student onboarding wizard steps"
-      className="w-full shrink-0 pb-3 border-b border-border-subtle/50"
+      className="w-full shrink-0 pt-3 pb-3 border-b border-border-subtle/50"
     >
       <div className="w-full flex items-start justify-between">
         {STEPS.map((step, idx) => {

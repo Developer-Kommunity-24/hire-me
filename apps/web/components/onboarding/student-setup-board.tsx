@@ -1,5 +1,6 @@
 'use client'
 
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { SetupBoard, SetupBoardTile } from '@/components/onboarding/setup-board'
 import type { StepNumber } from '@/components/onboarding/student-onboarding-stepper'
 import type { StudentOnboardingInput } from '@/lib/schemas/student-onboarding.schema'
@@ -12,6 +13,7 @@ interface StudentSetupBoardProps {
 const MAX_VISIBLE_SKILLS = 6
 
 export function StudentSetupBoard({ values, currentStep }: StudentSetupBoardProps) {
+  const reduceMotion = useReducedMotion()
   const fullName = values.fullName?.trim() ?? ''
   const headline = values.headline?.trim() ?? ''
   const bio = values.bio?.trim() ?? ''
@@ -90,14 +92,20 @@ export function StudentSetupBoard({ values, currentStep }: StudentSetupBoardProp
       >
         {hasSkills && (
           <div className="flex flex-wrap gap-1.5">
-            {visibleSkills.map((skill) => (
-              <span
-                key={skill}
-                className="rounded-md border border-border-subtle bg-bg-page px-2 py-0.5 text-[11px] font-medium text-text-main"
-              >
-                {skill}
-              </span>
-            ))}
+            <AnimatePresence initial={false}>
+              {visibleSkills.map((skill) => (
+                <motion.span
+                  key={skill}
+                  initial={reduceMotion ? false : { opacity: 0, scale: 0.92 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={reduceMotion ? undefined : { opacity: 0, scale: 0.92 }}
+                  transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                  className="rounded-md border border-border-subtle bg-bg-page px-2 py-0.5 text-[11px] font-medium text-text-main"
+                >
+                  {skill}
+                </motion.span>
+              ))}
+            </AnimatePresence>
             {extraSkillsCount > 0 && (
               <span className="px-1 py-0.5 text-[11px] text-text-muted">+{extraSkillsCount}</span>
             )}
