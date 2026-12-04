@@ -6,9 +6,15 @@ import type { SelfAssignableRole } from '@/lib/schemas/auth.schema'
 import type { StudentOnboardingInput } from '@/lib/schemas/student-onboarding.schema'
 import type { RecruiterOnboardingInput } from '@/lib/schemas/recruiter-onboarding.schema'
 import { apiFetch, ApiError } from '@/lib/api-client'
+import {
+  mapStudentOnboardingToUpdateInput,
+  updateStudentProfile,
+  type StudentProfileResponse,
+} from '@/components/student-profile/api'
 
 export const ONBOARDING_QUERY_KEYS = {
   studentProfile: ['student', 'profile'],
+  studentExperience: ['student-data', 'experience'],
   recruiterProfile: ['recruiter', 'profile'],
   recruiterProfileCheck: ['recruiter', 'profile-check'],
   currentUser: ['user', 'me'],
@@ -47,7 +53,28 @@ export function useSaveProfile<TData extends StudentOnboardingInput | RecruiterO
 }
 
 export function useSaveStudentProfile() {
-  return useSaveProfile<StudentOnboardingInput>('student')
+  const queryClient = useQueryClient()
+
+  return useMutation<StudentProfileResponse, Error, StudentOnboardingInput>({
+    mutationFn: async (data: StudentOnboardingInput) => {
+      await apiFetch('/api/users/me/role', {
+        method: 'PATCH',
+        body: { role: 'student' },
+      })
+
+      return await updateStudentProfile(mapStudentOnboardingToUpdateInput(data))
+    },
+    onSuccess: (updatedProfile) => {
+      queryClient.setQueryData(ONBOARDING_QUERY_KEYS.studentProfile, updatedProfile)
+      queryClient.invalidateQueries({ queryKey: ONBOARDING_QUERY_KEYS.currentUser })
+      queryClient.invalidateQueries({ queryKey: ONBOARDING_QUERY_KEYS.studentProfile })
+      queryClient.invalidateQueries({ queryKey: ONBOARDING_QUERY_KEYS.studentExperience })
+      toast.success('Student profile created successfully!')
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || 'Failed to save student profile.')
+    },
+  })
 }
 
 export function useCreateRecruiterProfile() {

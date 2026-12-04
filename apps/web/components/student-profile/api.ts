@@ -1,4 +1,5 @@
 import { apiFetch } from '@/lib/api-client'
+import type { StudentOnboardingInput } from '@/lib/schemas/student-onboarding.schema'
 import { parseDateString, parseGpa, parseGraduationYear } from './schema'
 import { formatDuration } from './utils'
 import type {
@@ -607,5 +608,43 @@ export function mapFullProfileStateToUpdateInput(
     specialization: toNullableString(state.academics.minor),
     portfolioUrl: toNullableString(state.profile.portfolio),
     otherLinks: Object.keys(otherLinks).length > 0 ? otherLinks : null,
+  }
+}
+
+/**
+ * Converts student onboarding form values into the PUT /api/student/profile payload.
+ */
+export function mapStudentOnboardingToUpdateInput(
+  data: StudentOnboardingInput,
+): UpdateStudentProfileInput {
+  const parsedGpa = data.gpa ? parseGpa(data.gpa) : null
+  const gpa = parsedGpa && parsedGpa.score >= 0 && parsedGpa.score <= 10 ? parsedGpa.score : null
+
+  const otherLinks: Record<string, unknown> = {}
+  if (data.photoUrl?.trim()) {
+    otherLinks.photoUrl = data.photoUrl.trim()
+  }
+  if (data.avatarKey?.trim()) {
+    otherLinks.avatarKey = data.avatarKey.trim()
+  }
+
+  return {
+    fullName: data.fullName.trim(),
+    headline: toNullableString(data.headline),
+    bio: toNullableString(data.bio),
+    gradYear: parseGraduationYear(data.graduationYear),
+    school: toNullableString(data.school),
+    degree: toNullableString(data.degree),
+    gpa,
+    specialization: toNullableString(data.specialization),
+    skills: Array.from(new Set((data.skills ?? []).map((skill) => skill.trim()).filter(Boolean))),
+    experienceRole: toNullableString(data.experienceRole),
+    experienceCompany: toNullableString(data.experienceCompany),
+    experienceSummary: toNullableString(data.experienceSummary),
+    githubUrl: toNullableString(data.githubUrl),
+    linkedinUrl: toNullableString(data.linkedinUrl),
+    portfolioUrl: toNullableString(data.portfolioUrl),
+    resumeUrl: toNullableString(data.resumeUrl),
+    ...(Object.keys(otherLinks).length > 0 ? { otherLinks } : {}),
   }
 }

@@ -90,20 +90,29 @@ export default function StudentOnboardingPage() {
   const hasHydratedRef = useRef(false)
   const stepRef = useRef<StepNumber>(1)
   const highestStepRef = useRef<StepNumber>(1)
+  const redirectTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   stepRef.current = step
   highestStepRef.current = highestStep
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimeoutRef.current) {
+        clearTimeout(redirectTimeoutRef.current)
+      }
+    }
+  }, [])
+
+  const saveStudentMutation = useSaveStudentProfile()
 
   const redirectTarget =
     !isAuthLoading && user?.hasAccount ? user.dashboardUrl || '/student/jobs' : null
 
   // If student already has an account, redirect directly to student dashboard (jobs feed)
   useEffect(() => {
-    if (redirectTarget) {
+    if (!isCompleted && !saveStudentMutation.isPending && redirectTarget) {
       router.replace(redirectTarget)
     }
-  }, [redirectTarget, router])
-
-  const saveStudentMutation = useSaveStudentProfile()
+  }, [isCompleted, saveStudentMutation.isPending, redirectTarget, router])
 
   const {
     register,
@@ -224,7 +233,7 @@ export default function StudentOnboardingPage() {
       setIsCompleted(true)
       showConfetti()
 
-      setTimeout(() => {
+      redirectTimeoutRef.current = setTimeout(() => {
         router.push('/student/profile')
       }, ONBOARDING_REDIRECT_DELAY_MS)
     } catch {
@@ -279,7 +288,7 @@ export default function StudentOnboardingPage() {
   }
 
   // Prevent flashing the onboarding form while checking auth or redirecting an existing user
-  if (!isCompleted && (isAuthLoading || redirectTarget)) {
+  if (!isCompleted && !saveStudentMutation.isPending && (isAuthLoading || redirectTarget)) {
     return (
       <div className="min-h-screen w-full bg-bg-page text-text-main flex items-center justify-center font-sans">
         <div className="text-center">
