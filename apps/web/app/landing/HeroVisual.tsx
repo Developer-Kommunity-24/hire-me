@@ -225,9 +225,11 @@ export function HeroVisual({ forcedRole = null }: HeroVisualProps) {
             aria-label="Preview navigation"
             className="hidden border-r border-border-subtle bg-bg-page/60 p-4 sm:flex sm:flex-col"
           >
-            <div className="px-2 py-1 text-sm font-extrabold tracking-tight">
-              <span className="text-brand-dark">DK24</span>{' '}
-              <span className="text-text-main">HireMe.</span>
+            <div className="px-2 py-1 text-sm font-extrabold tracking-tight text-text-main">
+              Hire Me<span className="text-brand">.</span>{' '}
+              <span className="text-[10px] font-semibold tracking-normal text-text-muted">
+                by <span className="font-extrabold text-brand-dark">DK24</span>
+              </span>
             </div>
 
             <nav className="mt-5 space-y-1">
@@ -263,9 +265,11 @@ export function HeroVisual({ forcedRole = null }: HeroVisualProps) {
                 </span>
               </div>
 
-              <div className="text-xs font-extrabold tracking-tight sm:hidden">
-                <span className="text-brand-dark">DK24</span>{' '}
-                <span className="text-text-main">HireMe.</span>
+              <div className="text-xs font-extrabold tracking-tight text-text-main sm:hidden">
+                Hire Me<span className="text-brand">.</span>{' '}
+                <span className="text-[10px] font-semibold tracking-normal text-text-muted">
+                  by <span className="font-extrabold text-brand-dark">DK24</span>
+                </span>
               </div>
 
               {/* Role Switcher Pill */}

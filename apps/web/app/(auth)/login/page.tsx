@@ -2,9 +2,10 @@
 
 import { Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 
-import { useAuth, useSocialSignIn } from '@/lib/hooks/use-auth'
+import { resolveAuthRedirectTarget, useAuth, useSocialSignIn } from '@/lib/hooks/use-auth'
 import { CharactersScene, type CharacterSceneState } from './CharactersScene'
 
 export default function LoginPage() {
@@ -25,18 +26,7 @@ export default function LoginPage() {
   const [isRedirecting, setIsRedirecting] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
 
-  const redirectTarget =
-    !isAuthLoading && user
-      ? user.hasAccount && user.dashboardUrl
-        ? user.dashboardUrl
-        : user.roles?.includes('recruiter')
-          ? '/dashboard/recruiter'
-          : user.roles?.includes('core_admin')
-            ? '/admin'
-            : user.roles?.includes('club_admin')
-              ? '/student-admin/members'
-              : null
-      : null
+  const redirectTarget = resolveAuthRedirectTarget(user, isAuthLoading)
 
   // If user is already authenticated and has an account, navigate directly to dashboard
   useEffect(() => {
@@ -171,6 +161,16 @@ export default function LoginPage() {
                     </svg>
                     <span>Continue with Google</span>
                   </button>
+                  <p className="mt-4 text-center text-xs leading-relaxed text-zinc-500">
+                    By continuing, you acknowledge our{' '}
+                    <Link
+                      href="/privacy"
+                      className="font-medium text-zinc-700 underline underline-offset-2 hover:text-zinc-900"
+                    >
+                      Privacy Policy
+                    </Link>
+                    .
+                  </p>
                 </div>
               </div>
             )}

@@ -1,11 +1,12 @@
 'use client'
 
-import { Suspense, useMemo, useState } from 'react'
+import { Suspense, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { useSearchParams } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ExternalLink, FileText, Globe, Link2, Loader2, RefreshCw, Users, X } from 'lucide-react'
 import { toast } from 'sonner'
+import { ApiError } from '@/lib/api-client'
 import { Button } from '@/components/ui/button'
 import { formatDate } from '@/lib/utils'
 import RecruiterProfileForm from './components/RecruiterProfileForm'
@@ -26,6 +27,7 @@ import {
 import { fetchMyPostings, recruiterPostingsQueryKey } from '@/lib/postings-api'
 
 function RecruiterDashboardContent() {
+  const router = useRouter()
   const searchParams = useSearchParams()
   const initialJobId = searchParams.get('jobId') ?? 'all'
   const queryClient = useQueryClient()
@@ -38,10 +40,18 @@ function RecruiterDashboardContent() {
   const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest')
 
   // 1. Fetch Recruiter Profile (GET /api/recruiters/me)
-  const { data: profile } = useQuery<RecruiterProfile>({
+  const { data: profile, error: profileError } = useQuery<RecruiterProfile>({
     queryKey: recruiterQueryKeys.profile,
     queryFn: fetchMyRecruiterProfile,
+    retry: (failureCount, err) =>
+      !(err instanceof ApiError && (err.status === 404 || err.status === 401)) && failureCount < 2,
   })
+
+  useEffect(() => {
+    if (profileError instanceof ApiError && profileError.status === 404) {
+      router.replace('/recruiter')
+    }
+  }, [profileError, router])
 
   // 2. Profile Mutation (PATCH /api/recruiters/me)
   const profileMutation = useMutation({

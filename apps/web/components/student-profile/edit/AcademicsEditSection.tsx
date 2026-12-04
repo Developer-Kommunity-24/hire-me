@@ -1,7 +1,14 @@
 'use client'
 
+import { useMemo } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { SearchableCombobox } from '@/components/ui/searchable-combobox'
+import {
+  DEGREE_OPTIONS,
+  getSpecializationOptionsForDegree,
+  shouldClearSpecializationOnDegreeChange,
+} from '@/lib/constants/education'
 import type { AcademicData, AcademicsEditSectionProps } from '../types'
 
 export default function AcademicsEditSection({
@@ -11,6 +18,20 @@ export default function AcademicsEditSection({
 }: AcademicsEditSectionProps) {
   const handleFieldChange = (field: keyof AcademicData, value: string) => {
     onChange({ ...academics, [field]: value })
+  }
+
+  const specializationOptions = useMemo(
+    () => getSpecializationOptionsForDegree(academics.major),
+    [academics.major],
+  )
+
+  const handleDegreeChange = (nextDegree: string) => {
+    const shouldClearMinor = shouldClearSpecializationOnDegreeChange(nextDegree, academics.minor)
+    onChange({
+      ...academics,
+      major: nextDegree,
+      minor: shouldClearMinor ? '' : academics.minor,
+    })
   }
 
   return (
@@ -75,12 +96,14 @@ export default function AcademicsEditSection({
             >
               Degree
             </label>
-            <Input
+            <SearchableCombobox
               id="edit-major"
-              type="text"
               value={academics.major}
-              onChange={(e) => handleFieldChange('major', e.target.value)}
-              placeholder="e.g. B.S. Computer Science"
+              onChange={handleDegreeChange}
+              options={DEGREE_OPTIONS}
+              allowCustom
+              placeholder="Select or search degree..."
+              emptyMessage="No matching degree options"
               aria-invalid={Boolean(errors?.major)}
             />
             {errors?.major && (
@@ -97,12 +120,18 @@ export default function AcademicsEditSection({
             >
               Specialization
             </label>
-            <Input
+            <SearchableCombobox
               id="edit-minor"
-              type="text"
               value={academics.minor}
-              onChange={(e) => handleFieldChange('minor', e.target.value)}
-              placeholder="e.g. Artificial Intelligence"
+              onChange={(value) => handleFieldChange('minor', value)}
+              options={specializationOptions}
+              allowCustom
+              placeholder={
+                academics.major
+                  ? `Select or search ${academics.major} specialization...`
+                  : 'Select or search specialization...'
+              }
+              emptyMessage="No matching specializations"
             />
           </div>
 

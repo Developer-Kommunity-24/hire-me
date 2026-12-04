@@ -19,17 +19,17 @@ export function getMetadataBase(): URL {
   }
 }
 
-export const SITE_NAME = 'DK24 HireMe'
-export const SITE_TITLE = 'DK24 HireMe — Showcase Skills, Get Verified & Get Hired'
+export const SITE_NAME = 'Hire Me by DK24'
+export const SITE_TITLE = 'Hire Me by DK24 | Showcase Skills, Get Verified & Get Hired'
 export const SITE_DESCRIPTION =
   'Connect with teams hiring across the DK24 network. Showcase your skills, get verified, track applications, and find early-career talent.'
 
 export const DEFAULT_OG_IMAGE = {
-  url: '/og-image.jpg',
-  width: 1024,
-  height: 1024,
-  type: 'image/jpeg',
-  alt: "DK24 Hire Me — Let's Work Together",
+  url: '/og-image.png',
+  width: 1200,
+  height: 630,
+  type: 'image/png',
+  alt: 'Hire Me by DK24 — Get hired for what you build.',
 }
 
 /**

@@ -2,6 +2,9 @@
 
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { GITHUB_STRIP_PATTERN, PrefixedUrlInput } from '@/components/ui/prefixed-url-input'
+import { SearchableCombobox } from '@/components/ui/searchable-combobox'
+import { MANGALORE_SCHOOL_OPTIONS } from '@/lib/constants/education'
 import type { BasicInfoSectionProps, ProfileData } from '../types'
 
 export default function BasicInfoSection({ data, onChange, errors }: BasicInfoSectionProps) {
@@ -71,12 +74,14 @@ export default function BasicInfoSection({ data, onChange, errors }: BasicInfoSe
             >
               University
             </label>
-            <Input
+            <SearchableCombobox
               id="edit-university"
-              type="text"
               value={data.university || ''}
-              onChange={(e) => handleFieldChange('university', e.target.value)}
-              placeholder="e.g. Stanford University"
+              onChange={(value) => handleFieldChange('university', value)}
+              options={MANGALORE_SCHOOL_OPTIONS}
+              allowCustom={false}
+              placeholder="Search Mangalore / DK colleges..."
+              emptyMessage="No matching Mangalore / DK colleges found"
             />
           </div>
 
@@ -117,14 +122,16 @@ export default function BasicInfoSection({ data, onChange, errors }: BasicInfoSe
               htmlFor="edit-github"
               className="block text-xs font-bold text-text-muted uppercase tracking-wider mb-1.5"
             >
-              GitHub URL / Handle
+              GitHub Username
             </label>
-            <Input
+            <PrefixedUrlInput
               id="edit-github"
-              type="text"
               value={data.github}
-              onChange={(e) => handleFieldChange('github', e.target.value)}
-              placeholder="e.g. github.com/alexm"
+              onChange={(value) => handleFieldChange('github', value)}
+              prefix="https://github.com/"
+              displayPrefix="github.com/"
+              stripPattern={GITHUB_STRIP_PATTERN}
+              placeholder="alexm"
               aria-invalid={Boolean(errors?.github)}
             />
             {errors?.github && (

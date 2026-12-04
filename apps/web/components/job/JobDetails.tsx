@@ -1,5 +1,6 @@
 import React from 'react'
 import { Job } from '@/app/types/job'
+import { FormattedDescription } from '@/components/ui/formatted-description'
 
 export const JobDetails = ({ job }: { job: Job }) => {
   const aboutRole = job.aboutRole ?? [job.description ?? 'No description provided.']
@@ -11,11 +12,7 @@ export const JobDetails = ({ job }: { job: Job }) => {
       {/* About the Role */}
       <section className="space-y-3">
         <h2 className="text-lg font-bold text-text-main">About the Role</h2>
-        <div className="space-y-2 text-sm text-text-muted leading-relaxed whitespace-pre-line">
-          {aboutRole.map((paragraph: string, idx: number) => (
-            <p key={idx}>{paragraph}</p>
-          ))}
-        </div>
+        <FormattedDescription content={aboutRole.join('\n\n')} />
       </section>
 
       {/* Key Responsibilities */}

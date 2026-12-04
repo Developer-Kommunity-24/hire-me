@@ -4,25 +4,40 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { motion, AnimatePresence } from 'motion/react'
 import { ArrowLeft, ArrowRight, Code, FileText, Globe, Link, Plus, X } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import { useEffect, useRef, useState, type MouseEvent } from 'react'
-import { useForm, useWatch } from 'react-hook-form'
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
+import {
+  GITHUB_STRIP_PATTERN,
+  LINKEDIN_STRIP_PATTERN,
+  PrefixedUrlInput,
+} from '@/components/ui/prefixed-url-input'
+import { SearchableCombobox } from '@/components/ui/searchable-combobox'
 import { OnboardingHeader } from '@/components/onboarding/onboarding-header'
 import { StudentMascotHero } from '@/components/onboarding/student-mascot-hero'
 import {
   StudentOnboardingStepper,
   type StepNumber,
 } from '@/components/onboarding/student-onboarding-stepper'
+import {
+  DEGREE_OPTIONS,
+  MANGALORE_SCHOOL_OPTIONS,
+  getSpecializationOptionsForDegree,
+  shouldClearSpecializationOnDegreeChange,
+} from '@/lib/constants/education'
 import { useAuth } from '@/lib/hooks/use-auth'
 import { useSaveStudentProfile } from '@/lib/hooks/use-onboarding'
+import { useOnboardingDraft } from '@/lib/hooks/use-onboarding-draft'
 import {
   studentCompleteOnboardingSchema,
   type StudentOnboardingInput,
 } from '@/lib/schemas/student-onboarding.schema'
 import { showConfetti, ONBOARDING_REDIRECT_DELAY_MS } from '@/lib/utils/confetti'
+
+const STUDENT_DRAFT_PREFIX = 'hireme:student_draft:'
 
 const DEFAULT_STUDENT_VALUES: StudentOnboardingInput = {
   fullName: '',
@@ -45,6 +60,11 @@ const DEFAULT_STUDENT_VALUES: StudentOnboardingInput = {
 }
 
 const GRADUATION_YEAR_OPTIONS = ['2024', '2025', '2026', '2027', '2028', '2029', '2030']
+const STEP_FIELDS: Record<1 | 2 | 3, (keyof StudentOnboardingInput)[]> = {
+  1: ['fullName', 'headline'],
+  2: ['school', 'degree', 'graduationYear'],
+  3: ['skills'],
+}
 const POPULAR_SKILL_SUGGESTIONS = [
   'Python',
   'JavaScript',
@@ -59,8 +79,19 @@ export default function StudentOnboardingPage() {
   const router = useRouter()
   const { user, isLoading: isAuthLoading } = useAuth()
   const [step, setStep] = useState<StepNumber>(1)
+  const [highestStep, setHighestStep] = useState<StepNumber>(1)
   const [isCompleted, setIsCompleted] = useState(false)
   const [newSkillInput, setNewSkillInput] = useState('')
+  const { loadDraft, saveDraft, clearDraft } = useOnboardingDraft<
+    StepNumber,
+    StudentOnboardingInput
+  >(STUDENT_DRAFT_PREFIX, user?.id)
+
+  const hasHydratedRef = useRef(false)
+  const stepRef = useRef<StepNumber>(1)
+  const highestStepRef = useRef<StepNumber>(1)
+  stepRef.current = step
+  highestStepRef.current = highestStep
 
   const redirectTarget =
     !isAuthLoading && user?.hasAccount ? user.dashboardUrl || '/student/jobs' : null
@@ -78,9 +109,12 @@ export default function StudentOnboardingPage() {
     register,
     handleSubmit,
     setValue,
+    reset,
+    watch,
     trigger,
     control,
     getValues,
+    getFieldState,
     formState: { errors },
   } = useForm<StudentOnboardingInput>({
     resolver: zodResolver(studentCompleteOnboardingSchema),
@@ -88,8 +122,47 @@ export default function StudentOnboardingPage() {
     defaultValues: DEFAULT_STUDENT_VALUES,
   })
 
-  // Watch skills array specifically for rendering skill badges in Step 3
+  // Hydrate saved draft once user identity is resolved
+  useEffect(() => {
+    if (!user?.id) return
+
+    if (!hasHydratedRef.current) {
+      hasHydratedRef.current = true
+      const draft = loadDraft()
+      if (draft?.values) {
+        reset({ ...DEFAULT_STUDENT_VALUES, ...draft.values })
+        const restoredStep = draft.step ?? 1
+        const restoredHighest = Math.max(draft.highestStep ?? 1, restoredStep) as StepNumber
+        setStep(restoredStep)
+        setHighestStep(restoredHighest)
+      } else if (user.name) {
+        setValue('fullName', user.name)
+      }
+    } else if (user.name) {
+      const currentFullName = getValues('fullName')
+      const isDirty = getFieldState('fullName').isDirty
+      if (!currentFullName && !isDirty) {
+        setValue('fullName', user.name)
+      }
+    }
+  }, [user?.id, user?.name, loadDraft, reset, setValue, getValues, getFieldState])
+
+  // Auto-save form edits so navigating back or refreshing never drops progress
+  useEffect(() => {
+    const subscription = watch(() => {
+      if (!hasHydratedRef.current || isCompleted) return
+      saveDraft(stepRef.current, getValues(), false, highestStepRef.current)
+    })
+    return () => subscription.unsubscribe()
+  }, [watch, saveDraft, getValues, isCompleted])
+
+  // Watch skills and degree specifically for Step 2 specialization filtering & Step 3 badges
   const skills = useWatch({ control, name: 'skills' }) || []
+  const selectedDegree = useWatch({ control, name: 'degree' }) || ''
+  const specializationOptions = useMemo(
+    () => getSpecializationOptionsForDegree(selectedDegree),
+    [selectedDegree],
+  )
 
   // Interactive Character Eye Tracking & Blinking
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 })
@@ -147,6 +220,7 @@ export default function StudentOnboardingPage() {
   const onFinalSubmit = async (data: StudentOnboardingInput) => {
     try {
       await saveStudentMutation.mutateAsync(data)
+      clearDraft()
       setIsCompleted(true)
       showConfetti()
 
@@ -158,27 +232,49 @@ export default function StudentOnboardingPage() {
     }
   }
 
+  const goToStep = (nextStep: StepNumber) => {
+    const nextHighest = (nextStep > highestStep ? nextStep : highestStep) as StepNumber
+    setHighestStep(nextHighest)
+    setStep(nextStep)
+    saveDraft(nextStep, getValues(), false, nextHighest)
+  }
+
   // Stepper navigation with Zod schema validation
   const handleNext = async () => {
-    if (step === 1) {
-      const valid = await trigger(['fullName', 'headline'])
-      if (valid) setStep(2)
-    } else if (step === 2) {
-      const valid = await trigger(['school', 'degree'])
-      if (valid) setStep(3)
-    } else if (step === 3) {
-      const valid = await trigger('skills')
-      if (valid) setStep(4)
+    if (step === 1 || step === 2 || step === 3) {
+      const valid = await trigger(STEP_FIELDS[step])
+      if (valid) goToStep((step + 1) as StepNumber)
     } else if (step === 4) {
       void handleSubmit(onFinalSubmit)()
     }
   }
 
+  const handleStepClick = async (targetStep: StepNumber) => {
+    if (targetStep === step) return
+
+    if (targetStep < step) {
+      goToStep(targetStep)
+      return
+    }
+
+    // Prevent skipping ahead until every preceding step passes validation
+    for (let s = 1 as 1 | 2 | 3; s < targetStep; s = (s + 1) as 1 | 2 | 3) {
+      const valid = await trigger(STEP_FIELDS[s])
+      if (!valid) {
+        if (step !== s) goToStep(s)
+        return
+      }
+    }
+
+    goToStep(targetStep)
+  }
+
   const handleBack = () => {
     if (step === 1) {
+      saveDraft(step, getValues(), false, highestStep)
       router.push('/role-select')
     } else {
-      setStep((prev) => (prev - 1) as StepNumber)
+      goToStep((step - 1) as StepNumber)
     }
   }
 
@@ -214,7 +310,11 @@ export default function StudentOnboardingPage() {
           {/* RIGHT COLUMN: MULTI-STEP WIZARD FORM */}
           <div className="lg:col-span-7 p-5 sm:p-8 lg:p-9 flex flex-col justify-between lg:h-full lg:overflow-hidden">
             {/* Top Stepper Indicator */}
-            <StudentOnboardingStepper currentStep={step} onStepClick={setStep} />
+            <StudentOnboardingStepper
+              currentStep={step}
+              maxStep={highestStep}
+              onStepClick={handleStepClick}
+            />
 
             {/* Scrollable Form Content */}
             <div className="flex-1 lg:overflow-y-auto py-4 sm:py-5 pr-1 space-y-5 scrollbar-thin">
@@ -316,13 +416,29 @@ export default function StudentOnboardingPage() {
                     <div className="space-y-3.5">
                       {/* School / University */}
                       <div>
-                        <label className="block text-xs font-bold text-slate-800 mb-1">
+                        <label
+                          htmlFor="onboarding-school"
+                          className="block text-xs font-bold text-slate-800 mb-1"
+                        >
                           School / University <span className="text-rose-500">*</span>
                         </label>
-                        <Input
-                          type="text"
-                          {...register('school')}
-                          placeholder="e.g. Stanford University"
+                        <Controller
+                          control={control}
+                          name="school"
+                          render={({ field }) => (
+                            <SearchableCombobox
+                              id="onboarding-school"
+                              name={field.name}
+                              value={field.value || ''}
+                              onChange={field.onChange}
+                              onBlur={field.onBlur}
+                              options={MANGALORE_SCHOOL_OPTIONS}
+                              allowCustom={false}
+                              placeholder="Search Mangalore / DK colleges (e.g. SJEC, Sahyadri, NITK)..."
+                              emptyMessage="No matching Mangalore / DK colleges found"
+                              aria-invalid={Boolean(errors.school)}
+                            />
+                          )}
                         />
                         {errors.school && (
                           <p role="alert" className="text-xs font-medium text-rose-500 mt-1">
@@ -334,13 +450,37 @@ export default function StudentOnboardingPage() {
                       {/* Degree & Specialization Grid */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-xs font-bold text-slate-800 mb-1">
+                          <label
+                            htmlFor="onboarding-degree"
+                            className="block text-xs font-bold text-slate-800 mb-1"
+                          >
                             Degree <span className="text-rose-500">*</span>
                           </label>
-                          <Input
-                            type="text"
-                            {...register('degree')}
-                            placeholder="e.g. B.S. Computer Science"
+                          <Controller
+                            control={control}
+                            name="degree"
+                            render={({ field }) => (
+                              <SearchableCombobox
+                                id="onboarding-degree"
+                                name={field.name}
+                                value={field.value || ''}
+                                onChange={(nextDegree) => {
+                                  field.onChange(nextDegree)
+                                  const currentSpec = getValues('specialization') || ''
+                                  if (
+                                    shouldClearSpecializationOnDegreeChange(nextDegree, currentSpec)
+                                  ) {
+                                    setValue('specialization', '', { shouldValidate: true })
+                                  }
+                                }}
+                                onBlur={field.onBlur}
+                                options={DEGREE_OPTIONS}
+                                allowCustom
+                                placeholder="Select or search degree (e.g. B.E. / B.Tech)..."
+                                emptyMessage="No matching degree options"
+                                aria-invalid={Boolean(errors.degree)}
+                              />
+                            )}
                           />
                           {errors.degree && (
                             <p role="alert" className="text-xs font-medium text-rose-500 mt-1">
@@ -350,13 +490,32 @@ export default function StudentOnboardingPage() {
                         </div>
 
                         <div>
-                          <label className="block text-xs font-bold text-slate-800 mb-1">
+                          <label
+                            htmlFor="onboarding-specialization"
+                            className="block text-xs font-bold text-slate-800 mb-1"
+                          >
                             Specialization / Major
                           </label>
-                          <Input
-                            type="text"
-                            {...register('specialization')}
-                            placeholder="e.g. Artificial Intelligence"
+                          <Controller
+                            control={control}
+                            name="specialization"
+                            render={({ field }) => (
+                              <SearchableCombobox
+                                id="onboarding-specialization"
+                                name={field.name}
+                                value={field.value || ''}
+                                onChange={field.onChange}
+                                onBlur={field.onBlur}
+                                options={specializationOptions}
+                                allowCustom
+                                placeholder={
+                                  selectedDegree
+                                    ? `Select or search ${selectedDegree} specialization...`
+                                    : 'Select or search specialization...'
+                                }
+                                emptyMessage="No matching specializations"
+                              />
+                            )}
                           />
                         </div>
                       </div>
@@ -530,15 +689,31 @@ export default function StudentOnboardingPage() {
                     <div className="space-y-3">
                       {/* GitHub */}
                       <div>
-                        <label className="block text-xs font-bold text-slate-800 mb-1">
-                          GitHub Profile URL
+                        <label
+                          htmlFor="onboarding-github"
+                          className="block text-xs font-bold text-slate-800 mb-1"
+                        >
+                          GitHub Username
                         </label>
                         <div className="flex items-center gap-2">
                           <Code className="size-4 shrink-0 text-text-muted" />
-                          <Input
-                            type="url"
-                            {...register('githubUrl')}
-                            placeholder="https://github.com/username"
+                          <Controller
+                            control={control}
+                            name="githubUrl"
+                            render={({ field }) => (
+                              <PrefixedUrlInput
+                                id="onboarding-github"
+                                name={field.name}
+                                value={field.value || ''}
+                                onChange={field.onChange}
+                                onBlur={field.onBlur}
+                                prefix="https://github.com/"
+                                displayPrefix="github.com/"
+                                stripPattern={GITHUB_STRIP_PATTERN}
+                                placeholder="username"
+                                aria-invalid={Boolean(errors.githubUrl)}
+                              />
+                            )}
                           />
                         </div>
                         {errors.githubUrl && (
@@ -550,15 +725,31 @@ export default function StudentOnboardingPage() {
 
                       {/* LinkedIn */}
                       <div>
-                        <label className="block text-xs font-bold text-slate-800 mb-1">
-                          LinkedIn Profile URL
+                        <label
+                          htmlFor="onboarding-linkedin"
+                          className="block text-xs font-bold text-slate-800 mb-1"
+                        >
+                          LinkedIn Username
                         </label>
                         <div className="flex items-center gap-2">
                           <Link className="size-4 shrink-0 text-text-muted" />
-                          <Input
-                            type="url"
-                            {...register('linkedinUrl')}
-                            placeholder="https://linkedin.com/in/username"
+                          <Controller
+                            control={control}
+                            name="linkedinUrl"
+                            render={({ field }) => (
+                              <PrefixedUrlInput
+                                id="onboarding-linkedin"
+                                name={field.name}
+                                value={field.value || ''}
+                                onChange={field.onChange}
+                                onBlur={field.onBlur}
+                                prefix="https://linkedin.com/in/"
+                                displayPrefix="linkedin.com/in/"
+                                stripPattern={LINKEDIN_STRIP_PATTERN}
+                                placeholder="username"
+                                aria-invalid={Boolean(errors.linkedinUrl)}
+                              />
+                            )}
                           />
                         </div>
                         {errors.linkedinUrl && (

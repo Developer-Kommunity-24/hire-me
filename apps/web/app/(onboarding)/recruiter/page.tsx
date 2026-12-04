@@ -40,6 +40,7 @@ const STEP_ANIM_EXIT = { opacity: 0, y: -6 }
 export default function RecruiterOnboardingPage() {
   const router = useRouter()
   const [step, setStep] = useState<RecruiterStepNumber>(FIRST_STEP)
+  const [highestStep, setHighestStep] = useState<RecruiterStepNumber>(FIRST_STEP)
   const [isCompleted, setIsCompleted] = useState(false)
 
   const { user, isLoading: isAuthLoading } = useAuth()
@@ -47,6 +48,10 @@ export default function RecruiterOnboardingPage() {
   const { loadDraft, saveDraft, clearDraft } = useRecruiterDraft(user?.id)
 
   const hasHydratedRef = useRef(false)
+  const stepRef = useRef<RecruiterStepNumber>(FIRST_STEP)
+  const highestStepRef = useRef<RecruiterStepNumber>(FIRST_STEP)
+  stepRef.current = step
+  highestStepRef.current = highestStep
   const redirectTimeoutRef = useRef<NodeJS.Timeout | null>(null)
 
   useEffect(() => {
@@ -63,13 +68,17 @@ export default function RecruiterOnboardingPage() {
     queryFn: async () => {
       try {
         return await apiFetch<{ recruiter: unknown }>('/api/recruiters/me')
-      } catch {
-        // 404 (no profile yet), 401, or network errors keep the user on the wizard
-        return null
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 404) {
+          return { recruiter: null }
+        }
+        throw err
       }
     },
     enabled: Boolean(user?.id),
     retry: false,
+    refetchOnReconnect: false,
+    staleTime: Infinity,
   })
 
   // If recruiter already has a profile, redirect directly to recruiter dashboard
@@ -86,6 +95,7 @@ export default function RecruiterOnboardingPage() {
     getValues,
     setValue,
     reset,
+    watch,
     getFieldState,
     formState: { errors },
   } = useForm<RecruiterWizardInput>({
@@ -93,8 +103,6 @@ export default function RecruiterOnboardingPage() {
     mode: 'onTouched',
     defaultValues: DEFAULT_RECRUITER_WIZARD_VALUES,
   })
-
-  // Removed useWatch to avoid excessive re-renders
 
   // Hydrate draft or existing profile once user identity is resolved
   useEffect(() => {
@@ -104,10 +112,14 @@ export default function RecruiterOnboardingPage() {
       hasHydratedRef.current = true
       const draft = loadDraft()
       if (draft?.values) {
-        reset(draft.values)
-        if (draft.step) {
-          setStep(draft.step)
-        }
+        reset({ ...DEFAULT_RECRUITER_WIZARD_VALUES, ...draft.values })
+        const restoredStep = draft.step ?? FIRST_STEP
+        const restoredHighest = Math.max(
+          draft.highestStep ?? FIRST_STEP,
+          restoredStep,
+        ) as RecruiterStepNumber
+        setStep(restoredStep)
+        setHighestStep(restoredHighest)
       } else if (profileCheck?.recruiter) {
         const existing = profileCheck.recruiter as Record<string, unknown>
         if (user.name) setValue('fullName', user.name)
@@ -138,6 +150,15 @@ export default function RecruiterOnboardingPage() {
     getValues,
     getFieldState,
   ])
+
+  // Auto-save form edits so navigating back or refreshing never drops progress
+  useEffect(() => {
+    const subscription = watch(() => {
+      if (!hasHydratedRef.current || isCompleted) return
+      saveDraft(stepRef.current, getValues(), false, highestStepRef.current)
+    })
+    return () => subscription.unsubscribe()
+  }, [watch, saveDraft, getValues, isCompleted])
 
   const onFinalSubmit = async (data: RecruiterWizardInput) => {
     try {
@@ -173,18 +194,23 @@ export default function RecruiterOnboardingPage() {
       router.push('/dashboard/recruiter')
     }, ONBOARDING_REDIRECT_DELAY_MS)
   }
+  const goToStep = (nextStep: RecruiterStepNumber) => {
+    const nextHighest = (nextStep > highestStep ? nextStep : highestStep) as RecruiterStepNumber
+    setHighestStep(nextHighest)
+    setStep(nextStep)
+    saveDraft(nextStep, getValues(), false, nextHighest)
+  }
+
   const handleNext = async () => {
     if (step === FIRST_STEP) {
       const isValid = await trigger(STEP_1_FIELDS)
       if (isValid) {
-        saveDraft(SECOND_STEP, getValues(), false)
-        setStep(SECOND_STEP)
+        goToStep(SECOND_STEP)
       }
     } else if (step === SECOND_STEP) {
       const isValid = await trigger(STEP_2_FIELDS)
       if (isValid) {
-        saveDraft(FINAL_STEP, getValues(), false)
-        setStep(FINAL_STEP)
+        goToStep(FINAL_STEP)
       }
     } else if (step === FINAL_STEP) {
       void handleSubmit(onFinalSubmit)()
@@ -193,9 +219,10 @@ export default function RecruiterOnboardingPage() {
 
   const handleBack = () => {
     if (step === FIRST_STEP) {
+      saveDraft(step, getValues(), false, highestStep)
       router.push('/role-select')
     } else {
-      setStep((prev) => (prev - 1) as RecruiterStepNumber)
+      goToStep((step - 1) as RecruiterStepNumber)
     }
   }
 
@@ -203,35 +230,33 @@ export default function RecruiterOnboardingPage() {
     if (targetStep === step) return
 
     if (targetStep < step) {
-      setStep(targetStep)
+      goToStep(targetStep)
       return
     }
 
     if (targetStep === SECOND_STEP) {
       const isStep1Valid = await trigger(STEP_1_FIELDS)
       if (!isStep1Valid) {
-        if (step !== FIRST_STEP) setStep(FIRST_STEP)
+        if (step !== FIRST_STEP) goToStep(FIRST_STEP)
         return
       }
     } else if (targetStep === FINAL_STEP) {
       const isStep1Valid = await trigger(STEP_1_FIELDS)
       if (!isStep1Valid) {
-        if (step !== FIRST_STEP) setStep(FIRST_STEP)
+        if (step !== FIRST_STEP) goToStep(FIRST_STEP)
         return
       }
 
       const isStep2Valid = await trigger(STEP_2_FIELDS)
       if (!isStep2Valid) {
         if (step !== SECOND_STEP) {
-          saveDraft(SECOND_STEP, getValues(), false)
-          setStep(SECOND_STEP)
+          goToStep(SECOND_STEP)
         }
         return
       }
     }
 
-    saveDraft(targetStep, getValues(), false)
-    setStep(targetStep)
+    goToStep(targetStep)
   }
 
   const isSaving = createRecruiterMutation.isPending
@@ -267,7 +292,11 @@ export default function RecruiterOnboardingPage() {
           <RecruiterHero />
 
           <div className="lg:col-span-7 p-5 sm:p-8 lg:p-9 flex flex-col justify-between lg:h-full lg:overflow-hidden">
-            <RecruiterOnboardingStepper currentStep={step} onStepClick={handleStepClick} />
+            <RecruiterOnboardingStepper
+              currentStep={step}
+              maxStep={highestStep}
+              onStepClick={handleStepClick}
+            />
 
             <div className="flex-1 py-4 lg:py-3 lg:overflow-y-auto">
               <AnimatePresence mode="wait">
@@ -326,7 +355,7 @@ export default function RecruiterOnboardingPage() {
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={() => saveDraft(step, getValues(), true)}
+                  onClick={() => saveDraft(step, getValues(), true, highestStep)}
                   disabled={isSaving || isCompleted}
                 >
                   <span>Save Draft</span>
