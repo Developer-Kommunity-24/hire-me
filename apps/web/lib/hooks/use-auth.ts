@@ -76,6 +76,41 @@ export function useAuth() {
   }
 }
 
+/**
+ * Resolves where an authenticated user should be redirected from `/login` or `/role-select`.
+ * Incomplete recruiters (`hasAccount === false`) must never be sent to `/dashboard/recruiter`.
+ */
+export function resolveAuthRedirectTarget(
+  user: AuthUser | null,
+  isAuthLoading: boolean,
+  options: { allowIncompleteRoleSelection?: boolean } = {},
+): string | null {
+  if (isAuthLoading || !user) {
+    return null
+  }
+
+  if (user.hasAccount && user.dashboardUrl) {
+    return user.dashboardUrl
+  }
+
+  if (user.roles?.includes('core_admin')) {
+    return '/admin'
+  }
+
+  if (user.roles?.includes('club_admin')) {
+    return '/student-admin/members'
+  }
+
+  if (user.roles?.includes('recruiter')) {
+    if (user.hasAccount) {
+      return '/dashboard/recruiter'
+    }
+    return options.allowIncompleteRoleSelection ? null : '/recruiter'
+  }
+
+  return null
+}
+
 export function useSocialSignIn() {
   return useMutation({
     mutationFn: async ({ provider, callbackURL }: SocialSignInOptions) => {

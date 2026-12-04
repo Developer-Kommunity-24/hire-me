@@ -18,11 +18,13 @@ const STEPS: StepItem[] = [
 
 interface StudentOnboardingStepperProps {
   currentStep: StepNumber
+  maxStep?: StepNumber
   onStepClick: (step: StepNumber) => void
 }
 
 export function StudentOnboardingStepper({
   currentStep,
+  maxStep = currentStep,
   onStepClick,
 }: StudentOnboardingStepperProps) {
   return (
@@ -44,8 +46,9 @@ export function StudentOnboardingStepper({
                 role="tab"
                 aria-selected={isCurrent}
                 aria-label={`Step ${step.id}: ${step.label}`}
+                disabled={step.id > maxStep}
                 onClick={() => onStepClick(step.id)}
-                className="flex flex-col items-center gap-1.5 cursor-pointer group shrink-0 bg-transparent border-0 outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 rounded-lg transition-transform active:scale-95"
+                className="flex flex-col items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed group shrink-0 bg-transparent border-0 outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 rounded-lg transition-transform active:scale-95 disabled:active:scale-100"
               >
                 <div
                   className={`size-7 sm:size-8.5 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300 ${
