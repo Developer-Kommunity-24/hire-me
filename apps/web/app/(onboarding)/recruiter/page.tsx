@@ -342,7 +342,7 @@ export default function RecruiterOnboardingPage() {
                   exit={STEP_ANIM_EXIT}
                   transition={STEP_TRANSITION}
                 >
-                  <StepBioReview register={register} errors={errors} values={getValues()} />
+                  <StepBioReview register={register} errors={errors} />
                 </motion.div>
               )}
             </AnimatePresence>
