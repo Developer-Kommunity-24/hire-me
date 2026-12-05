@@ -152,4 +152,16 @@ describe('RoleSelectPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(/check your connection/i)
     expect(pushMock).not.toHaveBeenCalled()
   })
+
+  it('updates the setup board preview when hovering over role options', async () => {
+    renderWithProviders(<RoleSelectPage />)
+
+    const studentBtn = await screen.findByRole('button', { name: /i'm a student/i })
+    fireEvent.mouseEnter(studentBtn)
+    expect(screen.getByText('Student')).toBeInTheDocument()
+
+    const recruiterBtn = screen.getByRole('button', { name: /i'm a recruiter/i })
+    fireEvent.mouseEnter(recruiterBtn)
+    expect(screen.getByText('Recruiter')).toBeInTheDocument()
+  })
 })

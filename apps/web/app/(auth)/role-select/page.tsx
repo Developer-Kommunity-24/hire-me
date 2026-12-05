@@ -1,25 +1,25 @@
 'use client'
 
-import { motion } from 'motion/react'
-import { ArrowRight, Briefcase, Check, GraduationCap } from 'lucide-react'
+import { ArrowRight, Check } from 'lucide-react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useRouter } from 'next/navigation'
-import { useEffect, useRef, useState, type MouseEvent } from 'react'
-import { BrandLogo } from '@/components/common/BrandLogo'
+import { useEffect, useState } from 'react'
 import { ContactHelpLink } from '@/components/common/ContactHelpLink'
+import { SetupBoard, SetupBoardTile } from '@/components/onboarding/setup-board'
+import { SetupShell } from '@/components/onboarding/setup-shell'
 import { ApiError } from '@/lib/api-client'
 import { resolveAuthRedirectTarget, useAuth, useSetUserRole } from '@/lib/hooks/use-auth'
 import { type SelfAssignableRole } from '@/lib/schemas/auth.schema'
+import { cn } from '@/lib/utils'
 
 export default function RoleSelectPage() {
+  const reduceMotion = useReducedMotion()
   const router = useRouter()
   const { user, isLoading: isAuthLoading } = useAuth()
   const [selectedRole, setSelectedRole] = useState<SelfAssignableRole | null>(null)
   const [hoveredRole, setHoveredRole] = useState<SelfAssignableRole | null>(null)
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 })
-  const [blink, setBlink] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
-  const containerRef = useRef<HTMLDivElement>(null)
 
   const redirectTarget = resolveAuthRedirectTarget(user, isAuthLoading, {
     allowIncompleteRoleSelection: true,
@@ -32,31 +32,10 @@ export default function RoleSelectPage() {
     }
   }, [redirectTarget, router])
 
-  // Track mouse coordinates for interactive eye tracking
-  const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
-    if (!containerRef.current) return
-    const rect = containerRef.current.getBoundingClientRect()
-    const x = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2)
-    const y = (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2)
-    setMousePos({ x, y })
-  }
-
-  // Periodic blinking
-  useEffect(() => {
-    const interval = setInterval(
-      () => {
-        setBlink(true)
-        setTimeout(() => setBlink(false), 140)
-      },
-      3000 + Math.random() * 2500,
-    )
-    return () => clearInterval(interval)
-  }, [])
-
   const setRoleMutation = useSetUserRole()
 
   /**
-   * Persists the chosen role, then moves on to the matching dashboard.
+   * Persists the chosen role, then moves on to the matching onboarding flow.
    *
    * The role is authorization state, so it lives in Postgres rather than
    * `localStorage` — navigation only happens once the API confirms the write.
@@ -90,671 +69,172 @@ export default function RoleSelectPage() {
     router.push(role === 'student' ? '/student' : '/recruiter')
   }
 
-  // Calculate eye gaze vector
-  const getGaze = () => {
-    if (hoveredRole === 'student') return { x: -0.8, y: -0.1 }
-    if (hoveredRole === 'recruiter') return { x: 0.8, y: -0.1 }
-    if (selectedRole === 'student') return { x: -0.6, y: -0.2 }
-    if (selectedRole === 'recruiter') return { x: 0.6, y: -0.2 }
-    return {
-      x: Math.max(-1, Math.min(1, mousePos.x)),
-      y: Math.max(-1, Math.min(1, mousePos.y)),
-    }
-  }
-
-  const gaze = getGaze()
-
-  // Prevent flashing the role-selection UI while checking auth or redirecting an existing user
-  if (isAuthLoading || redirectTarget) {
-    return (
-      <main className="min-h-screen w-full bg-bg-page text-text-main flex items-center justify-center font-sans">
-        <div className="text-center">
-          <div className="w-8 h-8 border-4 border-brand border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-sm text-text-muted">
-            {redirectTarget ? 'Redirecting to your dashboard...' : 'Signing you in...'}
-          </p>
-        </div>
-      </main>
-    )
-  }
+  const isCheckingSession = isAuthLoading || Boolean(redirectTarget)
+  const previewRole = selectedRole ?? hoveredRole
+  const firstName = user?.name?.trim().split(/\s+/)[0]
+  const boardTitle = firstName ? `${firstName}'s vision board` : 'Your vision board'
 
   return (
-    <main
-      ref={containerRef}
-      onMouseMove={handleMouseMove}
-      className="min-h-screen w-full bg-card flex flex-col justify-between select-none font-['Plus_Jakarta_Sans',sans-serif] relative overflow-hidden"
-    >
-      {/* Top Header */}
-      <header className="h-16 border-b border-border-subtle bg-card/90 backdrop-blur-md w-full sticky top-0 z-20 shrink-0 font-sans">
-        <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-12 md:px-16 lg:px-20 h-full flex items-center justify-between gap-3">
-          <BrandLogo size="default" />
-          <ContactHelpLink
-            label="Need Help?"
-            labelClassName="hidden sm:inline"
-            className="px-2.5 sm:px-3 py-1.5 rounded-xl hover:bg-slate-50 border border-transparent hover:border-border-subtle active:scale-95"
-          />
-        </div>
-      </header>
+    <SetupShell
+      contentClassName="max-w-[460px]"
+      topActions={
+        <ContactHelpLink
+          label="Need help?"
+          labelClassName="hidden sm:inline"
+          className="rounded-lg px-2.5 py-1.5 hover:bg-bg-page"
+        />
+      }
+      board={
+        <SetupBoard title={boardTitle}>
+          <SetupBoardTile label="Account" status={user ? 'filled' : 'active'}>
+            {user ? (
+              <>
+                <p className="truncate text-xs font-medium text-text-main">
+                  {user.name || 'Signed in'}
+                </p>
+                {user.email && (
+                  <p className="mt-0.5 truncate text-[11px] text-text-muted">{user.email}</p>
+                )}
+              </>
+            ) : undefined}
+          </SetupBoardTile>
 
-      {/* Main Content Area */}
-      <div className="flex-1 w-full flex items-center justify-center px-4 sm:px-12 md:px-16 lg:px-20 py-6 sm:py-8 z-10">
-        <div className="w-full max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 xl:gap-24 items-center justify-between">
-          {/* Left Column: Role Selection */}
-          <div className="lg:col-span-6 xl:col-span-6 flex flex-col justify-center w-full max-w-[620px] mx-auto lg:mx-0">
-            {/* Title */}
-            <div className="space-y-2">
-              <h1 className="text-3xl sm:text-5xl md:text-[54px] font-extrabold text-text-main tracking-tight leading-[1.12]">
-                Welcome! <span className="inline-block animate-wave origin-bottom-right">👋</span>
-                <br />
-                Choose <span className="text-brand">your role</span>
-              </h1>
-              <p className="text-sm sm:text-base text-slate-400 font-medium leading-relaxed pt-2">
-                Select the option that best describes you.
-                <br />
+          <SetupBoardTile label="Target role" status={previewRole ? 'filled' : 'active'}>
+            {previewRole ? (
+              <p
+                className={cn(
+                  'text-xs font-semibold',
+                  previewRole === 'student' ? 'text-brand-dark' : 'text-recruiter-dark',
+                )}
+              >
+                {previewRole === 'student' ? 'Student' : 'Recruiter'}
               </p>
-            </div>
+            ) : undefined}
+          </SetupBoardTile>
 
-            {/* Role Cards Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6 mt-8 sm:mt-10">
-              {/* Card 1: Student */}
-              <button
-                type="button"
-                id="role-student-btn"
-                onClick={() => void handleSelect('student')}
-                disabled={isSaving}
-                onMouseEnter={() => setHoveredRole('student')}
-                onMouseLeave={() => setHoveredRole(null)}
-                className={`group relative rounded-3xl p-6 sm:p-7 flex flex-col items-center text-center transition-all duration-300 cursor-pointer select-none bg-card border ${
-                  selectedRole === 'student'
-                    ? 'border-brand ring-4 ring-brand/15 shadow-xl scale-[1.02]'
-                    : hoveredRole === 'student'
-                      ? 'border-emerald-200 shadow-xl -translate-y-1'
-                      : 'border-slate-100 shadow-[0_6px_30px_-6px_rgba(0,0,0,0.05)] hover:border-slate-200'
-                }`}
+          <SetupBoardTile
+            label={previewRole === 'recruiter' ? 'Company' : 'Education'}
+            colSpan={2}
+          />
+
+          <SetupBoardTile label={previewRole === 'recruiter' ? 'Work email' : 'Skills'} />
+
+          <SetupBoardTile label="Verification" />
+        </SetupBoard>
+      }
+    >
+      <section>
+        <h1 className="text-2xl font-bold tracking-tight text-text-main sm:text-[32px] sm:leading-[1.15]">
+          How will you use Hire Me?
+        </h1>
+        <p className="mt-2.5 text-sm leading-relaxed text-text-muted">
+          {redirectTarget ? 'Opening your dashboard…' : 'Choose your role to continue setup.'}
+        </p>
+
+        <div className="mt-7 min-h-[176px]">
+          <AnimatePresence mode="wait" initial={false}>
+            {isCheckingSession ? (
+              <motion.div
+                key="loading"
+                initial={reduceMotion ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={reduceMotion ? undefined : { opacity: 0 }}
+                transition={{ duration: 0.14 }}
+                className="space-y-3"
+                aria-busy="true"
               >
-                {/* Student Badge Icon */}
-                <div className="w-18 h-18 sm:w-20 sm:h-20 rounded-full bg-brand-light flex items-center justify-center mb-5 transition-transform duration-300 group-hover:scale-105">
-                  <GraduationCap className="w-10 h-10 text-brand" strokeWidth={2.2} />
-                </div>
-
-                {/* Role Name */}
-                <h3 className="text-lg sm:text-xl font-bold text-text-main tracking-tight">
-                  I&apos;m a Student
-                </h3>
-
-                {/* Description */}
-                <p className="text-xs sm:text-sm text-slate-400 mt-2.5 leading-relaxed sm:min-h-[48px]">
-                  Find opportunities, showcase your skills, and connect with top companies.
-                </p>
-
-                {/* Arrow Action Button */}
-                <div
-                  className={`w-11 h-11 rounded-full flex items-center justify-center mt-5 transition-all duration-300 ${
-                    selectedRole === 'student' || hoveredRole === 'student'
-                      ? 'bg-brand text-white shadow-md shadow-brand/30 scale-105'
-                      : 'bg-emerald-50 text-brand border border-emerald-100/80'
-                  }`}
-                >
-                  {selectedRole === 'student' ? (
-                    <Check className="w-5 h-5 stroke-[3]" />
-                  ) : (
-                    <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-0.5" />
+                <div className="h-[80px] w-full animate-pulse rounded-xl border border-border-subtle bg-bg-page/70" />
+                <div className="h-[80px] w-full animate-pulse rounded-xl border border-border-subtle bg-bg-page/70" />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="roles"
+                initial={reduceMotion ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={reduceMotion ? undefined : { opacity: 0 }}
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                className="space-y-3"
+              >
+                <button
+                  type="button"
+                  id="role-student-btn"
+                  onClick={() => void handleSelect('student')}
+                  disabled={isSaving}
+                  onMouseEnter={() => setHoveredRole('student')}
+                  onMouseLeave={() => setHoveredRole(null)}
+                  onFocus={() => setHoveredRole('student')}
+                  onBlur={() => setHoveredRole(null)}
+                  className={cn(
+                    'group flex w-full cursor-pointer items-center justify-between gap-4 rounded-xl border bg-white px-5 py-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-70',
+                    selectedRole === 'student'
+                      ? 'border-text-main bg-bg-page/60'
+                      : 'border-border-subtle hover:border-slate-400',
                   )}
-                </div>
-              </button>
-
-              {/* Card 2: Recruiter */}
-              <button
-                type="button"
-                id="role-recruiter-btn"
-                onClick={() => void handleSelect('recruiter')}
-                disabled={isSaving}
-                onMouseEnter={() => setHoveredRole('recruiter')}
-                onMouseLeave={() => setHoveredRole(null)}
-                className={`group relative rounded-3xl p-6 sm:p-7 flex flex-col items-center text-center transition-all duration-300 cursor-pointer select-none bg-card border ${
-                  selectedRole === 'recruiter'
-                    ? 'border-recruiter ring-4 ring-recruiter/15 shadow-xl scale-[1.02]'
-                    : hoveredRole === 'recruiter'
-                      ? 'border-purple-200 shadow-xl -translate-y-1'
-                      : 'border-slate-100 shadow-[0_6px_30px_-6px_rgba(0,0,0,0.05)] hover:border-slate-200'
-                }`}
-              >
-                {/* Recruiter Badge Icon */}
-                <div className="w-18 h-18 sm:w-20 sm:h-20 rounded-full bg-recruiter-light flex items-center justify-center mb-5 transition-transform duration-300 group-hover:scale-105">
-                  <Briefcase className="w-10 h-10 text-recruiter" strokeWidth={2.2} />
-                </div>
-
-                {/* Role Name */}
-                <h3 className="text-lg sm:text-xl font-bold text-text-main tracking-tight">
-                  I&apos;m a Recruiter
-                </h3>
-
-                {/* Description */}
-                <p className="text-xs sm:text-sm text-slate-400 mt-2.5 leading-relaxed sm:min-h-[48px]">
-                  Post jobs, discover top campus talent, and build your dream team faster.
-                </p>
-
-                {/* Arrow Action Button */}
-                <div
-                  className={`w-11 h-11 rounded-full flex items-center justify-center mt-5 transition-all duration-300 ${
-                    selectedRole === 'recruiter' || hoveredRole === 'recruiter'
-                      ? 'bg-recruiter text-white shadow-md shadow-recruiter/30 scale-105'
-                      : 'bg-purple-50 text-recruiter border border-purple-100/80'
-                  }`}
                 >
-                  {selectedRole === 'recruiter' ? (
-                    <Check className="w-5 h-5 stroke-[3]" />
-                  ) : (
-                    <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-0.5" />
-                  )}
-                </div>
-              </button>
-            </div>
+                  <div className="min-w-0">
+                    <h2 className="text-sm font-semibold text-text-main sm:text-base">
+                      I&apos;m a Student
+                    </h2>
+                    <p className="mt-0.5 text-xs text-text-muted sm:text-sm">
+                      Build your profile, verify DK24 status, and apply for roles.
+                    </p>
+                  </div>
+                  <span className="shrink-0 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-text-main">
+                    {selectedRole === 'student' ? (
+                      <Check className="size-4 text-brand-dark" aria-hidden="true" />
+                    ) : (
+                      <ArrowRight className="size-4" aria-hidden="true" />
+                    )}
+                  </span>
+                </button>
 
-            {/* Save failure */}
-            {errorMsg && (
-              <div
-                id="role-select-error"
-                role="alert"
-                className="mt-6 text-sm text-rose-600 bg-rose-50 border border-rose-100 px-4 py-3 rounded-xl"
-              >
-                {errorMsg}
-              </div>
+                <button
+                  type="button"
+                  id="role-recruiter-btn"
+                  onClick={() => void handleSelect('recruiter')}
+                  disabled={isSaving}
+                  onMouseEnter={() => setHoveredRole('recruiter')}
+                  onMouseLeave={() => setHoveredRole(null)}
+                  onFocus={() => setHoveredRole('recruiter')}
+                  onBlur={() => setHoveredRole(null)}
+                  className={cn(
+                    'group flex w-full cursor-pointer items-center justify-between gap-4 rounded-xl border bg-white px-5 py-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-70',
+                    selectedRole === 'recruiter'
+                      ? 'border-text-main bg-bg-page/60'
+                      : 'border-border-subtle hover:border-slate-400',
+                  )}
+                >
+                  <div className="min-w-0">
+                    <h2 className="text-sm font-semibold text-text-main sm:text-base">
+                      I&apos;m a Recruiter
+                    </h2>
+                    <p className="mt-0.5 text-xs text-text-muted sm:text-sm">
+                      Post jobs, discover verified talent, and manage applicants.
+                    </p>
+                  </div>
+                  <span className="shrink-0 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-text-main">
+                    {selectedRole === 'recruiter' ? (
+                      <Check className="size-4 text-recruiter-dark" aria-hidden="true" />
+                    ) : (
+                      <ArrowRight className="size-4" aria-hidden="true" />
+                    )}
+                  </span>
+                </button>
+              </motion.div>
             )}
-          </div>
-
-          {/* Right Column: Exact Vector 3D Scene */}
-          <div className="lg:col-span-6 xl:col-span-6 relative flex items-center justify-center lg:justify-end select-none py-2 lg:min-h-[540px]">
-            <div className="relative w-full max-w-[440px] sm:max-w-[540px] lg:max-w-[580px] aspect-[645/490] flex items-center justify-center">
-              <svg
-                viewBox="0 10 645 490"
-                className="w-full h-full overflow-visible"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <defs>
-                  {/* Soft 3D Drop Shadows */}
-                  <filter id="exactCardShadow" x="-20%" y="-20%" width="140%" height="140%">
-                    <feDropShadow
-                      dx="0"
-                      dy="12"
-                      stdDeviation="16"
-                      floodColor="#0F172A"
-                      floodOpacity="0.08"
-                    />
-                  </filter>
-
-                  <filter id="exactCharShadow" x="-25%" y="-25%" width="150%" height="150%">
-                    <feDropShadow
-                      dx="0"
-                      dy="16"
-                      stdDeviation="18"
-                      floodColor="#0F172A"
-                      floodOpacity="0.13"
-                    />
-                  </filter>
-
-                  <filter id="exactBadgeShadow" x="-30%" y="-30%" width="160%" height="160%">
-                    <feDropShadow
-                      dx="0"
-                      dy="4"
-                      stdDeviation="5"
-                      floodColor="var(--brand-green)"
-                      floodOpacity="0.38"
-                    />
-                  </filter>
-
-                  <filter id="exactEyeShadow" x="-20%" y="-20%" width="140%" height="140%">
-                    <feDropShadow
-                      dx="0"
-                      dy="3"
-                      stdDeviation="3.5"
-                      floodColor="#000000"
-                      floodOpacity="0.12"
-                    />
-                  </filter>
-
-                  {/* 3D Green Sphere Radial Gradient */}
-                  <radialGradient id="exactGreenClay" cx="35%" cy="30%" r="68%">
-                    <stop offset="0%" stopColor="var(--clay-sphere-start)" />
-                    <stop offset="28%" stopColor="var(--brand-green)" />
-                    <stop offset="70%" stopColor="var(--clay-sphere-mid2)" />
-                    <stop offset="90%" stopColor="var(--clay-sphere-dark)" />
-                    <stop offset="100%" stopColor="var(--clay-sphere-end)" />
-                  </radialGradient>
-
-                  {/* 3D Purple Squircle Radial Gradient */}
-                  <radialGradient id="exactPurpleClay" cx="35%" cy="28%" r="72%">
-                    <stop offset="0%" stopColor="#A282FF" />
-                    <stop offset="30%" stopColor="#8262E8" />
-                    <stop offset="72%" stopColor="#6C45D8" />
-                    <stop offset="90%" stopColor="#552DBE" />
-                    <stop offset="100%" stopColor="#431FA0" />
-                  </radialGradient>
-
-                  {/* 3D Graduation Cap Gradients */}
-                  <linearGradient id="capTopGrad" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#333A44" />
-                    <stop offset="50%" stopColor="#22272E" />
-                    <stop offset="100%" stopColor="#14181F" />
-                  </linearGradient>
-
-                  <linearGradient id="capBevelGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#181D24" />
-                    <stop offset="100%" stopColor="#0D1015" />
-                  </linearGradient>
-
-                  <linearGradient id="tasselGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="var(--clay-sphere-start)" />
-                    <stop offset="50%" stopColor="var(--brand-green)" />
-                    <stop offset="100%" stopColor="var(--brand-green-dark)" />
-                  </linearGradient>
-
-                  {/* Bar Chart Gradients */}
-                  <linearGradient id="exactBar1" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#A88BFA" />
-                    <stop offset="100%" stopColor="#7E55E8" />
-                  </linearGradient>
-                  <linearGradient id="exactBar2" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#9065F5" />
-                    <stop offset="100%" stopColor="#6C3BD8" />
-                  </linearGradient>
-                  <linearGradient id="exactBar3" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#7840E5" />
-                    <stop offset="100%" stopColor="#531AB8" />
-                  </linearGradient>
-                </defs>
-
-                {/* 1. Large Pale Backdrop Glow Circle */}
-                <circle cx="260" cy="245" r="215" fill="#F4FAF6" />
-
-                {/* 2. Floating Ambient Dots */}
-                <circle cx="450" cy="50" r="8" fill="var(--brand-green)" />
-                <circle cx="28" cy="180" r="8.5" fill="var(--brand-green)" />
-                <circle cx="270" cy="210" r="7.5" fill="#A78BFA" />
-
-                {/* 3. Floor Ground Accents & Contact Shadows */}
-                <rect x="45" y="445" width="200" height="5" rx="2.5" fill="#D3F6E7" />
-                <rect x="410" y="448" width="50" height="5" rx="2.5" fill="#D3F6E7" />
-                <ellipse cx="460" cy="422" rx="14" ry="4" fill="#D3F6E7" />
-
-                <ellipse cx="170" cy="426" rx="88" ry="15" fill="#0F172A" opacity="0.1" />
-                <ellipse cx="350" cy="426" rx="90" ry="15" fill="#0F172A" opacity="0.1" />
-
-                {/* 4. Floating User Profile Card (Far Top-Left) */}
-                <motion.g
-                  animate={{ y: [0, -9, 0] }}
-                  transition={{ repeat: Infinity, duration: 4.6, ease: 'easeInOut' }}
-                  transform="translate(42, 65)"
-                >
-                  {/* Card Background */}
-                  <rect
-                    x="0"
-                    y="0"
-                    width="130"
-                    height="96"
-                    rx="16"
-                    fill="#FFFFFF"
-                    filter="url(#exactCardShadow)"
-                  />
-
-                  {/* Green User Avatar */}
-                  <g transform="translate(36, 30)">
-                    {/* Head */}
-                    <circle cx="0" cy="-6" r="11" fill="var(--brand-green)" />
-                    {/* Shoulders / Torso */}
-                    <path d="M -16,17 C -16,6 16,6 16,17 Z" fill="#242C38" />
-                  </g>
-
-                  {/* Skeleton Text Lines */}
-                  <rect x="66" y="22" width="46" height="6" rx="3" fill="#CBD5E1" />
-                  <rect x="66" y="34" width="28" height="5" rx="2.5" fill="#E2E8F0" />
-                  <rect x="18" y="58" width="76" height="5.5" rx="2.75" fill="#E2E8F0" />
-                  <rect x="18" y="70" width="54" height="5.5" rx="2.75" fill="#E2E8F0" />
-
-                  {/* Circular Green Checkmark Badge */}
-                  <g transform="translate(120, 74)">
-                    <circle
-                      cx="0"
-                      cy="0"
-                      r="14.5"
-                      fill="var(--brand-green)"
-                      filter="url(#exactBadgeShadow)"
-                    />
-                    <path
-                      d="M -5,-0.5 L -1.5,3 L 5,-3.5"
-                      stroke="#FFFFFF"
-                      strokeWidth="2.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      fill="none"
-                    />
-                  </g>
-                </motion.g>
-
-                {/* 5. Floating Analytics Bar Chart Card (Far Top-Right) */}
-                <motion.g
-                  animate={{ y: [0, 9, 0] }}
-                  transition={{ repeat: Infinity, duration: 5.2, ease: 'easeInOut', delay: 0.6 }}
-                  transform="translate(500, 65)"
-                >
-                  {/* Card Background */}
-                  <rect
-                    x="0"
-                    y="0"
-                    width="138"
-                    height="132"
-                    rx="16"
-                    fill="#FFFFFF"
-                    filter="url(#exactCardShadow)"
-                  />
-
-                  {/* 3D Purple Gradient Bars (Short, Medium, Tall) */}
-                  <g>
-                    <rect x="22" y="74" width="24" height="38" rx="8" fill="url(#exactBar1)" />
-                    <rect
-                      x="22"
-                      y="74"
-                      width="24"
-                      height="12"
-                      rx="6"
-                      fill="#C4B5FD"
-                      opacity="0.6"
-                    />
-                  </g>
-
-                  <g>
-                    <rect x="56" y="52" width="24" height="60" rx="8" fill="url(#exactBar2)" />
-                    <rect
-                      x="56"
-                      y="52"
-                      width="24"
-                      height="12"
-                      rx="6"
-                      fill="#DDD6FE"
-                      opacity="0.6"
-                    />
-                  </g>
-
-                  <g>
-                    <rect x="90" y="28" width="24" height="84" rx="8" fill="url(#exactBar3)" />
-                    <rect
-                      x="90"
-                      y="28"
-                      width="24"
-                      height="12"
-                      rx="6"
-                      fill="#EDE9FE"
-                      opacity="0.75"
-                    />
-                  </g>
-                </motion.g>
-
-                {/* 6. GREEN STUDENT SPHERE CHARACTER (Left) */}
-                <motion.g
-                  animate={{
-                    y:
-                      selectedRole === 'student'
-                        ? -18
-                        : hoveredRole === 'student'
-                          ? -12
-                          : [0, -8, 0],
-                    scale: hoveredRole === 'student' || selectedRole === 'student' ? 1.04 : 1,
-                  }}
-                  transition={{
-                    y:
-                      selectedRole === 'student' || hoveredRole === 'student'
-                        ? { type: 'spring', stiffness: 300, damping: 20 }
-                        : { repeat: Infinity, duration: 4.5, ease: 'easeInOut' },
-                    scale: { type: 'spring', stiffness: 300, damping: 20 },
-                  }}
-                  style={{ transformOrigin: '170px 335px' }}
-                >
-                  {/* 3D Green Sphere Body */}
-                  <circle
-                    cx="170"
-                    cy="335"
-                    r="82"
-                    fill="url(#exactGreenClay)"
-                    filter="url(#exactCharShadow)"
-                  />
-
-                  {/* 3D Graduation Cap */}
-                  <g transform="translate(136, 245) rotate(-19)">
-                    <path
-                      d="M -34,16 C -34,-2 34,-2 34,16 C 34,26 -34,26 -34,16 Z"
-                      fill="#12161D"
-                    />
-                    <ellipse cx="0" cy="14" rx="36" ry="12" fill="#181E27" />
-
-                    <polygon points="-72,0 -72,7 0,33 72,7 72,0 0,26" fill="url(#capBevelGrad)" />
-
-                    <polygon
-                      points="-72,0 0,-26 72,0 0,26"
-                      fill="url(#capTopGrad)"
-                      stroke="#14181F"
-                      strokeWidth="1.5"
-                    />
-
-                    <polygon points="-72,0 0,-26 72,0" fill="#424D5C" opacity="0.3" />
-
-                    <ellipse cx="0" cy="0" rx="5.5" ry="4" fill="#10141A" />
-                    <ellipse cx="-1" cy="-1" rx="2" ry="1.5" fill="#4B5563" opacity="0.5" />
-
-                    <path
-                      d="M 0,0 C -42,16 -58,34 -60,65"
-                      stroke="url(#tasselGrad)"
-                      strokeWidth="4.5"
-                      fill="none"
-                      strokeLinecap="round"
-                    />
-                    <ellipse cx="-60" cy="65" rx="5.5" ry="4.5" fill="var(--brand-green-dark)" />
-                    <circle cx="-61" cy="64" r="1.5" fill="var(--brand-green-mint)" opacity="0.6" />
-
-                    <path d="M -67,66 C -67,86 -53,86 -53,66 Z" fill="url(#tasselGrad)" />
-                    <line
-                      x1="-63"
-                      y1="84"
-                      x2="-63"
-                      y2="94"
-                      stroke="var(--brand-green-hover)"
-                      strokeWidth="2.2"
-                      strokeLinecap="round"
-                    />
-                    <line
-                      x1="-60"
-                      y1="84"
-                      x2="-60"
-                      y2="96"
-                      stroke="var(--brand-green)"
-                      strokeWidth="2.2"
-                      strokeLinecap="round"
-                    />
-                    <line
-                      x1="-57"
-                      y1="84"
-                      x2="-57"
-                      y2="94"
-                      stroke="var(--brand-green-hover)"
-                      strokeWidth="2.2"
-                      strokeLinecap="round"
-                    />
-                  </g>
-
-                  {/* Left 3D Eye */}
-                  <g transform="translate(160, 325) rotate(-6)">
-                    <ellipse
-                      cx="0"
-                      cy="0"
-                      rx="18"
-                      ry="17"
-                      fill="#FFFFFF"
-                      filter="url(#exactEyeShadow)"
-                    />
-                    <motion.circle
-                      cx={gaze.x * 6 + 1.5}
-                      cy={gaze.y * 6}
-                      r={7.2}
-                      fill="#1A202C"
-                      animate={{
-                        cx: gaze.x * 6 + 1.5,
-                        cy: gaze.y * 6,
-                        scaleY: blink ? 0.1 : 1,
-                      }}
-                      transition={{ type: 'spring', stiffness: 450, damping: 25 }}
-                    />
-                    {!blink && (
-                      <circle cx={gaze.x * 5 - 1.5} cy={gaze.y * 5 - 2} r="2.5" fill="#FFFFFF" />
-                    )}
-                  </g>
-
-                  {/* Right 3D Eye */}
-                  <g transform="translate(202, 317) rotate(4)">
-                    <ellipse
-                      cx="0"
-                      cy="0"
-                      rx="18"
-                      ry="17"
-                      fill="#FFFFFF"
-                      filter="url(#exactEyeShadow)"
-                    />
-                    <motion.circle
-                      cx={gaze.x * 6 + 1.5}
-                      cy={gaze.y * 6}
-                      r={7.2}
-                      fill="#1A202C"
-                      animate={{
-                        cx: gaze.x * 6 + 1.5,
-                        cy: gaze.y * 6,
-                        scaleY: blink ? 0.1 : 1,
-                      }}
-                      transition={{ type: 'spring', stiffness: 450, damping: 25 }}
-                    />
-                    {!blink && (
-                      <circle cx={gaze.x * 5 - 1.5} cy={gaze.y * 5 - 2} r="2.5" fill="#FFFFFF" />
-                    )}
-                  </g>
-
-                  {/* Sweet Open Smile Mouth */}
-                  <g transform="translate(184, 353)">
-                    <path d="M -16,-4 Q 0,20 16,-4 Q 0,6 -16,-4 Z" fill="#1A202C" />
-                  </g>
-                </motion.g>
-
-                {/* 7. PURPLE RECRUITER MONSTER CHARACTER (Right) */}
-                <motion.g
-                  animate={{
-                    y:
-                      selectedRole === 'recruiter'
-                        ? -18
-                        : hoveredRole === 'recruiter'
-                          ? -12
-                          : [0, -7, 0],
-                    scale: hoveredRole === 'recruiter' || selectedRole === 'recruiter' ? 1.04 : 1,
-                  }}
-                  transition={{
-                    y:
-                      selectedRole === 'recruiter' || hoveredRole === 'recruiter'
-                        ? { type: 'spring', stiffness: 300, damping: 20 }
-                        : { repeat: Infinity, duration: 4.2, ease: 'easeInOut', delay: 0.3 },
-                    scale: { type: 'spring', stiffness: 300, damping: 20 },
-                  }}
-                  style={{ transformOrigin: '350px 335px' }}
-                >
-                  {/* 3D Rounded Puffed Squircle Body */}
-                  <rect
-                    x="268"
-                    y="250"
-                    width="164"
-                    height="156"
-                    rx="56"
-                    fill="url(#exactPurpleClay)"
-                    filter="url(#exactCharShadow)"
-                  />
-
-                  {/* Left 3D Eye */}
-                  <g transform="translate(328, 308) rotate(-3)">
-                    <ellipse
-                      cx="0"
-                      cy="0"
-                      rx="17.5"
-                      ry="16.5"
-                      fill="#FFFFFF"
-                      filter="url(#exactEyeShadow)"
-                    />
-                    <motion.circle
-                      cx={gaze.x * 5.5}
-                      cy={gaze.y * 5.5}
-                      r={6.6}
-                      fill="#1A202C"
-                      animate={{
-                        cx: gaze.x * 5.5,
-                        cy: gaze.y * 5.5,
-                        scaleY: blink ? 0.1 : 1,
-                      }}
-                      transition={{ type: 'spring', stiffness: 450, damping: 25 }}
-                    />
-                    {!blink && (
-                      <circle
-                        cx={gaze.x * 4.5 - 1.5}
-                        cy={gaze.y * 4.5 - 2}
-                        r="2.3"
-                        fill="#FFFFFF"
-                      />
-                    )}
-                  </g>
-
-                  {/* Right 3D Eye */}
-                  <g transform="translate(370, 308) rotate(3)">
-                    <ellipse
-                      cx="0"
-                      cy="0"
-                      rx="17.5"
-                      ry="16.5"
-                      fill="#FFFFFF"
-                      filter="url(#exactEyeShadow)"
-                    />
-                    <motion.circle
-                      cx={gaze.x * 5.5}
-                      cy={gaze.y * 5.5}
-                      r={6.6}
-                      fill="#1A202C"
-                      animate={{
-                        cx: gaze.x * 5.5,
-                        cy: gaze.y * 5.5,
-                        scaleY: blink ? 0.1 : 1,
-                      }}
-                      transition={{ type: 'spring', stiffness: 450, damping: 25 }}
-                    />
-                    {!blink && (
-                      <circle
-                        cx={gaze.x * 4.5 - 1.5}
-                        cy={gaze.y * 4.5 - 2}
-                        r="2.3"
-                        fill="#FFFFFF"
-                      />
-                    )}
-                  </g>
-
-                  {/* Wide Open Smile Mouth */}
-                  <g transform="translate(350, 340)">
-                    <path d="M -15,-4 Q 0,20 15,-4 Q 0,6 -15,-4 Z" fill="#1A202C" />
-                  </g>
-
-                  {/* 3D Black Business Necktie */}
-                  <g transform="translate(342, 374)">
-                    {/* Diamond Knot */}
-                    <polygon points="-8,-10 8,-10 5,4 -5,4" fill="#14181F" />
-                    {/* Tie Body */}
-                    <polygon points="-6,4 6,4 12,58 0,72 -12,58" fill="#242C38" />
-                    {/* 3D Shadow Split */}
-                    <polygon points="0,4 6,4 12,58 0,72" fill="#14181F" opacity="0.42" />
-                  </g>
-                </motion.g>
-              </svg>
-            </div>
-          </div>
+          </AnimatePresence>
         </div>
-      </div>
-    </main>
+
+        {errorMsg && (
+          <div
+            id="role-select-error"
+            role="alert"
+            className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+          >
+            {errorMsg}
+          </div>
+        )}
+      </section>
+    </SetupShell>
   )
 }
