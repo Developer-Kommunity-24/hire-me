@@ -22,6 +22,13 @@
       "when": 1791994834881,
       "tag": "0002_useful_living_mummy",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796457670955,
+      "tag": "0003_striped_abomination",
+      "breakpoints": true
     }
   ]
 }

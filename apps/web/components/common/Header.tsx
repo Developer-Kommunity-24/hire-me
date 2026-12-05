@@ -183,6 +183,7 @@ export default function Header({
                 label="Need Help?"
                 labelClassName="hidden md:inline"
                 className="px-2 py-1.5 rounded-lg hover:bg-slate-50"
+                userEmail={activeEmail}
               />
             )}
 

@@ -193,6 +193,7 @@ export default function Sidebar({
             label="Help & Support"
             placement="top"
             className="w-full gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-page"
+            userEmail={user?.email}
           />
           {footerAction ?? (
             <button
