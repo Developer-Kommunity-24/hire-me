@@ -6,6 +6,8 @@
  * proxy instead.
  */
 
+import { recordDiagnosticError } from './feedback-diagnostics'
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8787'
 
 /** Error carrying the HTTP status of a failed API call. */
@@ -108,6 +110,7 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
       // Non-JSON error body — keep the status-based message.
     }
 
+    recordDiagnosticError('api', message, `${method} ${path} -> ${response.status}`)
     throw new ApiError(response.status, message)
   }
 

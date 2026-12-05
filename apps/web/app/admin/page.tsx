@@ -38,12 +38,14 @@ import {
   removeClubAdmin,
   type ClubAdminItem,
 } from '@/lib/admin-api'
+import { fetchAdminFeedback, feedbackQueryKeys } from '@/lib/feedback-api'
+import { FeedbackTriagePanel } from './components/FeedbackTriagePanel'
 
 export default function AdminDashboardPage() {
   const queryClient = useQueryClient()
 
   // Tab State
-  const [activeTab, setActiveTab] = useState<'overview' | 'admins' | 'clubs'>('admins')
+  const [activeTab, setActiveTab] = useState<'overview' | 'admins' | 'clubs' | 'feedback'>('admins')
 
   // Search State for Student Admins Table
   const [adminSearch, setAdminSearch] = useState('')
@@ -83,6 +85,13 @@ export default function AdminDashboardPage() {
     queryFn: () => fetchEligibleStudents(studentSearch),
     enabled: isAppointOpen,
   })
+
+  const { data: feedbackSummary } = useQuery({
+    queryKey: feedbackQueryKeys.list({}),
+    queryFn: () => fetchAdminFeedback({}),
+  })
+  const openFeedbackCount =
+    (feedbackSummary?.counts.open ?? 0) + (feedbackSummary?.counts.investigating ?? 0)
 
   // Mutations
   const appointMutation = useMutation({
@@ -200,8 +209,27 @@ export default function AdminDashboardPage() {
           >
             System Metrics
           </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('feedback')}
+            className={`flex-1 sm:flex-initial whitespace-nowrap px-3 sm:px-4 py-1.5 rounded-lg text-xs font-semibold transition-all inline-flex items-center justify-center gap-1.5 ${
+              activeTab === 'feedback'
+                ? 'bg-white text-slate-900 shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <span>Issues &amp; Feedback</span>
+            {openFeedbackCount > 0 && (
+              <span className="inline-flex items-center justify-center min-w-4 h-4 px-1 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">
+                {openFeedbackCount}
+              </span>
+            )}
+          </button>
         </div>
       </div>
+
+      {/* Tab: Issues & Feedback Diagnostics */}
+      {activeTab === 'feedback' && <FeedbackTriagePanel />}
 
       {/* Overview Tab: Metric Cards */}
       {activeTab === 'overview' && stats && (

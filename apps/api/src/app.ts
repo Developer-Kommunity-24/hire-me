@@ -17,6 +17,7 @@ import { studentDataRouter } from './routes/student-data.js'
 
 import { adminRouter } from './routes/admin.js'
 import { applicationsRouter } from './routes/applications.js'
+import { adminFeedbackRouter, feedbackRouter } from './routes/feedback.js'
 
 const app = new Hono<{
   Bindings: {
@@ -78,8 +79,12 @@ app.route('/api/recruiters', recruitersRouter)
 // Recruiter talent search
 app.route('/api/talents', talentsRouter)
 
-// Core-admin role administration
+// Core-admin role administration & internal feedback triage
+app.route('/api/admin/feedback', adminFeedbackRouter)
 app.route('/api/admin', adminRouter)
+
+// User feedback & issue reporting
+app.route('/api/feedback', feedbackRouter)
 
 app.route('/api/verifications', verificationRouter)
 

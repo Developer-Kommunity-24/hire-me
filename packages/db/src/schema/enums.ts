@@ -61,3 +61,25 @@ export const achievementTypeEnum = pgEnum('achievement_type', [
 ])
 
 export const clubRoleEnum = pgEnum('club_role', ['admin', 'member'])
+
+export const feedbackCategoryEnum = pgEnum('feedback_category', [
+  'bug',
+  'feature_request',
+  'account_issue',
+  'verification_issue',
+  'other',
+])
+
+export const feedbackSeverityEnum = pgEnum('feedback_severity', [
+  'low',
+  'medium',
+  'high',
+  'critical',
+])
+
+export const feedbackStatusEnum = pgEnum('feedback_status', [
+  'open',
+  'investigating',
+  'resolved',
+  'dismissed',
+])
