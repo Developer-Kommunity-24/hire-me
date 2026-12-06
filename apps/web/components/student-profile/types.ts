@@ -91,6 +91,7 @@ export interface BasicInfoSectionProps {
   data: ProfileData
   onChange: (profile: ProfileData) => void
   errors?: Partial<Record<keyof ProfileData, string>>
+  otherLinkErrors?: Record<number, { label?: string; url?: string }>
 }
 
 export interface AcademicsEditSectionProps {

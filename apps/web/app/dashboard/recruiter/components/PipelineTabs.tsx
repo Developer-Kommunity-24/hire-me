@@ -14,7 +14,6 @@ const tabs: {
   label: string
 }[] = [
   { value: 'applied', label: 'Applied' },
-  { value: 'under_review', label: 'Under Review' },
   { value: 'shortlisted', label: 'Shortlisted' },
   { value: 'accepted', label: 'Accepted' },
   { value: 'rejected', label: 'Rejected' },

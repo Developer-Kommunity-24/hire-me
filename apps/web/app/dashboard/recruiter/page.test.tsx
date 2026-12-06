@@ -92,10 +92,55 @@ describe('RecruiterDashboard', () => {
           fullName: 'Jane Doe',
           email: 'jane@example.com',
           headline: 'Full-Stack Developer',
+          bio: 'Passionate builder focused on web systems.',
+          openToWork: true,
+          dk24Status: 'verified',
           resumeUrl: 'https://example.com/resume.pdf',
           githubUrl: 'https://github.com/janedoe',
           linkedinUrl: 'https://linkedin.com/in/janedoe',
+          portfolioUrl: 'https://janedoe.dev',
           gradYear: 2026,
+          school: 'Canara Engineering College',
+          degree: 'B.E.',
+          specialization: 'Computer Science',
+          gpa: 9.1,
+          location: 'Mangaluru',
+          honors: 'Dean List',
+          otherLinks: { kaggle: 'https://kaggle.com/janedoe' },
+          phone: '+91 9876543210',
+          skills: ['React', 'TypeScript'],
+          projects: [
+            {
+              id: 'proj-1',
+              title: 'Campus Portal',
+              description: 'Built campus hiring portal',
+              role: 'Lead Developer',
+              contributions: 'API and UI',
+              learnings: 'Drizzle ORM',
+              skillsUsed: ['Hono', 'PostgreSQL'],
+              liveUrl: 'https://portal.example.com',
+              githubUrl: 'https://github.com/janedoe/portal',
+            },
+          ],
+          experiences: [
+            {
+              id: 'exp-1',
+              companyName: 'Tech Labs',
+              role: 'Software Intern',
+              startDate: '2026-05-01',
+              endDate: '2026-07-31',
+              contributions: 'Shipped REST endpoints',
+            },
+          ],
+          achievements: [
+            {
+              id: 'ach-1',
+              type: 'hackathon',
+              title: 'DK24 Hackathon Winner',
+              description: 'First place in web track',
+              date: '2026-09-15',
+            },
+          ],
         },
       },
     ])
@@ -115,10 +160,10 @@ describe('RecruiterDashboard', () => {
     expect(screen.getByText('Pending Reviews')).toBeInTheDocument()
   })
 
-  it('allows advancing an applicant to under_review', async () => {
+  it('allows shortlisting an applied applicant directly without Under Review', async () => {
     vi.mocked(recruiterApi.updateApplicationStatus).mockResolvedValue({
       id: 'app-1',
-      status: 'under_review',
+      status: 'shortlisted',
     })
 
     renderComponent()
@@ -127,13 +172,15 @@ describe('RecruiterDashboard', () => {
       expect(screen.getByText('Jane Doe')).toBeInTheDocument()
     })
 
-    const reviewButton = screen.getByRole('button', { name: /^review$/i })
-    expect(reviewButton).toBeInTheDocument()
+    expect(screen.queryByRole('tab', { name: /under review/i })).not.toBeInTheDocument()
 
-    fireEvent.click(reviewButton)
+    const shortlistButton = screen.getByRole('button', { name: /^shortlist$/i })
+    expect(shortlistButton).toBeInTheDocument()
+
+    fireEvent.click(shortlistButton)
 
     await waitFor(() => {
-      expect(recruiterApi.updateApplicationStatus).toHaveBeenCalledWith('app-1', 'under_review')
+      expect(recruiterApi.updateApplicationStatus).toHaveBeenCalledWith('app-1', 'shortlisted')
     })
   })
 
@@ -153,6 +200,33 @@ describe('RecruiterDashboard', () => {
         'href',
         'https://example.com/resume.pdf',
       )
+      expect(screen.getByText('Passionate builder focused on web systems.')).toBeInTheDocument()
+      expect(screen.getByText('Canara Engineering College')).toBeInTheDocument()
+      expect(screen.getByText('Software Intern')).toBeInTheDocument()
+      expect(screen.getByText('Campus Portal')).toBeInTheDocument()
+      expect(screen.getByText('DK24 Hackathon Winner')).toBeInTheDocument()
+      expect(screen.getByText('+91 9876543210')).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'GitHub Profile' })).toHaveAttribute(
+        'href',
+        'https://github.com/janedoe',
+      )
+      expect(screen.getByRole('link', { name: 'LinkedIn Profile' })).toHaveAttribute(
+        'href',
+        'https://linkedin.com/in/janedoe',
+      )
+      expect(screen.getByText('Portfolio')).toHaveAttribute('href', 'https://janedoe.dev')
+      expect(screen.getByText('Kaggle')).toHaveAttribute('href', 'https://kaggle.com/janedoe')
     })
+  })
+
+  it('opens the full applicant profile modal when clicking directly on the applicant card', async () => {
+    renderComponent()
+
+    const applicantName = await screen.findByText('Jane Doe')
+    fireEvent.click(applicantName)
+
+    expect(await screen.findByRole('dialog', { name: /jane doe profile/i })).toBeInTheDocument()
+    expect(screen.getByText('Passionate builder focused on web systems.')).toBeInTheDocument()
+    expect(screen.getByText('Tech Labs')).toBeInTheDocument()
   })
 })

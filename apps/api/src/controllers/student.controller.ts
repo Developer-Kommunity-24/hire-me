@@ -272,15 +272,35 @@ export async function updateStudentProfile(
     mergedOtherLinks = {}
   }
 
+  const preservedOtherLinkKeys = [
+    'school',
+    'degree',
+    'gpa',
+    'specialization',
+    'portfolioUrl',
+    'avatarKey',
+    'photoUrl',
+    'photo',
+  ] as const
+
+  if (body.otherLinks !== undefined) {
+    const nextOtherLinks: Record<string, unknown> =
+      body.otherLinks === null ? {} : { ...body.otherLinks }
+
+    for (const key of preservedOtherLinkKeys) {
+      if (nextOtherLinks[key] === undefined && mergedOtherLinks[key] !== undefined) {
+        nextOtherLinks[key] = mergedOtherLinks[key]
+      }
+    }
+
+    mergedOtherLinks = nextOtherLinks
+  }
+
   if (body.school !== undefined) mergedOtherLinks.school = body.school
   if (body.degree !== undefined) mergedOtherLinks.degree = body.degree
   if (body.gpa !== undefined) mergedOtherLinks.gpa = body.gpa
   if (body.specialization !== undefined) mergedOtherLinks.specialization = body.specialization
   if (body.portfolioUrl !== undefined) mergedOtherLinks.portfolioUrl = body.portfolioUrl
-  if (body.otherLinks !== undefined) {
-    mergedOtherLinks =
-      body.otherLinks === null ? mergedOtherLinks : { ...mergedOtherLinks, ...body.otherLinks }
-  }
 
   // 2. Update studentProfiles
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

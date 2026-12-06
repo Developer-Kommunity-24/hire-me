@@ -230,4 +230,24 @@ describe('profileFormSchema full validation', () => {
       expect(issue?.message).toMatch(/after start date/i)
     }
   })
+
+  it('rejects partial or invalid entries in otherLinks', () => {
+    const missingUrl = profileFormSchema.safeParse({
+      ...validFormData,
+      profile: {
+        ...validFormData.profile,
+        otherLinks: [{ label: 'Kaggle', url: '' }],
+      },
+    })
+    expect(missingUrl.success).toBe(false)
+
+    const invalidUrl = profileFormSchema.safeParse({
+      ...validFormData,
+      profile: {
+        ...validFormData.profile,
+        otherLinks: [{ label: 'Kaggle', url: 'not-a-url' }],
+      },
+    })
+    expect(invalidUrl.success).toBe(false)
+  })
 })

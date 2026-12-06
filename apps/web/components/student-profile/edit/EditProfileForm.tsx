@@ -171,8 +171,22 @@ function EditProfileFormContent({ initialData }: { initialData: FullProfileState
     name: errors.profile?.name?.message,
     degree: errors.profile?.degree?.message,
     github: errors.profile?.github?.message,
+    linkedin: errors.profile?.linkedin?.message,
+    portfolio: errors.profile?.portfolio?.message,
     email: errors.profile?.email?.message,
     resumeLink: errors.profile?.resumeLink?.message,
+  }
+
+  const otherLinkErrors: Record<number, { label?: string; url?: string }> = {}
+  if (Array.isArray(errors.profile?.otherLinks)) {
+    errors.profile.otherLinks.forEach((linkErr, idx) => {
+      if (linkErr) {
+        otherLinkErrors[idx] = {
+          label: linkErr.label?.message,
+          url: linkErr.url?.message,
+        }
+      }
+    })
   }
 
   const academicErrors: Partial<Record<keyof AcademicData, string>> = {
@@ -257,6 +271,7 @@ function EditProfileFormContent({ initialData }: { initialData: FullProfileState
               data={watchedProfile}
               onChange={handleProfileChange}
               errors={profileErrors}
+              otherLinkErrors={otherLinkErrors}
             />
 
             <SkillsEditSection control={control} />

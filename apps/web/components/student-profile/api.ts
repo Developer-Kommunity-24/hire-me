@@ -574,8 +574,10 @@ export function mapFullProfileStateToUpdateInput(
 
   const otherLinks: Record<string, unknown> = {}
   for (const link of state.profile.otherLinks) {
-    if (link.label && link.url) {
-      otherLinks[link.label] = link.url
+    const label = link.label.trim()
+    const url = link.url.trim()
+    if (label && url && !RESERVED_OTHER_LINK_KEYS.has(label)) {
+      otherLinks[label] = url
     }
   }
   if (state.profile.location?.trim()) {

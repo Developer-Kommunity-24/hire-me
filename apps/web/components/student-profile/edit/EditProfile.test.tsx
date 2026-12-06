@@ -123,7 +123,45 @@ describe('EditProfileForm', () => {
     )
     expect(screen.getByLabelText(/University/i)).toHaveValue('Stanford University')
     expect(screen.getByLabelText(/Graduation Year/i)).toHaveValue('2026')
+    expect(screen.getByLabelText(/GitHub Username/i)).toHaveValue('janedoe')
+    expect(screen.getByLabelText(/LinkedIn Username/i)).toHaveValue('janedoe')
+    expect(screen.getByLabelText(/Portfolio URL/i)).toHaveValue('https://janedoe.dev')
+    expect(screen.getByLabelText(/Other link 1 label/i)).toHaveValue('Twitter')
+    expect(screen.getByLabelText(/Other link 1 URL/i)).toHaveValue('https://twitter.com/janedoe')
     expect(screen.queryByText(/Choose Your Avatar/i)).not.toBeInTheDocument()
+  })
+
+  it('allows adding and removing other links and saving portfolio URL', async () => {
+    const updateSpy = vi.spyOn(profileApi, 'updateStudentProfile').mockResolvedValue(sampleProfile)
+
+    renderWithQueryClient(<EditProfileForm />)
+
+    const portfolioInput = await screen.findByLabelText(/Portfolio URL/i)
+    fireEvent.change(portfolioInput, { target: { value: 'https://janedoe.codes' } })
+
+    fireEvent.click(screen.getByRole('button', { name: /Remove link 1/i }))
+    expect(screen.queryByLabelText(/Other link 1 label/i)).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /Add Link/i }))
+    fireEvent.change(screen.getByLabelText(/Other link 1 label/i), {
+      target: { value: 'Kaggle' },
+    })
+    fireEvent.change(screen.getByLabelText(/Other link 1 URL/i), {
+      target: { value: 'https://kaggle.com/janedoe' },
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: /Save Changes/i }))
+
+    await waitFor(() => {
+      expect(updateSpy).toHaveBeenCalledTimes(1)
+    })
+
+    expect(updateSpy.mock.calls[0]?.[0]).toEqual(
+      expect.objectContaining({
+        portfolioUrl: 'https://janedoe.codes',
+        otherLinks: { Kaggle: 'https://kaggle.com/janedoe' },
+      }),
+    )
   })
 
   it('allows adding and removing skills', async () => {
@@ -185,6 +223,9 @@ describe('EditProfileForm', () => {
     const nameInput = await screen.findByLabelText(/Full Name/i)
     fireEvent.change(nameInput, { target: { value: 'Jane Smith' } })
 
+    const linkedinInput = screen.getByLabelText(/LinkedIn Username/i)
+    fireEvent.change(linkedinInput, { target: { value: 'jane-smith' } })
+
     fireEvent.click(screen.getByRole('button', { name: /Save Changes/i }))
 
     await waitFor(() => {
@@ -204,7 +245,7 @@ describe('EditProfileForm', () => {
         openToWork: true,
         phone: '+1234567890',
         bio: 'Building accessible products for the web.',
-        linkedinUrl: 'https://linkedin.com/in/janedoe',
+        linkedinUrl: 'https://linkedin.com/in/jane-smith',
         portfolioUrl: 'https://janedoe.dev',
         skills: expect.arrayContaining(['TypeScript', 'React']),
         experienceRole: 'Frontend Engineering Intern',

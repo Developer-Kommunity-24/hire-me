@@ -241,10 +241,29 @@ export const profileDataSchema = z.object({
   openToWork: z.boolean(),
   completionPercentage: z.number().min(0).max(100),
   otherLinks: z.array(
-    z.object({
-      label: z.string(),
-      url: z.string(),
-    }),
+    z
+      .object({
+        label: z.string(),
+        url: optionalUrlSchema,
+      })
+      .superRefine((item, ctx) => {
+        const hasLabel = item.label.trim() !== ''
+        const hasUrl = item.url.trim() !== ''
+        if (hasLabel && !hasUrl) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['url'],
+            message: 'URL is required when a label is provided',
+          })
+        }
+        if (hasUrl && !hasLabel) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['label'],
+            message: 'Label is required when a URL is provided',
+          })
+        }
+      }),
   ),
 })
 
