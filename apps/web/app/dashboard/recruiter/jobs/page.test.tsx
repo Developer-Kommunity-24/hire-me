@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { Providers } from '@/app/providers'
 import JobPostingsPage from './page'
 import * as postingsApi from '@/lib/postings-api'
+import * as recruiterApi from '@/lib/recruiter-api'
 
 const mockPush = vi.fn()
 vi.mock('next/navigation', () => ({
@@ -129,5 +130,111 @@ describe('JobPostingsPage', () => {
 
     await waitFor(() => expect(closeSpy).toHaveBeenCalledWith('post-1', expect.anything()))
     await waitFor(() => expect(postingsApi.fetchMyPostings).toHaveBeenCalledTimes(2))
+  })
+
+  it('preserves applicant counts and opens the per-role applicants modal on View Applicants', async () => {
+    const mapped = postingsApi.mapApiPostingToJobItem({
+      id: 'post-99',
+      recruiterId: 'rec-1',
+      title: 'Backend Developer',
+      description: 'API role',
+      stack: ['Node.js'],
+      employmentType: 'part_time',
+      workArrangement: 'remote',
+      seniorityLevel: null,
+      compensation: null,
+      location: 'Mudipu',
+      deadline: null,
+      status: 'active',
+      createdAt: '2026-12-01T10:00:00.000Z',
+      updatedAt: '2026-12-01T10:00:00.000Z',
+      applicants: 4,
+      inReview: 2,
+      interviewing: 1,
+    })
+
+    expect(mapped.applicants).toBe(4)
+    expect(mapped.inReview).toBe(2)
+    expect(mapped.interviewing).toBe(1)
+
+    const applicantsSpy = vi.spyOn(recruiterApi, 'fetchPostingApplicants').mockResolvedValue([
+      {
+        id: 'app-1',
+        studentId: 'student-1',
+        status: 'applied',
+        appliedAt: '2026-12-01T12:00:00Z',
+        updatedAt: '2026-12-01T12:00:00Z',
+        student: {
+          fullName: 'Chaithra S',
+          email: 'chaithra@example.com',
+          headline: 'Backend Developer',
+          bio: 'Builds reliable APIs.',
+          resumeUrl: null,
+          githubUrl: 'https://github.com/chaithra',
+          linkedinUrl: 'https://linkedin.com/in/chaithra',
+          gradYear: 2028,
+          skills: ['Node.js', 'TypeScript'],
+        },
+      },
+    ])
+
+    renderWithProviders(<JobPostingsPage />)
+
+    expect(await screen.findByText('Alpha Frontend Engineer')).toBeInTheDocument()
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /view applicants for alpha frontend engineer/i }),
+    )
+
+    expect(
+      await screen.findByRole('dialog', { name: /applicants for alpha frontend engineer/i }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /under review/i })).not.toBeInTheDocument()
+    expect(applicantsSpy).toHaveBeenCalledWith('post-1')
+    expect(await screen.findByText('Chaithra S')).toBeInTheDocument()
+    expect(mockPush).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByText('Chaithra S'))
+
+    expect(await screen.findByRole('dialog', { name: /chaithra s profile/i })).toBeInTheDocument()
+    expect(screen.getByText('Builds reliable APIs.')).toBeInTheDocument()
+  })
+
+  it('folds legacy under_review applicants into the Applied filter and hides Under Review pill', async () => {
+    vi.spyOn(recruiterApi, 'fetchPostingApplicants').mockResolvedValue([
+      {
+        id: 'app-legacy',
+        studentId: 'student-legacy',
+        status: 'under_review',
+        appliedAt: '2026-12-01T12:00:00Z',
+        updatedAt: '2026-12-01T12:00:00Z',
+        student: {
+          fullName: 'Legacy Applicant',
+          email: 'legacy@example.com',
+          headline: 'Full-Stack Developer',
+          bio: null,
+          resumeUrl: null,
+          githubUrl: null,
+          linkedinUrl: null,
+          gradYear: 2027,
+          skills: ['React'],
+        },
+      },
+    ])
+
+    renderWithProviders(<JobPostingsPage />)
+
+    expect(await screen.findByText('Alpha Frontend Engineer')).toBeInTheDocument()
+    fireEvent.click(
+      screen.getByRole('button', { name: /view applicants for alpha frontend engineer/i }),
+    )
+
+    expect(await screen.findByText('Legacy Applicant')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /under review/i })).not.toBeInTheDocument()
+
+    const appliedButton = screen.getByRole('button', { name: /applied\s*1/i })
+    fireEvent.click(appliedButton)
+    expect(screen.getByText('Legacy Applicant')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^shortlist$/i })).toBeInTheDocument()
   })
 })

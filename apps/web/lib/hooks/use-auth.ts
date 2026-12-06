@@ -48,7 +48,7 @@ export function useAuth() {
   })
 
   const sessionUser = session.data?.user
-  const dbUser = userQuery.data
+  const dbUser = sessionUser ? userQuery.data : undefined
 
   const id = sessionUser?.id || dbUser?.id || ''
   const name = dbUser?.fullName || sessionUser?.name || ''

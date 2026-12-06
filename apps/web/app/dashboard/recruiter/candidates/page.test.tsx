@@ -179,7 +179,7 @@ describe('CandidatesPage', () => {
     })
   })
 
-  it('shows candidate email in View Profile modal and provides direct email links', async () => {
+  it('provides a direct Send Email link in the View Profile modal', async () => {
     renderComponent()
 
     await waitFor(() => {
@@ -190,12 +190,7 @@ describe('CandidatesPage', () => {
     expect(viewProfileButtons[0]).toBeDefined()
     fireEvent.click(viewProfileButtons[0]!)
 
-    await waitFor(() => {
-      expect(screen.getByText('aarav@example.com')).toBeInTheDocument()
-    })
-
-    const mailLinks = screen.getAllByRole('link', { name: /Mail|Send Email/i })
-    expect(mailLinks.length).toBeGreaterThan(0)
-    expect(mailLinks[0]).toHaveAttribute('href', 'mailto:aarav@example.com')
+    const sendEmailLink = await screen.findByRole('link', { name: /Send Email/i })
+    expect(sendEmailLink).toHaveAttribute('href', 'mailto:aarav@example.com')
   })
 })

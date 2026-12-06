@@ -1,6 +1,6 @@
-import { and, asc, desc, eq, gte, ilike, isNull, lte, lt, or, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, ilike, inArray, isNull, lte, lt, or, sql } from 'drizzle-orm'
 import type { Database, NewPosting, Posting } from '@repo/db'
-import { postings, recruiters } from '@repo/db'
+import { applications, postings, recruiters } from '@repo/db'
 import { type PaginationParams, pageToOffset } from '../utils/pagination.js'
 import { todayIST } from '../utils/date.js'
 
@@ -252,15 +252,66 @@ export async function createPosting(
   return posting
 }
 
-/** Lists all postings owned by the recruiter, including closed and expired. */
-export async function listOwnPostings(db: Database, recruiterId: string): Promise<Posting[]> {
+export type OwnPosting = Posting & {
+  applicants: number
+  inReview: number
+  interviewing: number
+}
+
+/** Lists all postings owned by the recruiter with applicant pipeline counts, including closed and expired. */
+export async function listOwnPostings(db: Database, recruiterId: string): Promise<OwnPosting[]> {
   const rows = await db
     .select()
     .from(postings)
     .where(eq(postings.recruiterId, recruiterId))
     .orderBy(desc(postings.createdAt))
 
-  return Promise.all(rows.map((row) => expireIfPastDeadline(db, row)))
+  const updatedRows = await Promise.all(rows.map((row) => expireIfPastDeadline(db, row)))
+
+  if (updatedRows.length === 0) {
+    return []
+  }
+
+  const postingIds = updatedRows.map((row) => row.id)
+  const applicationRows = await db
+    .select({
+      postingId: applications.postingId,
+      status: applications.status,
+    })
+    .from(applications)
+    .where(inArray(applications.postingId, postingIds))
+
+  const countsByPostingId = new Map<
+    string,
+    { applicants: number; inReview: number; interviewing: number }
+  >()
+
+  for (const app of applicationRows) {
+    const counts = countsByPostingId.get(app.postingId) ?? {
+      applicants: 0,
+      inReview: 0,
+      interviewing: 0,
+    }
+    counts.applicants += 1
+    if (app.status === 'under_review') {
+      counts.inReview += 1
+    } else if (app.status === 'shortlisted') {
+      counts.interviewing += 1
+    }
+    countsByPostingId.set(app.postingId, counts)
+  }
+
+  return updatedRows.map((posting) => {
+    const counts = countsByPostingId.get(posting.id) ?? {
+      applicants: 0,
+      inReview: 0,
+      interviewing: 0,
+    }
+    return {
+      ...posting,
+      ...counts,
+    }
+  })
 }
 
 /**

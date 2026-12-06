@@ -1,8 +1,9 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useContext, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
+import { QueryClientContext } from '@tanstack/react-query'
 import {
   Briefcase,
   FileText,
@@ -50,6 +51,7 @@ export default function Sidebar({
   const [mobileOpen, setMobileOpen] = useState(false)
   const [isLoggingOut, setIsLoggingOut] = useState(false)
   const router = useRouter()
+  const queryClient = useContext(QueryClientContext)
   const currentPath = usePathname()
   const pathname = currentPath || ''
   const { user } = useAuth()
@@ -58,13 +60,22 @@ export default function Sidebar({
     if (isLoggingOut) return
     setIsLoggingOut(true)
     try {
-      await authClient.signOut()
+      const result = await authClient.signOut()
+      if (result && typeof result === 'object' && 'error' in result && result.error) {
+        await fetch('/api/auth/sign-out', { method: 'POST', credentials: 'include' }).catch(
+          () => undefined,
+        )
+      }
     } catch {
-      // Redirect even if signOut request fails
+      // Ensure auth cookies are cleared even if authClient.signOut() throws
+      await fetch('/api/auth/sign-out', { method: 'POST', credentials: 'include' }).catch(
+        () => undefined,
+      )
     } finally {
+      queryClient?.clear()
       setMobileOpen(false)
       router.push('/login')
-      router.refresh()
+      router.refresh?.()
     }
   }
 

@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowUpDown, Filter, Plus, RefreshCw, Search, SearchX } from 'lucide-react'
+import { ArrowUpDown, Filter, Plus, Search, SearchX } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -19,11 +19,13 @@ import {
   createPosting,
   fetchMyPostings,
   recruiterPostingsQueryKey,
+  type JobPostingItem,
 } from '@/lib/postings-api'
 import MetricCard from '../components/MetricCard'
 import Sidebar from '../components/Sidebar'
 import Topbar from '../components/Topbar'
 import CreatePostingDialog from './components/CreatePostingDialog'
+import JobApplicantsModal from './components/JobApplicantsModal'
 import JobPostingCard from './components/JobPostingCard'
 
 type StatusFilter = 'all' | 'active' | 'closed' | 'expired'
@@ -52,6 +54,9 @@ export default function JobPostingsPage() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
   const [sortBy, setSortBy] = useState<SortOption>('newest')
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
+  const [selectedJobForApplicants, setSelectedJobForApplicants] = useState<JobPostingItem | null>(
+    null,
+  )
 
   // React Query fetching from GET /api/postings/mine
   const {
@@ -59,10 +64,10 @@ export default function JobPostingsPage() {
     isLoading,
     isError,
     refetch,
-    isRefetching,
   } = useQuery({
     queryKey: recruiterPostingsQueryKey,
     queryFn: fetchMyPostings,
+    refetchOnMount: 'always',
   })
 
   // Mutation for closing a posting (POST /api/postings/:id/close)
@@ -196,16 +201,6 @@ export default function JobPostingsPage() {
             </div>
 
             <div className="flex items-center gap-3">
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                onClick={() => refetch()}
-                disabled={isLoading || isRefetching}
-                aria-label="Refresh job postings"
-              >
-                <RefreshCw className={isRefetching ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} />
-              </Button>
               <Button type="button" onClick={() => setIsCreateDialogOpen(true)}>
                 <Plus className="h-4 w-4" />
                 Create Posting
@@ -366,7 +361,8 @@ export default function JobPostingsPage() {
                       toast.info(`Editing posting: ${j.title}`)
                     }}
                     onViewApplicants={(id) => {
-                      router.push(`/dashboard/recruiter#applicant-pipeline?jobId=${id}`)
+                      const targetJob = postings.find((p) => p.id === id) ?? null
+                      setSelectedJobForApplicants(targetJob)
                     }}
                   />
                 ))}
@@ -383,6 +379,11 @@ export default function JobPostingsPage() {
           await createMutation.mutateAsync(input)
         }}
         isSubmitting={createMutation.isPending}
+      />
+
+      <JobApplicantsModal
+        job={selectedJobForApplicants}
+        onClose={() => setSelectedJobForApplicants(null)}
       />
     </div>
   )

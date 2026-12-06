@@ -1,5 +1,21 @@
-import { describe, expect, it } from 'vitest'
-import { resolveAuthRedirectTarget, type AuthUser } from './use-auth'
+import { createElement, type ReactNode } from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { renderHook } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { resolveAuthRedirectTarget, useAuth, type AuthUser } from './use-auth'
+import { ONBOARDING_QUERY_KEYS } from './use-onboarding'
+
+const { mockUseSession } = vi.hoisted(() => ({
+  mockUseSession: vi.fn<
+    () => { data: { user: { id: string; name: string; email: string } } | null; isPending: boolean }
+  >(() => ({ data: null, isPending: false })),
+}))
+
+vi.mock('@/lib/auth/client', () => ({
+  authClient: {
+    useSession: () => mockUseSession(),
+  },
+}))
 
 function makeUser(overrides: Partial<AuthUser> = {}): AuthUser {
   return {
@@ -61,5 +77,32 @@ describe('resolveAuthRedirectTarget', () => {
         false,
       ),
     ).toBe('/student-admin/members')
+  })
+})
+
+describe('useAuth', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('returns null user when session is cleared even if currentUser query data remains cached', () => {
+    const queryClient = new QueryClient()
+    queryClient.setQueryData(ONBOARDING_QUERY_KEYS.currentUser, {
+      id: 'user-1',
+      email: 'test@example.com',
+      fullName: 'Test User',
+      roles: ['student'],
+      hasAccount: true,
+      dashboardUrl: '/student/jobs',
+    })
+    mockUseSession.mockReturnValue({ data: null, isPending: false })
+
+    const wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(QueryClientProvider, { client: queryClient }, children)
+
+    const { result } = renderHook(() => useAuth(), { wrapper })
+
+    expect(result.current.user).toBeNull()
+    expect(result.current.isLoading).toBe(false)
   })
 })

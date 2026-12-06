@@ -6,15 +6,12 @@ import { useSearchParams } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import {
   Briefcase,
-  Check,
   ChevronLeft,
   ChevronRight,
-  Copy,
   ExternalLink,
+  FileText,
   FolderGit2,
-  Globe,
   GraduationCap,
-  Link2,
   Loader2,
   Mail,
   RotateCcw,
@@ -24,7 +21,7 @@ import {
   Users,
   X,
 } from 'lucide-react'
-import { toast } from 'sonner'
+import { FaGithub, FaLinkedin } from 'react-icons/fa'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import Dk24VerifiedBadge from '@/components/common/Dk24VerifiedBadge'
@@ -53,7 +50,6 @@ function CandidatesContent() {
 
   // Dialog State: Candidate selected for "View Profile"
   const [selectedCandidate, setSelectedCandidate] = useState<TalentCandidate | null>(null)
-  const [isCopiedEmail, setIsCopiedEmail] = useState(false)
 
   // Query: Talent search with auto-polling so new accounts appear automatically
   const {
@@ -105,17 +101,6 @@ function CandidatesContent() {
     totalPages: 1,
     hasNext: false,
     hasPrev: false,
-  }
-
-  const handleCopyEmail = (email?: string) => {
-    if (!email) {
-      toast.info('Student email address is not publicly listed')
-      return
-    }
-    navigator.clipboard.writeText(email)
-    setIsCopiedEmail(true)
-    toast.success('Email copied to clipboard')
-    setTimeout(() => setIsCopiedEmail(false), 2000)
   }
 
   return (
@@ -380,10 +365,11 @@ function CandidatesContent() {
                                 href={candidate.githubUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-slate-400 hover:text-slate-700 transition"
+                                className="text-slate-500 hover:text-slate-900 transition"
+                                aria-label="GitHub Profile"
                                 title="GitHub Profile"
                               >
-                                <Globe className="w-3.5 h-3.5" />
+                                <FaGithub className="w-4 h-4" aria-hidden="true" />
                               </a>
                             )}
                             {candidate.linkedinUrl && (
@@ -391,10 +377,11 @@ function CandidatesContent() {
                                 href={candidate.linkedinUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-slate-400 hover:text-blue-600 transition"
+                                className="text-[#0a66c2] hover:opacity-80 transition"
+                                aria-label="LinkedIn Profile"
                                 title="LinkedIn Profile"
                               >
-                                <Link2 className="w-3.5 h-3.5" />
+                                <FaLinkedin className="w-4 h-4" aria-hidden="true" />
                               </a>
                             )}
                             {candidate.resumeUrl && (
@@ -525,51 +512,6 @@ function CandidatesContent() {
                   </button>
                 </div>
 
-                {/* Candidate Email Box */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl bg-slate-50 p-3.5 border border-slate-200">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                      <Mail className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider block">
-                        Email Address
-                      </span>
-                      <span className="text-xs font-bold text-slate-800 truncate block">
-                        {selectedCandidate.email || 'Email not publicly listed'}
-                      </span>
-                    </div>
-                  </div>
-                  {selectedCandidate.email && (
-                    <div className="flex items-center gap-2 shrink-0">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleCopyEmail(selectedCandidate.email)}
-                      >
-                        {isCopiedEmail ? (
-                          <>
-                            <Check className="w-3.5 h-3.5 mr-1 text-emerald-600" />
-                            Copied
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="w-3.5 h-3.5 mr-1" />
-                            Copy
-                          </>
-                        )}
-                      </Button>
-                      <Button asChild size="sm">
-                        <a href={`mailto:${selectedCandidate.email}`}>
-                          <ExternalLink className="w-3.5 h-3.5 mr-1" />
-                          Mail
-                        </a>
-                      </Button>
-                    </div>
-                  )}
-                </div>
-
                 {/* About / Bio */}
                 {selectedCandidate.bio && (
                   <div className="space-y-1">
@@ -648,7 +590,7 @@ function CandidatesContent() {
                                   rel="noopener noreferrer"
                                   className="text-xs text-slate-500 hover:text-slate-900 inline-flex items-center gap-1"
                                 >
-                                  <Globe className="w-3 h-3" /> Code
+                                  <FaGithub className="w-3.5 h-3.5" aria-hidden="true" /> Code
                                 </a>
                               )}
                               {project.liveUrl && (
@@ -685,25 +627,17 @@ function CandidatesContent() {
                 )}
 
                 {/* External links */}
-                <div className="flex flex-wrap gap-3 pt-2 border-t text-xs">
-                  {selectedCandidate.resumeUrl && (
-                    <a
-                      href={selectedCandidate.resumeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-brand font-semibold hover:underline"
-                    >
-                      <ExternalLink className="w-3.5 h-3.5" /> View Resume
-                    </a>
-                  )}
+                <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t text-xs">
                   {selectedCandidate.githubUrl && (
                     <a
                       href={selectedCandidate.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-slate-700 font-semibold hover:underline"
+                      aria-label="GitHub Profile"
+                      title="GitHub Profile"
+                      className="inline-flex items-center justify-center p-0.5 text-slate-700 transition-colors hover:text-slate-900"
                     >
-                      <Globe className="w-3.5 h-3.5" /> GitHub Profile
+                      <FaGithub className="w-4 h-4" aria-hidden="true" />
                     </a>
                   )}
                   {selectedCandidate.linkedinUrl && (
@@ -711,9 +645,21 @@ function CandidatesContent() {
                       href={selectedCandidate.linkedinUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-blue-600 font-semibold hover:underline"
+                      aria-label="LinkedIn Profile"
+                      title="LinkedIn Profile"
+                      className="inline-flex items-center justify-center p-0.5 text-[#0a66c2] transition-opacity hover:opacity-80"
                     >
-                      <Link2 className="w-3.5 h-3.5" /> LinkedIn Profile
+                      <FaLinkedin className="w-4 h-4" aria-hidden="true" />
+                    </a>
+                  )}
+                  {selectedCandidate.resumeUrl && (
+                    <a
+                      href={selectedCandidate.resumeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-brand font-semibold transition-colors hover:bg-slate-50"
+                    >
+                      <FileText className="w-3.5 h-3.5" aria-hidden="true" /> View Resume
                     </a>
                   )}
                 </div>

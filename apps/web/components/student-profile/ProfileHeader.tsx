@@ -6,15 +6,14 @@ import {
   Briefcase,
   Download,
   ExternalLink,
-  GitFork,
   Globe,
-  Link2,
   Mail,
   MapPin,
   Pencil,
   Phone,
   ShieldCheck,
 } from 'lucide-react'
+import { FaGithub, FaLinkedin } from 'react-icons/fa'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import Dk24VerifiedBadge from '@/components/common/Dk24VerifiedBadge'
@@ -30,6 +29,40 @@ function ContactDetail({ icon, children }: { icon: ReactNode; children: ReactNod
       {icon}
       {children}
     </span>
+  )
+}
+
+function IconLinkWithTooltip({
+  href,
+  label,
+  tooltip,
+  icon,
+  external = false,
+  className,
+}: {
+  href: string
+  label: string
+  tooltip: string
+  icon: ReactNode
+  external?: boolean
+  className?: string
+}) {
+  return (
+    <a
+      href={href}
+      aria-label={label}
+      title={tooltip}
+      {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      className={`group relative inline-flex items-center justify-center p-0.5 transition-colors ${className ?? 'text-text-muted hover:text-text-main'}`}
+    >
+      {icon}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100 absolute bottom-full left-1/2 -translate-x-1/2 mb-2 whitespace-nowrap rounded-md bg-slate-900 px-2.5 py-1 text-[11px] font-medium text-white shadow-md transition-opacity z-20"
+      >
+        {tooltip}
+      </span>
+    </a>
   )
 }
 
@@ -99,21 +132,10 @@ export default function ProfileHeader({ profile }: { profile: ProfileData }) {
             )}
 
             {hasContactDetails && (
-              <address className="not-italic flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-text-muted mb-4">
+              <address className="not-italic flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-text-muted mb-4">
                 {profile.location && (
                   <ContactDetail icon={<MapPin className="w-3.5 h-3.5 shrink-0" />}>
                     {profile.location}
-                  </ContactDetail>
-                )}
-
-                {profile.email && (
-                  <ContactDetail icon={<Mail className="w-3.5 h-3.5 shrink-0" />}>
-                    <a
-                      href={`mailto:${profile.email}`}
-                      className="hover:text-text-main hover:underline transition-colors break-all"
-                    >
-                      {profile.email}
-                    </a>
                   </ContactDetail>
                 )}
 
@@ -128,30 +150,34 @@ export default function ProfileHeader({ profile }: { profile: ProfileData }) {
                   </ContactDetail>
                 )}
 
+                {profile.email && (
+                  <IconLinkWithTooltip
+                    href={`mailto:${profile.email}`}
+                    label={profile.email}
+                    tooltip={profile.email}
+                    icon={<Mail className="w-4 h-4 shrink-0" aria-hidden="true" />}
+                  />
+                )}
+
                 {githubUrl && (
-                  <ContactDetail icon={<GitFork className="w-3.5 h-3.5 shrink-0" />}>
-                    <a
-                      href={githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hover:text-text-main hover:underline transition-colors break-all"
-                    >
-                      {profile.github}
-                    </a>
-                  </ContactDetail>
+                  <IconLinkWithTooltip
+                    href={githubUrl}
+                    label={profile.github || 'GitHub'}
+                    tooltip={githubUrl}
+                    external
+                    icon={<FaGithub className="w-4 h-4 shrink-0" aria-hidden="true" />}
+                  />
                 )}
 
                 {linkedinUrl && (
-                  <ContactDetail icon={<Link2 className="w-3.5 h-3.5 shrink-0" />}>
-                    <a
-                      href={linkedinUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hover:text-text-main hover:underline transition-colors"
-                    >
-                      LinkedIn
-                    </a>
-                  </ContactDetail>
+                  <IconLinkWithTooltip
+                    href={linkedinUrl}
+                    label="LinkedIn"
+                    tooltip={linkedinUrl}
+                    external
+                    className="text-[#0a66c2] hover:opacity-80"
+                    icon={<FaLinkedin className="w-4 h-4 shrink-0" aria-hidden="true" />}
+                  />
                 )}
 
                 {portfolioUrl && (

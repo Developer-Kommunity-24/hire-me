@@ -44,6 +44,35 @@ export interface UpdateRecruiterProfileInput {
   headquartersLocation?: string | null
 }
 
+export interface ApplicantProject {
+  id: string
+  title: string
+  description: string | null
+  role: string | null
+  contributions: string | null
+  learnings: string | null
+  skillsUsed: string[] | null
+  liveUrl: string | null
+  githubUrl: string | null
+}
+
+export interface ApplicantExperience {
+  id: string
+  companyName: string
+  role: string
+  startDate: string | null
+  endDate: string | null
+  contributions: string | null
+}
+
+export interface ApplicantAchievement {
+  id: string
+  type: 'hackathon' | 'certification' | 'award' | 'other'
+  title: string
+  description: string | null
+  date: string | null
+}
+
 export interface PostingApplicant {
   id: string
   studentId: string
@@ -54,10 +83,26 @@ export interface PostingApplicant {
     fullName: string
     email: string
     headline: string | null
+    bio?: string | null
+    openToWork?: boolean
+    dk24Status?: 'none' | 'pending' | 'verified' | 'rejected' | 'revoked'
     resumeUrl: string | null
     githubUrl: string | null
     linkedinUrl: string | null
+    portfolioUrl?: string | null
     gradYear: number | null
+    school?: string | null
+    degree?: string | null
+    specialization?: string | null
+    gpa?: number | null
+    location?: string | null
+    honors?: string | null
+    otherLinks?: Record<string, unknown> | null
+    phone?: string | null
+    skills?: string[]
+    projects?: ApplicantProject[]
+    experiences?: ApplicantExperience[]
+    achievements?: ApplicantAchievement[]
   }
 }
 

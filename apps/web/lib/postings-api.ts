@@ -22,6 +22,9 @@ export interface ApiPosting {
   status: BackendPostingStatus
   createdAt: string
   updatedAt: string
+  applicants?: number
+  inReview?: number
+  interviewing?: number
 }
 
 export interface CreatePostingInput {
@@ -126,9 +129,9 @@ export function mapApiPostingToJobItem(posting: ApiPosting): JobPostingItem {
     deadline: posting.deadline,
     createdAt: posting.createdAt,
     updatedAt: posting.updatedAt,
-    applicants: 0,
-    inReview: 0,
-    interviewing: 0,
+    applicants: posting.applicants ?? 0,
+    inReview: posting.inReview ?? 0,
+    interviewing: posting.interviewing ?? 0,
   }
 }
 

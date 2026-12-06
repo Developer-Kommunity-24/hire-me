@@ -1,6 +1,17 @@
-import { and, desc, eq } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray } from 'drizzle-orm'
 import type { Application, Database } from '@repo/db'
-import { applications, postings, recruiters, studentProfiles, users } from '@repo/db'
+import {
+  achievements,
+  applications,
+  contactDetails,
+  experience,
+  postings,
+  projects,
+  recruiters,
+  skills,
+  studentProfiles,
+  users,
+} from '@repo/db'
 import { todayIST } from '../utils/date.js'
 import { createNotification, sendEmail } from './notifications.controller.js'
 
@@ -79,7 +90,36 @@ export interface StudentApplication {
   }
 }
 
-/** An application enriched with the applying student's profile. */
+export interface ApplicantProject {
+  id: string
+  title: string
+  description: string | null
+  role: string | null
+  contributions: string | null
+  learnings: string | null
+  skillsUsed: string[] | null
+  liveUrl: string | null
+  githubUrl: string | null
+}
+
+export interface ApplicantExperience {
+  id: string
+  companyName: string
+  role: string
+  startDate: string | null
+  endDate: string | null
+  contributions: string | null
+}
+
+export interface ApplicantAchievement {
+  id: string
+  type: 'hackathon' | 'certification' | 'award' | 'other'
+  title: string
+  description: string | null
+  date: string | null
+}
+
+/** An application enriched with the applying student's full profile. */
 export interface Applicant {
   id: string
   studentId: string
@@ -90,10 +130,26 @@ export interface Applicant {
     fullName: string
     email: string
     headline: string | null
+    bio: string | null
+    openToWork: boolean
+    dk24Status: 'none' | 'pending' | 'verified' | 'rejected' | 'revoked'
     resumeUrl: string | null
     githubUrl: string | null
     linkedinUrl: string | null
+    portfolioUrl: string | null
     gradYear: number | null
+    school: string | null
+    degree: string | null
+    specialization: string | null
+    gpa: number | null
+    location: string | null
+    honors: string | null
+    otherLinks: Record<string, unknown> | null
+    phone: string | null
+    skills: string[]
+    projects: ApplicantProject[]
+    experiences: ApplicantExperience[]
+    achievements: ApplicantAchievement[]
   }
 }
 
@@ -379,6 +435,25 @@ export async function withdrawApplication(
   return { ok: true, id: deleted.id }
 }
 
+function parseOtherLinksRecord(value: unknown): Record<string, unknown> | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return null
+  }
+  return value as Record<string, unknown>
+}
+
+function readOptionalString(record: Record<string, unknown> | null, key: string): string | null {
+  const val = record?.[key]
+  return typeof val === 'string' && val.trim() !== '' ? val.trim() : null
+}
+
+function readOptionalNumber(record: Record<string, unknown> | null, key: string): number | null {
+  const val = record?.[key]
+  if (val === undefined || val === null || val === '') return null
+  const num = Number(val)
+  return Number.isNaN(num) ? null : num
+}
+
 /** Lists applicants for a posting owned by `recruiterId`, or `null` otherwise. */
 export async function listApplicantsForPosting(
   db: Database,
@@ -395,7 +470,7 @@ export async function listApplicantsForPosting(
     return null
   }
 
-  return db
+  const baseRows = await db
     .select({
       id: applications.id,
       studentId: applications.studentId,
@@ -406,10 +481,14 @@ export async function listApplicantsForPosting(
         fullName: users.fullName,
         email: users.email,
         headline: studentProfiles.headline,
+        bio: studentProfiles.bio,
+        openToWork: studentProfiles.openToWork,
+        dk24Status: studentProfiles.dk24Status,
         resumeUrl: studentProfiles.resumeUrl,
         githubUrl: studentProfiles.githubUrl,
         linkedinUrl: studentProfiles.linkedinUrl,
         gradYear: studentProfiles.gradYear,
+        otherLinks: studentProfiles.otherLinks,
       },
     })
     .from(applications)
@@ -417,4 +496,165 @@ export async function listApplicantsForPosting(
     .innerJoin(users, eq(applications.studentId, users.id))
     .where(eq(applications.postingId, postingId))
     .orderBy(desc(applications.appliedAt))
+
+  if (baseRows.length === 0) {
+    return []
+  }
+
+  const studentIds = Array.from(new Set(baseRows.map((row) => row.studentId)))
+
+  const [contactRows, skillRows, projectRows, experienceRows, achievementRows] = await Promise.all([
+    db
+      .select({
+        studentId: contactDetails.studentId,
+        phone: contactDetails.phone,
+      })
+      .from(contactDetails)
+      .where(inArray(contactDetails.studentId, studentIds)),
+
+    db
+      .select({
+        studentId: skills.studentId,
+        skill: skills.skill,
+      })
+      .from(skills)
+      .where(inArray(skills.studentId, studentIds))
+      .orderBy(asc(skills.skill)),
+
+    db
+      .select({
+        id: projects.id,
+        studentId: projects.studentId,
+        title: projects.title,
+        description: projects.description,
+        role: projects.role,
+        contributions: projects.contributions,
+        learnings: projects.learnings,
+        skillsUsed: projects.skillsUsed,
+        liveUrl: projects.liveUrl,
+        githubUrl: projects.githubUrl,
+      })
+      .from(projects)
+      .where(inArray(projects.studentId, studentIds))
+      .orderBy(asc(projects.displayOrder), desc(projects.createdAt)),
+
+    db
+      .select({
+        id: experience.id,
+        studentId: experience.studentId,
+        companyName: experience.companyName,
+        role: experience.role,
+        startDate: experience.startDate,
+        endDate: experience.endDate,
+        contributions: experience.contributions,
+      })
+      .from(experience)
+      .where(inArray(experience.studentId, studentIds))
+      .orderBy(desc(experience.startDate), desc(experience.createdAt)),
+
+    db
+      .select({
+        id: achievements.id,
+        studentId: achievements.studentId,
+        type: achievements.type,
+        title: achievements.title,
+        description: achievements.description,
+        date: achievements.date,
+      })
+      .from(achievements)
+      .where(inArray(achievements.studentId, studentIds))
+      .orderBy(desc(achievements.date), desc(achievements.createdAt)),
+  ])
+
+  const phoneByStudentId = new Map<string, string | null>()
+  for (const row of contactRows) {
+    phoneByStudentId.set(row.studentId, row.phone ?? null)
+  }
+
+  const skillsByStudentId = new Map<string, string[]>()
+  for (const row of skillRows) {
+    const list = skillsByStudentId.get(row.studentId) ?? []
+    list.push(row.skill)
+    skillsByStudentId.set(row.studentId, list)
+  }
+
+  const projectsByStudentId = new Map<string, ApplicantProject[]>()
+  for (const row of projectRows) {
+    const list = projectsByStudentId.get(row.studentId) ?? []
+    list.push({
+      id: row.id,
+      title: row.title,
+      description: row.description,
+      role: row.role,
+      contributions: row.contributions,
+      learnings: row.learnings,
+      skillsUsed: row.skillsUsed,
+      liveUrl: row.liveUrl,
+      githubUrl: row.githubUrl,
+    })
+    projectsByStudentId.set(row.studentId, list)
+  }
+
+  const experiencesByStudentId = new Map<string, ApplicantExperience[]>()
+  for (const row of experienceRows) {
+    const list = experiencesByStudentId.get(row.studentId) ?? []
+    list.push({
+      id: row.id,
+      companyName: row.companyName,
+      role: row.role,
+      startDate: row.startDate,
+      endDate: row.endDate,
+      contributions: row.contributions,
+    })
+    experiencesByStudentId.set(row.studentId, list)
+  }
+
+  const achievementsByStudentId = new Map<string, ApplicantAchievement[]>()
+  for (const row of achievementRows) {
+    const list = achievementsByStudentId.get(row.studentId) ?? []
+    list.push({
+      id: row.id,
+      type: row.type,
+      title: row.title,
+      description: row.description,
+      date: row.date,
+    })
+    achievementsByStudentId.set(row.studentId, list)
+  }
+
+  return baseRows.map((row) => {
+    const links = parseOtherLinksRecord(row.student.otherLinks)
+    return {
+      id: row.id,
+      studentId: row.studentId,
+      status: row.status,
+      appliedAt: row.appliedAt,
+      updatedAt: row.updatedAt,
+      student: {
+        fullName: row.student.fullName,
+        email: row.student.email,
+        headline: row.student.headline,
+        bio: row.student.bio,
+        openToWork: row.student.openToWork,
+        dk24Status: row.student.dk24Status,
+        resumeUrl: row.student.resumeUrl,
+        githubUrl: row.student.githubUrl,
+        linkedinUrl: row.student.linkedinUrl,
+        portfolioUrl: readOptionalString(links, 'portfolioUrl'),
+        gradYear: row.student.gradYear,
+        school: readOptionalString(links, 'school'),
+        degree: readOptionalString(links, 'degree'),
+        specialization: readOptionalString(links, 'specialization'),
+        gpa: readOptionalNumber(links, 'gpa'),
+        location: readOptionalString(links, 'location'),
+        honors: readOptionalString(links, 'honors'),
+        otherLinks: links,
+        phone: phoneByStudentId.get(row.studentId) ?? null,
+        skills: skillsByStudentId.get(row.studentId) ?? [],
+        projects: projectsByStudentId.get(row.studentId) ?? [],
+        experiences: experiencesByStudentId.get(row.studentId) ?? [],
+        achievements: achievementsByStudentId.get(row.studentId) ?? [],
+      },
+    }
+  })
 }
