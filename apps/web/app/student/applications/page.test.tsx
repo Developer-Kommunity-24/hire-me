@@ -234,9 +234,7 @@ describe('StudentApplicationsPage with Zod, Zustand, and TanStack Query', () => 
     renderWithProviders(<StudentApplicationsPage />)
 
     await waitFor(() => {
-      expect(
-        screen.getByText('Failed to synchronize applications with the server. Using cached data.'),
-      ).toBeInTheDocument()
+      expect(screen.getByText('Failed to fetch applications.')).toBeInTheDocument()
     })
 
     expect(screen.getByRole('button', { name: /Retry/i })).toBeInTheDocument()

@@ -26,6 +26,20 @@ export interface ApiFetchOptions {
 }
 
 const SESSION_EXPIRED_MESSAGE = 'Your session has expired. Please sign in again.'
+const DEFAULT_ERROR_MESSAGE = 'Something went wrong. Please try again.'
+
+/**
+ * Extracts a safe, user-facing error message from an unknown thrown value.
+ * Only surfaces explicit `ApiError` messages; unexpected runtime or network
+ * errors fall back to `fallback` so internal details are never shown.
+ */
+export function getErrorMessage(error: unknown, fallback: string): string {
+  if (error instanceof ApiError && error.message.trim()) {
+    return error.message
+  }
+
+  return fallback
+}
 
 let inFlightTokenPromise: Promise<string> | null = null
 
@@ -91,21 +105,23 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
   })
 
   if (!response.ok) {
-    let message = `Request failed (${response.status})`
+    let message = DEFAULT_ERROR_MESSAGE
 
-    try {
-      const errorBody: unknown = await response.json()
+    if (response.status < 500) {
+      try {
+        const errorBody: unknown = await response.json()
 
-      if (
-        typeof errorBody === 'object' &&
-        errorBody !== null &&
-        'error' in errorBody &&
-        typeof (errorBody as { error: unknown }).error === 'string'
-      ) {
-        message = (errorBody as { error: string }).error
+        if (typeof errorBody === 'object' && errorBody !== null) {
+          const record = errorBody as { error?: unknown; message?: unknown }
+          if (typeof record.message === 'string' && record.message.trim()) {
+            message = record.message
+          } else if (typeof record.error === 'string' && record.error.trim()) {
+            message = record.error
+          }
+        }
+      } catch {
+        // Non-JSON error body — keep the generic message.
       }
-    } catch {
-      // Non-JSON error body — keep the status-based message.
     }
 
     throw new ApiError(response.status, message)

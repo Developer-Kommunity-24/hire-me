@@ -109,12 +109,15 @@ function CandidatesContent() {
       <div className="min-w-0 flex-1 lg:ml-64 flex flex-col">
         <Topbar />
 
-        <main className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
+        <main className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-8">
           {/* Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-main flex items-center gap-2">
+              <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-brand">
+                Talent Directory
+              </p>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-main flex items-center gap-2.5">
                   <Users className="w-6 h-6 text-brand shrink-0" />
                   Candidate Directory
                 </h1>
@@ -122,12 +125,12 @@ function CandidatesContent() {
                   {meta.total} {meta.total === 1 ? 'student' : 'students'}
                 </Badge>
               </div>
-              <p className="text-sm text-text-muted mt-1">
+              <p className="mt-1.5 text-sm text-text-muted">
                 Explore all registered students on Hire-Me.
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
               <Button asChild size="sm">
                 <Link href="/dashboard/recruiter/jobs">
                   <Briefcase className="w-3.5 h-3.5 mr-1.5" />
@@ -233,8 +236,7 @@ function CandidatesContent() {
               <SearchX className="w-10 h-10 text-rose-500 mb-3" />
               <h3 className="text-base font-bold text-rose-900">Unable to load candidates</h3>
               <p className="text-xs text-rose-700 max-w-md mt-1 mb-4">
-                Failed to communicate with the talent discovery service. Please verify your
-                connection and try again.
+                Failed to load candidates. Please check your connection and try again.
               </p>
               <Button variant="outline" size="sm" onClick={() => refetch()}>
                 Retry Search

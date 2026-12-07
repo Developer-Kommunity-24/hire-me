@@ -148,7 +148,7 @@ export function createAuthMiddleware(options: { resolveKeySet?: KeySetResolver }
     // closed with a 500 so it can never be mistaken for a valid session.
     if (!NEON_AUTH_BASE_URL) {
       console.error('NEON_AUTH_BASE_URL is not set — see docs/auth.md')
-      return c.json({ error: 'Authentication is not configured' }, 500)
+      return c.json({ error: 'Something went wrong. Please try again.' }, 500)
     }
 
     let authUser: AuthUser

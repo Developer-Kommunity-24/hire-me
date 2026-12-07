@@ -25,5 +25,35 @@ describe('api', () => {
     const res = await app.request('/nope', {}, { DATABASE_URL })
 
     expect(res.status).toBe(404)
+    await expect(res.json()).resolves.toEqual({ error: 'Not found' })
+  })
+
+  it('sanitizes unhandled errors without leaking internal details', async () => {
+    const { Hono } = await import('hono')
+    const { handleValidationError } = await import('../utils/validation.js')
+    const { zValidator } = await import('@hono/zod-validator')
+    const { z } = await import('zod')
+
+    const sub = new Hono()
+    sub.post(
+      '/check',
+      zValidator('json', z.object({ internal_db_col: z.string().min(1) }), handleValidationError),
+      (c) => c.json({ ok: true }),
+    )
+
+    const res = await sub.request('/check', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({}),
+    })
+
+    expect(res.status).toBe(400)
+    const body = (await res.json()) as Record<string, unknown>
+    expect(body).toEqual({
+      error: 'Validation Error',
+      message: 'Invalid input. Please check your details and try again.',
+    })
+    expect(JSON.stringify(body)).not.toContain('internal_db_col')
+    expect(body).not.toHaveProperty('issues')
   })
 })

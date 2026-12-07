@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import { env } from 'hono/adapter'
+import { HTTPException } from 'hono/http-exception'
 import { logger } from 'hono/logger'
 import { dbMiddleware } from './middleware/db.js'
 import { postingsRouter } from './routes/postings.js'
@@ -82,6 +83,28 @@ app.route('/api/talents', talentsRouter)
 app.route('/api/admin', adminRouter)
 
 app.route('/api/verifications', verificationRouter)
+
+app.notFound((c) => c.json({ error: 'Not found' }, 404))
+
+app.onError((err, c) => {
+  if (err instanceof HTTPException && err.status < 500) {
+    const status = err.status
+    const error =
+      status === 400
+        ? 'Invalid request.'
+        : status === 401
+          ? 'Unauthorized'
+          : status === 403
+            ? 'Forbidden'
+            : status === 404
+              ? 'Not found'
+              : 'Request could not be processed.'
+    return c.json({ error }, status)
+  }
+
+  console.error('Unhandled API error:', err)
+  return c.json({ error: 'Something went wrong. Please try again.' }, 500)
+})
 
 export { app }
 export type AppType = typeof app

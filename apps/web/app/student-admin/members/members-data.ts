@@ -1,4 +1,4 @@
-import { ApiError, apiFetch } from '@/lib/api-client'
+import { ApiError, apiFetch, getErrorMessage } from '@/lib/api-client'
 import { formatDate } from '@/lib/utils'
 
 // ---- Types ----
@@ -101,7 +101,7 @@ export async function deleteMembers(ids: string[]): Promise<void> {
   )
 
   if (failed.length > 0) {
-    throw new Error(`Failed to delete ${failed.length} of ${ids.length} member(s)`)
+    throw new ApiError(500, `Failed to delete ${failed.length} of ${ids.length} member(s)`)
   }
 }
 
@@ -121,7 +121,7 @@ export async function importMembers(members: NewMember[]): Promise<ImportResult>
     } catch (error) {
       failures.push({
         index,
-        message: error instanceof Error ? error.message : 'Failed to import this row',
+        message: getErrorMessage(error, 'Failed to import this row'),
       })
     }
   }

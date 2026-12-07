@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ExternalLink, Loader2, Users } from 'lucide-react'
 import { toast } from 'sonner'
-import { ApiError } from '@/lib/api-client'
+import { ApiError, getErrorMessage } from '@/lib/api-client'
 import { Button } from '@/components/ui/button'
 import ApplicantProfileModal from './components/ApplicantProfileModal'
 import RecruiterProfileForm from './components/RecruiterProfileForm'
@@ -63,7 +63,7 @@ function RecruiterDashboardContent() {
       setIsProfileFormOpen(false)
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to update company profile')
+      toast.error(getErrorMessage(err, 'Failed to update company profile'))
     },
   })
 
@@ -109,7 +109,7 @@ function RecruiterDashboardContent() {
       toast.success('Candidate status updated successfully')
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to update candidate status')
+      toast.error(getErrorMessage(err, 'Failed to update candidate status'))
     },
   })
 
@@ -177,9 +177,9 @@ function RecruiterDashboardContent() {
       <div className="min-w-0 flex-1 lg:ml-64 flex flex-col">
         <Topbar />
 
-        <main className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+        <main className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-8">
           {/* Header & Company Title */}
-          <div className="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
               <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-brand">
                 Recruiter Dashboard
@@ -187,12 +187,12 @@ function RecruiterDashboardContent() {
               <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-main">
                 Welcome back{profile?.companyName ? `, ${profile.companyName}` : ''}!
               </h1>
-              <p className="mt-1 text-text-muted">
+              <p className="mt-1.5 text-sm text-text-muted">
                 Here is an overview of your recruitment activity and hiring pipeline.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
               <Button asChild variant="outline" size="sm">
                 <Link href="/dashboard/recruiter/candidates">
                   <Users className="w-3.5 h-3.5 mr-1.5" />
@@ -208,7 +208,7 @@ function RecruiterDashboardContent() {
           {/* Metric Cards */}
           <section
             id="applicant-pipeline"
-            className="mt-6 scroll-mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+            className="scroll-mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
           >
             <MetricCard
               title="Active Jobs"
@@ -224,8 +224,8 @@ function RecruiterDashboardContent() {
           </section>
 
           {/* Applicant Pipeline Section */}
-          <section className="mt-10">
-            <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <section className="space-y-6">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <h2 className="text-xl sm:text-2xl font-bold text-text-main">
                   Applicant Pipeline Management

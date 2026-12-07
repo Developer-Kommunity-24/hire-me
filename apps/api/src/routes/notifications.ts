@@ -14,6 +14,7 @@ import {
   deleteNotification,
   sendEmail,
 } from '../controllers/notifications.controller.js'
+import { handleValidationError } from '../utils/validation.js'
 
 // Define the environment variables and context type for our Hono Router
 type NotificationsEnv = {
@@ -73,7 +74,7 @@ const notificationsRouter = new Hono<NotificationsEnv>()
 notificationsRouter.post(
   '/send-email',
   requireServiceAuth,
-  zValidator('json', sendEmailSchema),
+  zValidator('json', sendEmailSchema, handleValidationError),
   async (c) => {
     const { studentEmail, postingTitle, companyName, status } = c.req.valid('json')
 
@@ -103,7 +104,7 @@ notificationsRouter.post(
 notificationsRouter.post(
   '/',
   requireServiceAuth,
-  zValidator('json', createNotificationSchema),
+  zValidator('json', createNotificationSchema, handleValidationError),
   async (c) => {
     const db = c.var.db
     const input = c.req.valid('json')

@@ -5,7 +5,7 @@ import { toast } from 'sonner'
 import type { SelfAssignableRole } from '@/lib/schemas/auth.schema'
 import type { StudentOnboardingInput } from '@/lib/schemas/student-onboarding.schema'
 import type { RecruiterOnboardingInput } from '@/lib/schemas/recruiter-onboarding.schema'
-import { apiFetch, ApiError } from '@/lib/api-client'
+import { apiFetch, ApiError, getErrorMessage } from '@/lib/api-client'
 import {
   mapStudentOnboardingToUpdateInput,
   updateStudentProfile,
@@ -47,7 +47,7 @@ export function useSaveProfile<TData extends StudentOnboardingInput | RecruiterO
       toast.success(`${roleLabel} profile created successfully!`)
     },
     onError: (err: Error) => {
-      toast.error(err.message || `Failed to save ${role} profile.`)
+      toast.error(getErrorMessage(err, `Failed to save ${role} profile.`))
     },
   })
 }
@@ -72,7 +72,7 @@ export function useSaveStudentProfile() {
       toast.success('Student profile created successfully!')
     },
     onError: (err: Error) => {
-      toast.error(err.message || 'Failed to save student profile.')
+      toast.error(getErrorMessage(err, 'Failed to save student profile.'))
     },
   })
 }
@@ -107,7 +107,7 @@ export function useCreateRecruiterProfile() {
         queryClient.invalidateQueries({ queryKey: ONBOARDING_QUERY_KEYS.recruiterProfile })
         queryClient.invalidateQueries({ queryKey: ONBOARDING_QUERY_KEYS.recruiterProfileCheck })
       } else {
-        toast.error(err.message || 'Failed to create recruiter profile.')
+        toast.error(getErrorMessage(err, 'Failed to create recruiter profile.'))
       }
     },
   })

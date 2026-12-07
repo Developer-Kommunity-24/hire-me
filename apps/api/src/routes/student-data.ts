@@ -22,6 +22,7 @@ import {
   updateProject,
   updateSkill,
 } from '../controllers/student-data.controller.js'
+import { handleValidationError } from '../utils/validation.js'
 
 type StudentDataEnv = {
   Bindings: { DATABASE_URL: string; NEON_AUTH_BASE_URL: string }
@@ -117,25 +118,33 @@ studentDataRouter.use('*', requireAuth)
 studentDataRouter.get('/skills', async (c) =>
   c.json({ data: await listSkills(c.var.db, c.var.authUser.id) }),
 )
-studentDataRouter.post('/skills', zValidator('json', skillCreate), async (c) => {
-  const result = await createSkill(c.var.db, c.var.authUser.id, c.req.valid('json'))
-  if (!result.ok && result.error === 'student_profile_missing') {
-    return c.json({ error: 'Student profile not found' }, 404)
-  }
-  if (!result.ok) return c.json({ error: 'Skill already exists' }, 409)
-  return c.json({ data: result.data }, 201)
-})
-studentDataRouter.patch('/skills/:id', zValidator('json', skillUpdate), async (c) => {
-  const id = resourceId(c.req.param('id'))
-  if (!id) return c.json({ error: 'Skill not found' }, 404)
-  const result = await updateSkill(c.var.db, c.var.authUser.id, id, c.req.valid('json'))
-  if (!result.ok)
-    return c.json(
-      { error: result.error === 'duplicate' ? 'Skill already exists' : 'Skill not found' },
-      result.error === 'duplicate' ? 409 : 404,
-    )
-  return c.json({ data: result.data })
-})
+studentDataRouter.post(
+  '/skills',
+  zValidator('json', skillCreate, handleValidationError),
+  async (c) => {
+    const result = await createSkill(c.var.db, c.var.authUser.id, c.req.valid('json'))
+    if (!result.ok && result.error === 'student_profile_missing') {
+      return c.json({ error: 'Student profile not found' }, 404)
+    }
+    if (!result.ok) return c.json({ error: 'Skill already exists' }, 409)
+    return c.json({ data: result.data }, 201)
+  },
+)
+studentDataRouter.patch(
+  '/skills/:id',
+  zValidator('json', skillUpdate, handleValidationError),
+  async (c) => {
+    const id = resourceId(c.req.param('id'))
+    if (!id) return c.json({ error: 'Skill not found' }, 404)
+    const result = await updateSkill(c.var.db, c.var.authUser.id, id, c.req.valid('json'))
+    if (!result.ok)
+      return c.json(
+        { error: result.error === 'duplicate' ? 'Skill already exists' : 'Skill not found' },
+        result.error === 'duplicate' ? 409 : 404,
+      )
+    return c.json({ data: result.data })
+  },
+)
 studentDataRouter.delete('/skills/:id', async (c) => {
   const id = resourceId(c.req.param('id'))
   if (!id || !(await deleteSkill(c.var.db, c.var.authUser.id, id)))
@@ -146,18 +155,26 @@ studentDataRouter.delete('/skills/:id', async (c) => {
 studentDataRouter.get('/projects', async (c) =>
   c.json({ data: await listProjects(c.var.db, c.var.authUser.id) }),
 )
-studentDataRouter.post('/projects', zValidator('json', projectCreate), async (c) => {
-  const result = await createProject(c.var.db, c.var.authUser.id, c.req.valid('json'))
-  if (!result.ok) return c.json({ error: 'Student profile not found' }, 404)
-  return c.json({ data: result.data }, 201)
-})
-studentDataRouter.patch('/projects/:id', zValidator('json', projectUpdate), async (c) => {
-  const id = resourceId(c.req.param('id'))
-  if (!id) return c.json({ error: 'Project not found' }, 404)
-  const result = await updateProject(c.var.db, c.var.authUser.id, id, c.req.valid('json'))
-  if (!result.ok) return c.json({ error: 'Project not found' }, 404)
-  return c.json({ data: result.data })
-})
+studentDataRouter.post(
+  '/projects',
+  zValidator('json', projectCreate, handleValidationError),
+  async (c) => {
+    const result = await createProject(c.var.db, c.var.authUser.id, c.req.valid('json'))
+    if (!result.ok) return c.json({ error: 'Student profile not found' }, 404)
+    return c.json({ data: result.data }, 201)
+  },
+)
+studentDataRouter.patch(
+  '/projects/:id',
+  zValidator('json', projectUpdate, handleValidationError),
+  async (c) => {
+    const id = resourceId(c.req.param('id'))
+    if (!id) return c.json({ error: 'Project not found' }, 404)
+    const result = await updateProject(c.var.db, c.var.authUser.id, id, c.req.valid('json'))
+    if (!result.ok) return c.json({ error: 'Project not found' }, 404)
+    return c.json({ data: result.data })
+  },
+)
 studentDataRouter.delete('/projects/:id', async (c) => {
   const id = resourceId(c.req.param('id'))
   if (!id || !(await deleteProject(c.var.db, c.var.authUser.id, id)))
@@ -168,23 +185,31 @@ studentDataRouter.delete('/projects/:id', async (c) => {
 studentDataRouter.get('/experience', async (c) =>
   c.json({ data: await listExperience(c.var.db, c.var.authUser.id) }),
 )
-studentDataRouter.post('/experience', zValidator('json', experienceCreate), async (c) => {
-  const result = await createExperience(c.var.db, c.var.authUser.id, c.req.valid('json'))
-  if (!result.ok) return c.json({ error: 'Student profile not found' }, 404)
-  return c.json({ data: result.data }, 201)
-})
-studentDataRouter.patch('/experience/:id', zValidator('json', experienceUpdate), async (c) => {
-  const id = resourceId(c.req.param('id'))
-  if (!id) return c.json({ error: 'Experience not found' }, 404)
-  const result = await updateExperience(c.var.db, c.var.authUser.id, id, c.req.valid('json'))
-  if (!result.ok) {
-    if (result.error === 'invalid_date_range') {
-      return c.json({ error: 'End date must not be earlier than start date' }, 400)
+studentDataRouter.post(
+  '/experience',
+  zValidator('json', experienceCreate, handleValidationError),
+  async (c) => {
+    const result = await createExperience(c.var.db, c.var.authUser.id, c.req.valid('json'))
+    if (!result.ok) return c.json({ error: 'Student profile not found' }, 404)
+    return c.json({ data: result.data }, 201)
+  },
+)
+studentDataRouter.patch(
+  '/experience/:id',
+  zValidator('json', experienceUpdate, handleValidationError),
+  async (c) => {
+    const id = resourceId(c.req.param('id'))
+    if (!id) return c.json({ error: 'Experience not found' }, 404)
+    const result = await updateExperience(c.var.db, c.var.authUser.id, id, c.req.valid('json'))
+    if (!result.ok) {
+      if (result.error === 'invalid_date_range') {
+        return c.json({ error: 'End date must not be earlier than start date' }, 400)
+      }
+      return c.json({ error: 'Experience not found' }, 404)
     }
-    return c.json({ error: 'Experience not found' }, 404)
-  }
-  return c.json({ data: result.data })
-})
+    return c.json({ data: result.data })
+  },
+)
 studentDataRouter.delete('/experience/:id', async (c) => {
   const id = resourceId(c.req.param('id'))
   if (!id || !(await deleteExperience(c.var.db, c.var.authUser.id, id)))
@@ -195,18 +220,26 @@ studentDataRouter.delete('/experience/:id', async (c) => {
 studentDataRouter.get('/achievements', async (c) =>
   c.json({ data: await listAchievements(c.var.db, c.var.authUser.id) }),
 )
-studentDataRouter.post('/achievements', zValidator('json', achievementCreate), async (c) => {
-  const result = await createAchievement(c.var.db, c.var.authUser.id, c.req.valid('json'))
-  if (!result.ok) return c.json({ error: 'Student profile not found' }, 404)
-  return c.json({ data: result.data }, 201)
-})
-studentDataRouter.patch('/achievements/:id', zValidator('json', achievementUpdate), async (c) => {
-  const id = resourceId(c.req.param('id'))
-  if (!id) return c.json({ error: 'Achievement not found' }, 404)
-  const result = await updateAchievement(c.var.db, c.var.authUser.id, id, c.req.valid('json'))
-  if (!result.ok) return c.json({ error: 'Achievement not found' }, 404)
-  return c.json({ data: result.data })
-})
+studentDataRouter.post(
+  '/achievements',
+  zValidator('json', achievementCreate, handleValidationError),
+  async (c) => {
+    const result = await createAchievement(c.var.db, c.var.authUser.id, c.req.valid('json'))
+    if (!result.ok) return c.json({ error: 'Student profile not found' }, 404)
+    return c.json({ data: result.data }, 201)
+  },
+)
+studentDataRouter.patch(
+  '/achievements/:id',
+  zValidator('json', achievementUpdate, handleValidationError),
+  async (c) => {
+    const id = resourceId(c.req.param('id'))
+    if (!id) return c.json({ error: 'Achievement not found' }, 404)
+    const result = await updateAchievement(c.var.db, c.var.authUser.id, id, c.req.valid('json'))
+    if (!result.ok) return c.json({ error: 'Achievement not found' }, 404)
+    return c.json({ data: result.data })
+  },
+)
 studentDataRouter.delete('/achievements/:id', async (c) => {
   const id = resourceId(c.req.param('id'))
   if (!id || !(await deleteAchievement(c.var.db, c.var.authUser.id, id)))

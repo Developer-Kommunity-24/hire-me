@@ -12,6 +12,7 @@ import { syncAuthUser } from '../controllers/users.controller.js'
 import { requireAuth } from '../middleware/auth.js'
 import type { AuthVariables } from '../middleware/auth.js'
 import type { DbVariables } from '../middleware/db.js'
+import { handleValidationError } from '../utils/validation.js'
 
 // ==========================================
 // TYPES
@@ -74,7 +75,7 @@ export const recruitersRouter = new Hono<RecruitersEnv>()
 recruitersRouter.post(
   '/profile',
   requireAuth,
-  zValidator('json', createRecruiterProfileSchema),
+  zValidator('json', createRecruiterProfileSchema, handleValidationError),
   async (c) => {
     const authUser = c.get('authUser')!
     const input = c.req.valid('json')
@@ -104,7 +105,7 @@ recruitersRouter.post(
 recruitersRouter.post(
   '/',
   requireAuth,
-  zValidator('json', createRecruiterProfileSchema),
+  zValidator('json', createRecruiterProfileSchema, handleValidationError),
   async (c) => {
     const authUser = c.get('authUser')!
     const input = c.req.valid('json')
@@ -150,7 +151,7 @@ recruitersRouter.get('/me', requireAuth, async (c) => {
 recruitersRouter.patch(
   '/me',
   requireAuth,
-  zValidator('json', updateRecruiterProfileSchema),
+  zValidator('json', updateRecruiterProfileSchema, handleValidationError),
   async (c) => {
     const authUser = c.get('authUser')!
     const input = c.req.valid('json')

@@ -10,6 +10,7 @@ import {
 import { requireAuth } from '../middleware/auth.js'
 import type { AuthVariables } from '../middleware/auth.js'
 import type { DbVariables } from '../middleware/db.js'
+import { handleValidationError } from '../utils/validation.js'
 
 // ==========================================
 // TYPES
@@ -51,7 +52,7 @@ const usersRouter = new Hono<UsersEnv>()
 usersRouter.get('/check-email', async (c) => {
   const email = c.req.query('email')
   if (!email) {
-    return c.json({ error: 'Email query parameter is required' }, 400)
+    return c.json({ error: 'Email is required' }, 400)
   }
 
   const user = await getUserByEmail(c.var.db, email)
@@ -108,24 +109,28 @@ usersRouter.get('/me', async (c) => {
  * Persists the role chosen during onboarding, replacing the caller's
  * self-assignable role and leaving any admin grants untouched.
  */
-usersRouter.patch('/me/role', zValidator('json', roleUpdateSchema), async (c) => {
-  const { role } = c.req.valid('json')
+usersRouter.patch(
+  '/me/role',
+  zValidator('json', roleUpdateSchema, handleValidationError),
+  async (c) => {
+    const { role } = c.req.valid('json')
 
-  // Role selection can be the first authenticated request of a session, so
-  // ensure the row exists before updating it.
-  const sync = await syncAuthUser(c.var.db, c.var.authUser)
+    // Role selection can be the first authenticated request of a session, so
+    // ensure the row exists before updating it.
+    const sync = await syncAuthUser(c.var.db, c.var.authUser)
 
-  if (!sync.ok) {
-    return c.json({ error: EMAIL_CONFLICT_MESSAGE }, 409)
-  }
+    if (!sync.ok) {
+      return c.json({ error: EMAIL_CONFLICT_MESSAGE }, 409)
+    }
 
-  const user = await setUserRole(c.var.db, c.var.authUser.id, role)
+    const user = await setUserRole(c.var.db, c.var.authUser.id, role)
 
-  if (!user) {
-    return c.json({ error: 'User not found' }, 404)
-  }
+    if (!user) {
+      return c.json({ error: 'User not found' }, 404)
+    }
 
-  return c.json({ user })
-})
+    return c.json({ user })
+  },
+)
 
 export { usersRouter }

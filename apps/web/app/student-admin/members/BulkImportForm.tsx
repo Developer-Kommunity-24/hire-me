@@ -7,6 +7,7 @@ import { Upload, Pencil, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { getInitials } from '@/lib/utils'
 
+import { getErrorMessage } from '@/lib/api-client'
 import { importMembers, membersQueryKey } from './members-data'
 
 const memberRowSchema = z.object({
@@ -317,9 +318,7 @@ export default function BulkImportForm() {
           </p>
         )}
         {mutation.isError && (
-          <p className="text-sm text-red-500">
-            {mutation.error instanceof Error ? mutation.error.message : 'Import failed'}
-          </p>
+          <p className="text-sm text-red-500">{getErrorMessage(mutation.error, 'Import failed')}</p>
         )}
       </div>
 

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ExternalLink, Loader2, Users, X } from 'lucide-react'
 import { toast } from 'sonner'
+import { getErrorMessage } from '@/lib/api-client'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { recruiterPostingsQueryKey, type JobPostingItem } from '@/lib/postings-api'
@@ -86,7 +87,7 @@ export default function JobApplicantsModal({ job, onClose }: JobApplicantsModalP
       toast.success('Candidate status updated successfully')
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to update candidate status')
+      toast.error(getErrorMessage(err, 'Failed to update candidate status'))
     },
   })
 

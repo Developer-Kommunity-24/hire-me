@@ -6,6 +6,7 @@ import { BadgeCheck, Loader2, ShieldCheck, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { getErrorMessage } from '@/lib/api-client'
 import { fetchActiveClubs, submitVerification } from '@/lib/verification-api'
 
 interface StudentVerificationDialogProps {
@@ -51,7 +52,7 @@ export default function StudentVerificationDialog({
       onClose()
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Verification submission failed')
+      toast.error(getErrorMessage(err, 'Verification submission failed'))
     },
   })
 

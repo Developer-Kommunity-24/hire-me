@@ -148,14 +148,14 @@ export default function StudentApplicationsPage() {
   return (
     <>
       <Header />
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 animate-fade-in font-sans">
+      <main className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full flex-1 space-y-6 animate-fade-in font-sans">
         {/* Main Header with Title & Top-Right Filter/Sort Actions */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-bold text-text-main tracking-tight">
               My Applications
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            <p className="text-sm text-text-muted mt-1">
               Track and manage your ongoing job and internship applications.
             </p>
           </div>
@@ -203,7 +203,7 @@ export default function StudentApplicationsPage() {
           <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-900 text-xs animate-fade-in">
             <div className="flex items-center gap-2">
               <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-              <span>Failed to synchronize applications with the server. Using cached data.</span>
+              <span>Failed to fetch applications.</span>
             </div>
             <Button type="button" variant="destructive" size="xs" onClick={() => refetch()}>
               Retry

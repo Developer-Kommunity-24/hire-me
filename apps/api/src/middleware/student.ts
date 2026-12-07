@@ -49,13 +49,16 @@ export function requireStudentRole() {
 
     const db = c.var.db
     if (!db) {
-      return c.json({ error: 'Internal Server Error', message: 'Database not available.' }, 500)
+      return c.json(
+        { error: 'Internal Server Error', message: 'Something went wrong. Please try again.' },
+        500,
+      )
     }
 
     const [user] = await db.select().from(users).where(eq(users.id, authUser.id)).limit(1)
 
     if (!user) {
-      return c.json({ error: 'Unauthorized', message: 'User record not found.' }, 401)
+      return c.json({ error: 'Unauthorized', message: 'Unauthorized.' }, 401)
     }
 
     if (!user.roles.includes('student')) {

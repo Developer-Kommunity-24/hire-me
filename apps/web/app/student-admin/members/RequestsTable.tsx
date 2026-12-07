@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Check, Clock, Search, X } from 'lucide-react'
 import { toast } from 'sonner'
+import { getErrorMessage } from '@/lib/api-client'
 
 import {
   AlertDialog,
@@ -54,7 +55,7 @@ export default function RequestsTable() {
       queryClient.invalidateQueries({ queryKey: ['admin', 'stats'] })
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to accept request')
+      toast.error(getErrorMessage(err, 'Failed to accept request'))
     },
   })
 
@@ -66,7 +67,7 @@ export default function RequestsTable() {
       setPendingRejectItem(null)
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to reject request')
+      toast.error(getErrorMessage(err, 'Failed to reject request'))
     },
   })
 

@@ -22,7 +22,7 @@ export default function Error({
       </div>
       <h2 className="text-xl font-bold text-gray-900 mb-2">Something went wrong!</h2>
       <p className="text-sm text-gray-500 max-w-md mb-6">
-        {error.message || 'Failed to load the job details. Please check your network or try again.'}
+        Failed to load job details. Please try again.
       </p>
       <Button onClick={() => reset()}>
         <RefreshCw className="w-4 h-4" />

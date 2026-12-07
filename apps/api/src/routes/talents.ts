@@ -7,6 +7,7 @@ import { requireAuth } from '../middleware/auth.js'
 import { requireRecruiter } from '../middleware/requireRecruiter.js'
 import { listTalents } from '../controllers/talents.controller.js'
 import { buildPaginationMeta, PAGINATION_DEFAULTS } from '../utils/pagination.js'
+import { handleValidationError } from '../utils/validation.js'
 
 // ==========================================
 // QUERY PARAM SCHEMAS
@@ -18,7 +19,7 @@ const listTalentsSchema = z.object({
     .string()
     .optional()
     .refine((v) => v === undefined || /^[1-9]\d*$/.test(v), {
-      message: 'page must be an integer greater than or equal to 1',
+      message: 'Page must be a positive whole number',
     })
     .transform((v) => (v ? parseInt(v, 10) : 1)),
   limit: z
@@ -95,7 +96,7 @@ talentsRouter.use('*', requireRecruiter)
  *   sortBy              — 'fullName' | 'gradYear' | 'updatedAt' (default: 'updatedAt')
  *   order               — 'asc' | 'desc' (default: 'desc')
  */
-talentsRouter.get('/', zValidator('query', listTalentsSchema), async (c) => {
+talentsRouter.get('/', zValidator('query', listTalentsSchema, handleValidationError), async (c) => {
   const query = c.req.valid('query')
   const db = c.var.db
 

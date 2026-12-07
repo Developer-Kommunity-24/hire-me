@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { DK_UDUPI_CITY_OPTIONS } from '@/lib/constants/locations'
+import { getErrorMessage } from '@/lib/api-client'
 import type {
   BackendEmploymentType,
   BackendWorkArrangement,
@@ -117,7 +118,7 @@ export default function CreatePostingDialog({
       setIsPreviewMode(false)
       onClose()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create job posting')
+      setError(getErrorMessage(err, 'Failed to create job posting'))
     }
   }
 

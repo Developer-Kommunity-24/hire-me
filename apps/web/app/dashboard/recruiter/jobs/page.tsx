@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowUpDown, Filter, Plus, Search, SearchX } from 'lucide-react'
 import { toast } from 'sonner'
+import { getErrorMessage } from '@/lib/api-client'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import {
@@ -80,7 +81,7 @@ export default function JobPostingsPage() {
       toast.success('Job posting closed successfully')
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to close posting')
+      toast.error(getErrorMessage(err, 'Failed to close posting'))
     },
   })
 
@@ -94,7 +95,7 @@ export default function JobPostingsPage() {
       toast.success('Job posting published successfully')
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to create posting')
+      toast.error(getErrorMessage(err, 'Failed to create posting'))
     },
   })
 
@@ -179,14 +180,14 @@ export default function JobPostingsPage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-page">
+    <div className="flex min-h-screen bg-page font-sans">
       <Sidebar />
 
       <div className="min-w-0 flex-1 lg:ml-64 flex flex-col">
         <Topbar />
 
-        <main className="p-4 sm:p-6 lg:p-8">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <main className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-8">
+          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
               <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-brand">
                 Recruiter Portal
@@ -194,13 +195,13 @@ export default function JobPostingsPage() {
               <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-main">
                 Job Postings
               </h1>
-              <p className="mt-2 text-text-muted">
+              <p className="mt-1.5 text-sm text-text-muted">
                 Manage your company’s job postings, track applicant activity, and manage posting
                 status.
               </p>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
               <Button type="button" onClick={() => setIsCreateDialogOpen(true)}>
                 <Plus className="h-4 w-4" />
                 Create Posting
@@ -208,14 +209,14 @@ export default function JobPostingsPage() {
             </div>
           </div>
 
-          <section className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <section className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             <MetricCard title="Total Postings" value={metrics.totalPostings} />
             <MetricCard title="Active Postings" value={metrics.activePostings} />
             <MetricCard title="Closed Postings" value={metrics.closedPostings} />
             <MetricCard title="Expired Postings" value={metrics.expiredPostings} />
           </section>
 
-          <section className="mt-10 space-y-6">
+          <section className="space-y-6">
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
               <div className="relative flex-1">
                 <Search

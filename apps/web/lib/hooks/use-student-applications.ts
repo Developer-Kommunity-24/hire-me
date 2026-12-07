@@ -2,6 +2,7 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { getErrorMessage } from '@/lib/api-client'
 import {
   fetchStudentApplications,
   withdrawStudentApplication,
@@ -36,9 +37,7 @@ export function useWithdrawApplication() {
       toast.success('Application successfully withdrawn.')
     },
     onError: (err: unknown) => {
-      const message =
-        err instanceof Error ? err.message : 'Failed to withdraw application. Please try again.'
-      toast.error(message)
+      toast.error(getErrorMessage(err, 'Failed to withdraw application. Please try again.'))
     },
   })
 }

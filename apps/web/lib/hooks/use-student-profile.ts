@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { getErrorMessage } from '@/lib/api-client'
 import {
   fetchStudentProfile,
   updateStudentProfile,
@@ -72,7 +73,7 @@ export function useUpdateStudentProfile() {
       toast.success('Profile updated successfully!')
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to update your profile. Please try again.')
+      toast.error(getErrorMessage(error, 'Failed to update your profile. Please try again.'))
     },
   })
 }

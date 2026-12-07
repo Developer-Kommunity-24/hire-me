@@ -19,6 +19,7 @@ import { requireAuth } from '../middleware/auth.js'
 import { requireCoreAdmin } from '../middleware/core-admin.js'
 import type { AuthVariables } from '../middleware/auth.js'
 import type { DbVariables } from '../middleware/db.js'
+import { handleValidationError } from '../utils/validation.js'
 
 // ==========================================
 // TYPES
@@ -130,16 +131,20 @@ adminRouter.get('/application-stats', async (c) => {
  * Appoints the core-admin role to an existing user. Existing roles are
  * preserved, and appointing an existing core admin is idempotent.
  */
-adminRouter.post('/core-admins', zValidator('json', appointCoreAdminSchema), async (c) => {
-  const { userId } = c.req.valid('json')
-  const result = await appointCoreAdmin(c.var.db, userId)
+adminRouter.post(
+  '/core-admins',
+  zValidator('json', appointCoreAdminSchema, handleValidationError),
+  async (c) => {
+    const { userId } = c.req.valid('json')
+    const result = await appointCoreAdmin(c.var.db, userId)
 
-  if (!result.ok) {
-    return c.json({ error: 'User not found' }, 404)
-  }
+    if (!result.ok) {
+      return c.json({ error: 'User not found' }, 404)
+    }
 
-  return c.json({ user: result.user })
-})
+    return c.json({ user: result.user })
+  },
+)
 
 /**
  * DELETE /api/admin/core-admins/:userId
@@ -169,23 +174,27 @@ adminRouter.delete('/core-admins/:userId', async (c) => {
  * Assigns an existing user to administer an existing club. The mapping and
  * role are kept synchronized, and a user can administer only one club.
  */
-adminRouter.post('/club-admins', zValidator('json', appointClubAdminSchema), async (c) => {
-  const { userId, clubId } = c.req.valid('json')
-  const result = await appointClubAdmin(c.var.db, userId, clubId)
+adminRouter.post(
+  '/club-admins',
+  zValidator('json', appointClubAdminSchema, handleValidationError),
+  async (c) => {
+    const { userId, clubId } = c.req.valid('json')
+    const result = await appointClubAdmin(c.var.db, userId, clubId)
 
-  if (!result.ok) {
-    if (result.reason === 'already_assigned') {
-      return c.json({ error: 'User is already assigned as a club admin' }, 409)
+    if (!result.ok) {
+      if (result.reason === 'already_assigned') {
+        return c.json({ error: 'User is already assigned as a club admin' }, 409)
+      }
+
+      return c.json(
+        { error: result.reason === 'user_not_found' ? 'User not found' : 'Club not found' },
+        404,
+      )
     }
 
-    return c.json(
-      { error: result.reason === 'user_not_found' ? 'User not found' : 'Club not found' },
-      404,
-    )
-  }
-
-  return c.json({ data: { user: result.user, clubAdmin: result.clubAdmin } }, 201)
-})
+    return c.json({ data: { user: result.user, clubAdmin: result.clubAdmin } }, 201)
+  },
+)
 
 /**
  * PATCH /api/admin/club-admins/:userId
@@ -202,7 +211,7 @@ adminRouter.patch(
 
     await next()
   },
-  zValidator('json', z.object({ clubId: z.uuid() })),
+  zValidator('json', z.object({ clubId: z.uuid() }), handleValidationError),
   async (c) => {
     const userId = c.req.param('userId')
     const { clubId } = c.req.valid('json')
@@ -285,23 +294,27 @@ adminRouter.get('/clubs', async (c) => {
  *
  * Creates an active club after normalizing and validating its name and slug.
  */
-adminRouter.post('/clubs', zValidator('json', createClubSchema), async (c) => {
-  const result = await createClub(c.var.db, c.req.valid('json'))
+adminRouter.post(
+  '/clubs',
+  zValidator('json', createClubSchema, handleValidationError),
+  async (c) => {
+    const result = await createClub(c.var.db, c.req.valid('json'))
 
-  if (!result.ok) {
-    return c.json(
-      {
-        error:
-          result.reason === 'duplicate_name'
-            ? 'Club name already exists'
-            : 'Club slug already exists',
-      },
-      409,
-    )
-  }
+    if (!result.ok) {
+      return c.json(
+        {
+          error:
+            result.reason === 'duplicate_name'
+              ? 'Club name already exists'
+              : 'Club slug already exists',
+        },
+        409,
+      )
+    }
 
-  return c.json({ data: result.club }, 201)
-})
+    return c.json({ data: result.club }, 201)
+  },
+)
 
 /**
  * PATCH /api/admin/clubs/:id
@@ -317,7 +330,7 @@ adminRouter.patch(
 
     await next()
   },
-  zValidator('json', updateClubSchema),
+  zValidator('json', updateClubSchema, handleValidationError),
   async (c) => {
     const id = c.req.param('id')
     const result = await updateClub(c.var.db, id, c.req.valid('json'))
