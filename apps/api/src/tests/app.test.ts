@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { app } from '../app.js'
 
@@ -41,19 +41,28 @@ describe('api', () => {
       (c) => c.json({ ok: true }),
     )
 
-    const res = await sub.request('/check', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({}),
-    })
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      const res = await sub.request('/check', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({}),
+      })
 
-    expect(res.status).toBe(400)
-    const body = (await res.json()) as Record<string, unknown>
-    expect(body).toEqual({
-      error: 'Validation Error',
-      message: 'Invalid input. Please check your details and try again.',
-    })
-    expect(JSON.stringify(body)).not.toContain('internal_db_col')
-    expect(body).not.toHaveProperty('issues')
+      expect(res.status).toBe(400)
+      const body = (await res.json()) as Record<string, unknown>
+      expect(body).toEqual({
+        error: 'Validation Error',
+        message: 'Invalid input. Please check your details and try again.',
+      })
+      expect(JSON.stringify(body)).not.toContain('internal_db_col')
+      expect(body).not.toHaveProperty('issues')
+      expect(warnSpy).toHaveBeenCalledWith(
+        '[VALIDATION] POST /check failed:',
+        expect.arrayContaining([expect.objectContaining({ path: ['internal_db_col'] })]),
+      )
+    } finally {
+      warnSpy.mockRestore()
+    }
   })
 })

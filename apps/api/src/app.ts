@@ -89,6 +89,7 @@ app.notFound((c) => c.json({ error: 'Not found' }, 404))
 app.onError((err, c) => {
   if (err instanceof HTTPException && err.status < 500) {
     const status = err.status
+    console.warn(`[HTTP ${status}] ${c.req.method} ${c.req.path}:`, err.message)
     const error =
       status === 400
         ? 'Invalid request.'
@@ -102,7 +103,7 @@ app.onError((err, c) => {
     return c.json({ error }, status)
   }
 
-  console.error('Unhandled API error:', err)
+  console.error(`[UNHANDLED] ${c.req.method} ${c.req.path}:`, err)
   return c.json({ error: 'Something went wrong. Please try again.' }, 500)
 })
 

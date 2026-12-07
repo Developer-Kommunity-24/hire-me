@@ -49,6 +49,9 @@ export function requireStudentRole() {
 
     const db = c.var.db
     if (!db) {
+      console.error(
+        `[STUDENT_MIDDLEWARE] ${c.req.method} ${c.req.path} failed: DB client not found`,
+      )
       return c.json(
         { error: 'Internal Server Error', message: 'Something went wrong. Please try again.' },
         500,
@@ -58,6 +61,9 @@ export function requireStudentRole() {
     const [user] = await db.select().from(users).where(eq(users.id, authUser.id)).limit(1)
 
     if (!user) {
+      console.warn(
+        `[STUDENT_MIDDLEWARE] ${c.req.method} ${c.req.path} unauthorized: user record not found for ${authUser.id}`,
+      )
       return c.json({ error: 'Unauthorized', message: 'Unauthorized.' }, 401)
     }
 
