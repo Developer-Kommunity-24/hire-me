@@ -28,11 +28,6 @@ export interface ApiFetchOptions {
 const SESSION_EXPIRED_MESSAGE = 'Your session has expired. Please sign in again.'
 const DEFAULT_ERROR_MESSAGE = 'Something went wrong. Please try again.'
 
-/**
- * Extracts a safe, user-facing error message from an unknown thrown value.
- * Only surfaces explicit `ApiError` messages; unexpected runtime or network
- * errors fall back to `fallback` so internal details are never shown.
- */
 export function getErrorMessage(error: unknown, fallback: string): string {
   if (error instanceof ApiError && error.message.trim()) {
     return error.message
