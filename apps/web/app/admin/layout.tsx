@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation'
 import { ShieldCheck } from 'lucide-react'
 import Header from '@/components/common/Header'
 import Sidebar from '@/components/student-profile/Sidebar'
-import Footer from '@/components/student-profile/Footer'
 import { ProfileProvider } from '@/components/student-profile/ProfileContext'
 import { useAuth } from '@/lib/hooks/use-auth'
 
@@ -57,7 +56,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <main className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full flex-1 animate-fade-in">
             {children}
           </main>
-          <Footer />
         </div>
       </div>
     </ProfileProvider>
