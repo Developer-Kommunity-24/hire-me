@@ -17,6 +17,7 @@ import {
 import { listApplicantsForPosting } from '../controllers/applications.controller.js'
 import { buildPaginationMeta, PAGINATION_DEFAULTS } from '../utils/pagination.js'
 import { createPostingSchema, updatePostingSchema } from './postings.schemas.js'
+import { handleValidationError } from '../utils/validation.js'
 
 const uuidSchema = z.uuid()
 
@@ -65,34 +66,38 @@ export const postingsRouter = new Hono<{
   Variables: DbVariables & AuthVariables & { recruiterId: string }
 }>()
 
-postingsRouter.get('/', zValidator('query', listPostingsSchema), async (c) => {
-  const query = c.req.valid('query')
-  const db = c.var.db
+postingsRouter.get(
+  '/',
+  zValidator('query', listPostingsSchema, handleValidationError),
+  async (c) => {
+    const query = c.req.valid('query')
+    const db = c.var.db
 
-  const pagination = { page: query.page, limit: query.limit }
-  const filters = {
-    q: query.q,
-    stack: query.stack,
-    employmentType: query.employmentType,
-    workArrangement: query.workArrangement,
-    location: query.location,
-    deadlineBefore: query.deadlineBefore,
-    deadlineAfter: query.deadlineAfter,
-    sortBy: query.sortBy,
-    order: query.order,
-  }
+    const pagination = { page: query.page, limit: query.limit }
+    const filters = {
+      q: query.q,
+      stack: query.stack,
+      employmentType: query.employmentType,
+      workArrangement: query.workArrangement,
+      location: query.location,
+      deadlineBefore: query.deadlineBefore,
+      deadlineAfter: query.deadlineAfter,
+      sortBy: query.sortBy,
+      order: query.order,
+    }
 
-  const { rows, total } = await listActivePostings(db, filters, pagination)
-  const meta = buildPaginationMeta(total, pagination)
+    const { rows, total } = await listActivePostings(db, filters, pagination)
+    const meta = buildPaginationMeta(total, pagination)
 
-  return c.json({ data: rows, meta })
-})
+    return c.json({ data: rows, meta })
+  },
+)
 
 /** Admins must provide the recruiter they are creating for. */
 postingsRouter.post(
   '/',
   requireAuth,
-  zValidator('json', createPostingSchema),
+  zValidator('json', createPostingSchema, handleValidationError),
   requireRecruiterOrAdmin,
   async (c) => {
     const { onBehalfOfRecruiterId: _onBehalfOfRecruiterId, ...input } = c.req.valid('json')
@@ -111,7 +116,7 @@ postingsRouter.patch(
   '/:id',
   requireAuth,
   requireRecruiter,
-  zValidator('json', updatePostingSchema),
+  zValidator('json', updatePostingSchema, handleValidationError),
   async (c) => {
     const rawId = c.req.param('id')
 

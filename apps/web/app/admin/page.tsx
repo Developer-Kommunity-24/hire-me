@@ -13,6 +13,7 @@ import {
   Trash2,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { getErrorMessage } from '@/lib/api-client'
 
 import {
   AlertDialog,
@@ -96,7 +97,7 @@ export default function AdminDashboardPage() {
       setStudentSearch('')
     },
     onError: (err: Error) => {
-      toast.error(err.message || 'Failed to appoint club admin')
+      toast.error(getErrorMessage(err, 'Failed to appoint club admin'))
     },
   })
 
@@ -108,7 +109,7 @@ export default function AdminDashboardPage() {
       setPendingRevokeAdmin(null)
     },
     onError: (err: Error) => {
-      toast.error(err.message || 'Failed to remove club admin')
+      toast.error(getErrorMessage(err, 'Failed to remove club admin'))
     },
   })
 
@@ -122,7 +123,7 @@ export default function AdminDashboardPage() {
       setNewClubSlug('')
     },
     onError: (err: Error) => {
-      toast.error(err.message || 'Failed to create club')
+      toast.error(getErrorMessage(err, 'Failed to create club'))
     },
   })
 
@@ -157,10 +158,10 @@ export default function AdminDashboardPage() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-main">
             Super Administrator Portal
           </h1>
-          <p className="text-sm text-slate-500 mt-1">
+          <p className="text-sm text-text-muted mt-1">
             Assign students as Student Admins, manage campus clubs, and monitor system metrics.
           </p>
         </div>

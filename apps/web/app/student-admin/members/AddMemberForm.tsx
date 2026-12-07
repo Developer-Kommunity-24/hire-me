@@ -16,6 +16,7 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 
+import { getErrorMessage } from '@/lib/api-client'
 import { createMember, membersQueryKey } from './members-data'
 
 // ---- Schema ----
@@ -104,7 +105,7 @@ export default function AddMembers() {
 
         {mutation.isError && (
           <p className="text-sm text-red-500">
-            {mutation.error instanceof Error ? mutation.error.message : 'Something went wrong'}
+            {getErrorMessage(mutation.error, 'Something went wrong')}
           </p>
         )}
 

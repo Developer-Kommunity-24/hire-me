@@ -15,6 +15,7 @@ import {
   withdrawApplication,
 } from '../controllers/applications.controller.js'
 import { createApplicationSchema, updateApplicationStatusSchema } from './applications.schemas.js'
+import { handleValidationError } from '../utils/validation.js'
 
 const uuidSchema = z.uuid()
 
@@ -40,7 +41,7 @@ applicationsRouter.use('*', requireAuth)
 applicationsRouter.post(
   '/',
   requireStudent,
-  zValidator('json', createApplicationSchema),
+  zValidator('json', createApplicationSchema, handleValidationError),
   async (c) => {
     const { postingId } = c.req.valid('json')
     const result = await applyToPosting(c.var.db, c.var.studentId, postingId)
@@ -74,7 +75,7 @@ applicationsRouter.get('/', requireStudent, async (c) => {
 applicationsRouter.patch(
   '/:id/status',
   requireRecruiter,
-  zValidator('json', updateApplicationStatusSchema),
+  zValidator('json', updateApplicationStatusSchema, handleValidationError),
   async (c) => {
     const rawId = c.req.param('id')
 
@@ -95,10 +96,7 @@ applicationsRouter.patch(
         return c.json({ error: 'Application not found' }, 404)
       }
 
-      return c.json(
-        { error: `Cannot move an application from "${result.from}" to "${status}"` },
-        409,
-      )
+      return c.json({ error: 'Application cannot be moved to the selected status' }, 409)
     }
 
     return c.json({ data: result.data })

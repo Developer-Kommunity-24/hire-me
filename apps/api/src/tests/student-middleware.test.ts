@@ -40,7 +40,7 @@ describe('requireStudentRole middleware', () => {
     expect(res.status).toBe(500)
     await expect(res.json()).resolves.toEqual({
       error: 'Internal Server Error',
-      message: 'Database not available.',
+      message: 'Something went wrong. Please try again.',
     })
   })
 
@@ -61,7 +61,7 @@ describe('requireStudentRole middleware', () => {
     expect(res.status).toBe(401)
     await expect(res.json()).resolves.toEqual({
       error: 'Unauthorized',
-      message: 'User record not found.',
+      message: 'Unauthorized.',
     })
   })
 

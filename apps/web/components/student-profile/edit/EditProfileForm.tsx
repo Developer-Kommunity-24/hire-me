@@ -27,7 +27,7 @@ function EditProfileLoadingState() {
   return (
     <>
       <Header backHref="/student/profile" backLabel="Back to Profile" />
-      <main className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-4xl mx-auto animate-fade-in">
+      <main className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full flex-1 animate-fade-in">
         <div
           className="h-16 w-full animate-pulse rounded-xl bg-muted mb-6 sm:mb-8"
           aria-hidden="true"
@@ -45,7 +45,7 @@ function EditProfileErrorState({ onRetry }: { onRetry: () => void }) {
   return (
     <>
       <Header backHref="/student/profile" backLabel="Back to Profile" />
-      <main className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-4xl mx-auto animate-fade-in">
+      <main className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full flex-1 animate-fade-in">
         <Card>
           <CardContent>
             <div className="py-14 text-center">
@@ -70,7 +70,7 @@ function EditProfileEmptyState() {
   return (
     <>
       <Header backHref="/student/profile" backLabel="Back to Profile" />
-      <main className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-4xl mx-auto animate-fade-in">
+      <main className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full flex-1 animate-fade-in">
         <Card>
           <CardContent>
             <div className="py-14 text-center">
@@ -232,12 +232,14 @@ function EditProfileFormContent({ initialData }: { initialData: FullProfileState
         backLabel="Back to Profile"
       />
 
-      <main className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-4xl mx-auto animate-fade-in">
+      <main className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full flex-1 animate-fade-in">
         <form id="edit-profile-form" onSubmit={handleSubmit(onSubmit)}>
           <div className="mb-6 sm:mb-8">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h1 className="text-2xl font-bold text-text-main">Edit Profile</h1>
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-main">
+                  Edit Profile
+                </h1>
                 <p className="text-sm text-text-muted mt-1">
                   Update your information, technical skills, experiences, and academic achievements.
                 </p>

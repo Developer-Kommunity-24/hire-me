@@ -22,7 +22,7 @@ export const requireServiceAuth = createMiddleware<{
   // Fail closed if the secret is not configured on the server
   if (!INTERNAL_SERVICE_KEY) {
     console.error('INTERNAL_SERVICE_KEY is not set')
-    return c.json({ error: 'Service authentication is not configured' }, 500)
+    return c.json({ error: 'Something went wrong. Please try again.' }, 500)
   }
 
   if (!serviceKeyHeader || serviceKeyHeader !== INTERNAL_SERVICE_KEY) {

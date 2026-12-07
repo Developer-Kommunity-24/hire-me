@@ -272,6 +272,7 @@ describe('Student Profile API', () => {
       expect(res.status).toBe(400)
       const data = (await res.json()) as any
       expect(data.error).toBe('Validation Error')
+      expect(data.issues).toBeUndefined()
       expect(updateStudentProfile).not.toHaveBeenCalled()
     })
 

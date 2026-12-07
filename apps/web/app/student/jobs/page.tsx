@@ -125,7 +125,7 @@ async function fetchJobs(filters: JobFiltersState, signal: AbortSignal) {
   const response = await fetch(`${API_BASE_URL}/api/postings?${params.toString()}`, { signal })
 
   if (!response.ok) {
-    throw new ApiError(response.status, `Request failed (${response.status})`)
+    throw new ApiError(response.status, 'Failed to load job postings.')
   }
 
   const body = (await response.json()) as JobsResponse
@@ -166,10 +166,7 @@ export default function StudentJobsPage() {
 
   const jobs = data?.jobs ?? []
   const totalJobs = data?.total ?? 0
-  const errorMessage =
-    error instanceof ApiError
-      ? error.message
-      : 'Unable to load job postings. Please check that the API is running.'
+  const errorMessage = error instanceof ApiError ? error.message : 'Failed to load job postings.'
 
   const handleResetFilters = () => {
     setSearchInput('')
@@ -192,12 +189,12 @@ export default function StudentJobsPage() {
     <>
       <Header />
 
-      <main className="px-4 sm:px-6 lg:px-8 py-6 max-w-7xl mx-auto w-full animate-fade-in flex-1">
-        <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <main className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full flex-1 space-y-6 animate-fade-in">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight text-text-main flex items-center gap-2">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-main flex items-center gap-2">
               Explore Opportunities
-            </h2>
+            </h1>
             <p className="text-sm text-text-muted mt-1">
               Apply to active positions from verified partner companies and DK24 clubs.
             </p>
@@ -211,7 +208,7 @@ export default function StudentJobsPage() {
           onSortChange={setSortBy}
         />
 
-        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[240px_1fr]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[240px_1fr]">
           <JobFilters
             roleType={roleType}
             onRoleTypeChange={setRoleType}
@@ -262,7 +259,7 @@ export default function StudentJobsPage() {
               <div className="rounded-2xl border border-border-subtle bg-card p-8 text-center shadow-xs">
                 <p className="font-semibold text-red-600 mb-1">{errorMessage}</p>
                 <p className="text-xs text-text-muted mb-4">
-                  Please verify that the backend API worker is running and reachable.
+                  Please check your connection and try again.
                 </p>
                 <Button variant="outline" size="sm" onClick={() => refetch()}>
                   <RefreshCw className="w-3.5 h-3.5 mr-1.5" />

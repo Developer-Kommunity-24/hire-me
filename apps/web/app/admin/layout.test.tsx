@@ -1,15 +1,26 @@
 import { render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import AdminLayout from './layout'
 
 const mockUser = vi.fn()
 const mockReplace = vi.fn()
+
+function renderWithClient(ui: React.ReactElement) {
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: { retry: false },
+    },
+  })
+  return render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>)
+}
 
 vi.mock('@/lib/hooks/use-auth', () => ({
   useAuth: () => mockUser(),
 }))
 
 vi.mock('next/navigation', () => ({
+  usePathname: () => '/admin',
   useRouter: () => ({ replace: mockReplace }),
 }))
 
@@ -29,7 +40,7 @@ describe('AdminLayout Role Guard', () => {
       isLoading: false,
     })
 
-    render(
+    renderWithClient(
       <AdminLayout>
         <div>Super Admin Panel Content</div>
       </AdminLayout>,
@@ -51,7 +62,7 @@ describe('AdminLayout Role Guard', () => {
       isLoading: false,
     })
 
-    render(
+    renderWithClient(
       <AdminLayout>
         <div>Top Secret Admin Stuff</div>
       </AdminLayout>,

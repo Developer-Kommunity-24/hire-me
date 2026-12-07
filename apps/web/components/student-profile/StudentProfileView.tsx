@@ -24,7 +24,7 @@ function ProfileLoadingState() {
   return (
     <>
       <Header />
-      <main className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-7xl mx-auto animate-fade-in">
+      <main className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full flex-1 animate-fade-in">
         <div className="grid grid-cols-1 gap-6 sm:gap-7 xl:grid-cols-[1fr_300px]">
           <div className="space-y-6 sm:space-y-7 min-w-0">
             <div className="h-52 w-full animate-pulse rounded-xl bg-muted" aria-hidden="true" />
@@ -43,7 +43,7 @@ function ProfileErrorState({ onRetry }: { onRetry: () => void }) {
   return (
     <>
       <Header />
-      <main className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-7xl mx-auto animate-fade-in">
+      <main className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full flex-1 animate-fade-in">
         <Card>
           <CardContent>
             <div className="py-14 text-center">
@@ -68,7 +68,7 @@ function ProfileEmptyState() {
   return (
     <>
       <Header />
-      <main className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-7xl mx-auto animate-fade-in">
+      <main className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full flex-1 animate-fade-in">
         <Card>
           <CardContent>
             <div className="py-14 text-center">
@@ -141,7 +141,7 @@ export default function StudentProfileView() {
         userPhotoUrl={profile.photoUrl}
       />
 
-      <main className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-7xl mx-auto animate-fade-in">
+      <main className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full flex-1 animate-fade-in">
         <div
           className={cn(
             'grid grid-cols-1 gap-6 sm:gap-7',

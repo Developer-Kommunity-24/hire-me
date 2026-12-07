@@ -3,11 +3,11 @@ import { todayIST } from '../utils/date.js'
 
 /** Shared fields for create and update. */
 const postingFieldsSchema = z.object({
-  title: z.string().min(1, 'title is required').max(200),
+  title: z.string().min(1, 'Title is required').max(200),
 
-  description: z.string().min(1, 'description is required'),
+  description: z.string().min(1, 'Description is required'),
 
-  stack: z.array(z.string()).min(1, 'at least one stack item is required'),
+  stack: z.array(z.string()).min(1, 'At least one skill is required'),
 
   employmentType: z.enum(['internship', 'full_time', 'part_time', 'contract']),
 
@@ -21,7 +21,7 @@ const postingFieldsSchema = z.object({
 
   deadline: z
     .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, 'must be YYYY-MM-DD')
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Invalid date format')
     .optional(),
 
   onBehalfOfRecruiterId: z.string().uuid().optional(),
@@ -33,7 +33,7 @@ function validateDeadlineNotPast(data: { deadline?: string }, ctx: z.RefinementC
     ctx.addIssue({
       code: 'custom',
       path: ['deadline'],
-      message: 'deadline cannot be before today',
+      message: 'Deadline cannot be before today',
     })
   }
 }

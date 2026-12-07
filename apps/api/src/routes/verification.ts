@@ -14,6 +14,7 @@ import {
   resolveBadgeRevocation,
   verifyStudentSubmission,
 } from '../controllers/verification.controller.js'
+import { handleValidationError } from '../utils/validation.js'
 
 // ==========================================
 // TYPES
@@ -92,39 +93,47 @@ verificationRouter.get('/clubs', async (c) => {
  * - Increments resubmitCount if this student has submitted previously.
  * - Blocks verification if student has an active/unresolved badge revocation.
  */
-verificationRouter.post('/', zValidator('json', verificationSubmissionSchema), async (c) => {
-  const input = c.req.valid('json')
-  const { id: studentId, email: studentEmail } = c.var.authUser
+verificationRouter.post(
+  '/',
+  zValidator('json', verificationSubmissionSchema, handleValidationError),
+  async (c) => {
+    const input = c.req.valid('json')
+    const { id: studentId, email: studentEmail } = c.var.authUser
 
-  const result = await verifyStudentSubmission(c.var.db, studentId, studentEmail, input)
+    const result = await verifyStudentSubmission(c.var.db, studentId, studentEmail, input)
 
-  if (!result.ok) {
-    if (result.error === 'badge_revoked') {
-      return c.json({ error: result.message }, 403)
+    if (!result.ok) {
+      if (result.error === 'badge_revoked') {
+        return c.json({ error: result.message }, 403)
+      }
+      return c.json({ error: result.message }, 400)
     }
-    return c.json({ error: result.message }, 400)
-  }
 
-  const statusCode = result.data.isResubmission ? 200 : 201
-  return c.json({ data: result.data }, statusCode)
-})
+    const statusCode = result.data.isResubmission ? 200 : 201
+    return c.json({ data: result.data }, statusCode)
+  },
+)
 
-verificationRouter.post('/verify', zValidator('json', verificationSubmissionSchema), async (c) => {
-  const input = c.req.valid('json')
-  const { id: studentId, email: studentEmail } = c.var.authUser
+verificationRouter.post(
+  '/verify',
+  zValidator('json', verificationSubmissionSchema, handleValidationError),
+  async (c) => {
+    const input = c.req.valid('json')
+    const { id: studentId, email: studentEmail } = c.var.authUser
 
-  const result = await verifyStudentSubmission(c.var.db, studentId, studentEmail, input)
+    const result = await verifyStudentSubmission(c.var.db, studentId, studentEmail, input)
 
-  if (!result.ok) {
-    if (result.error === 'badge_revoked') {
-      return c.json({ error: result.message }, 403)
+    if (!result.ok) {
+      if (result.error === 'badge_revoked') {
+        return c.json({ error: result.message }, 403)
+      }
+      return c.json({ error: result.message }, 400)
     }
-    return c.json({ error: result.message }, 400)
-  }
 
-  const statusCode = result.data.isResubmission ? 200 : 201
-  return c.json({ data: result.data }, statusCode)
-})
+    const statusCode = result.data.isResubmission ? 200 : 201
+    return c.json({ data: result.data }, statusCode)
+  },
+)
 
 /**
  * GET /api/verifications/me
@@ -162,7 +171,7 @@ verificationRouter.get('/', async (c) => {
 verificationRouter.get(
   '/requests',
   requireCoreAdmin,
-  zValidator('query', paginationQuerySchema),
+  zValidator('query', paginationQuerySchema, handleValidationError),
   async (c) => {
     const { limit, offset } = c.req.valid('query')
     const requests = await listVerificationRequests(c.var.db, { limit, offset })
@@ -180,7 +189,7 @@ verificationRouter.get(
 verificationRouter.post(
   '/revocations',
   requireCoreAdmin,
-  zValidator('json', flagRevocationSchema),
+  zValidator('json', flagRevocationSchema, handleValidationError),
   async (c) => {
     const input = c.req.valid('json')
 
@@ -215,7 +224,7 @@ verificationRouter.get('/revocations/pending', requireCoreAdmin, async (c) => {
 verificationRouter.patch(
   '/revocations/:id/resolve',
   requireCoreAdmin,
-  zValidator('json', resolveRevocationSchema),
+  zValidator('json', resolveRevocationSchema, handleValidationError),
   async (c) => {
     const rawId = c.req.param('id')
 

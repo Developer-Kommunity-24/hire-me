@@ -17,6 +17,7 @@ import {
   acceptClubVerificationRequest,
   rejectClubVerificationRequest,
 } from '../controllers/verification.controller.js'
+import { handleValidationError } from '../utils/validation.js'
 
 // ==========================================
 // TYPES
@@ -162,21 +163,25 @@ clubMembersRouter.get('/', async (c) => {
  *
  * Responds with 409 when the USN or email already exists within the club.
  */
-clubMembersRouter.post('/', zValidator('json', addMemberSchema), async (c) => {
-  const input = c.req.valid('json')
-  const result = await addClubMember(c.var.db, c.var.clubId, input)
+clubMembersRouter.post(
+  '/',
+  zValidator('json', addMemberSchema, handleValidationError),
+  async (c) => {
+    const input = c.req.valid('json')
+    const result = await addClubMember(c.var.db, c.var.clubId, input)
 
-  if (!result.ok) {
-    const message =
-      result.error === 'duplicate_usn'
-        ? 'A member with this USN already exists in your club'
-        : 'A member with this email already exists in your club'
+    if (!result.ok) {
+      const message =
+        result.error === 'duplicate_usn'
+          ? 'A member with this USN already exists in your club'
+          : 'A member with this email already exists in your club'
 
-    return c.json({ error: message }, 409)
-  }
+      return c.json({ error: message }, 409)
+    }
 
-  return c.json({ data: result.data }, 201)
-})
+    return c.json({ data: result.data }, 201)
+  },
+)
 
 /**
  * PATCH /api/clubs/members/:id
@@ -187,31 +192,35 @@ clubMembersRouter.post('/', zValidator('json', addMemberSchema), async (c) => {
  * Responds with 404 when the membership does not exist in this club, and 409
  * on a duplicate USN or email conflict.
  */
-clubMembersRouter.patch('/:id', zValidator('json', editMemberSchema), async (c) => {
-  const rawId = c.req.param('id')
+clubMembersRouter.patch(
+  '/:id',
+  zValidator('json', editMemberSchema, handleValidationError),
+  async (c) => {
+    const rawId = c.req.param('id')
 
-  if (!uuidSchema.safeParse(rawId).success) {
-    return c.json({ error: 'Member not found' }, 404)
-  }
-
-  const input = c.req.valid('json')
-  const result = await editClubMember(c.var.db, c.var.clubId, rawId, input)
-
-  if (!result.ok) {
-    if (result.error === 'not_found') {
+    if (!uuidSchema.safeParse(rawId).success) {
       return c.json({ error: 'Member not found' }, 404)
     }
 
-    const message =
-      result.error === 'duplicate_usn'
-        ? 'A member with this USN already exists in your club'
-        : 'A member with this email already exists in your club'
+    const input = c.req.valid('json')
+    const result = await editClubMember(c.var.db, c.var.clubId, rawId, input)
 
-    return c.json({ error: message }, 409)
-  }
+    if (!result.ok) {
+      if (result.error === 'not_found') {
+        return c.json({ error: 'Member not found' }, 404)
+      }
 
-  return c.json({ data: result.data })
-})
+      const message =
+        result.error === 'duplicate_usn'
+          ? 'A member with this USN already exists in your club'
+          : 'A member with this email already exists in your club'
+
+      return c.json({ error: message }, 409)
+    }
+
+    return c.json({ data: result.data })
+  },
+)
 
 /**
  * DELETE /api/clubs/members/:id

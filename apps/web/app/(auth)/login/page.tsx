@@ -11,6 +11,7 @@ import Button from '@/components/common/Button'
 import ContactHelpLink from '@/components/common/ContactHelpLink'
 import { SetupBoard, SetupBoardTile } from '@/components/onboarding/setup-board'
 import { SetupShell } from '@/components/onboarding/setup-shell'
+import { getErrorMessage } from '@/lib/api-client'
 import { resolveAuthRedirectTarget, useAuth, useSocialSignIn } from '@/lib/hooks/use-auth'
 
 export default function LoginPage() {
@@ -44,9 +45,7 @@ export default function LoginPage() {
       })
     } catch (err: unknown) {
       setIsRedirecting(false)
-      setErrorMsg(
-        err instanceof Error ? err.message : 'Could not start Google sign-in. Please try again.',
-      )
+      setErrorMsg(getErrorMessage(err, 'Could not start Google sign-in. Please try again.'))
     }
   }
 

@@ -12,6 +12,7 @@ import {
   updateStudentProfile,
   type UpdateProfilePayload,
 } from '../controllers/student.controller.js'
+import { handleValidationError } from '../utils/validation.js'
 
 type StudentEnv = {
   Bindings: { DATABASE_URL: string; NEON_AUTH_BASE_URL: string }
@@ -69,24 +70,24 @@ export const updateStudentProfileSchema = z.object({
   fullName: z
     .string()
     .trim()
-    .min(1, 'fullName must be a non-empty string.')
-    .max(MAX_SHORT_TEXT, `fullName must be ${MAX_SHORT_TEXT} characters or fewer.`)
+    .min(1, 'Full name is required.')
+    .max(MAX_SHORT_TEXT, `Full name must be ${MAX_SHORT_TEXT} characters or fewer.`)
     .optional(),
   bio: z
     .string()
-    .max(MAX_LONG_TEXT, `bio must be ${MAX_LONG_TEXT} characters or fewer.`)
+    .max(MAX_LONG_TEXT, `Bio must be ${MAX_LONG_TEXT} characters or fewer.`)
     .nullable()
     .optional(),
   headline: z
     .string()
-    .max(MAX_SHORT_TEXT, `headline must be ${MAX_SHORT_TEXT} characters or fewer.`)
+    .max(MAX_SHORT_TEXT, `Headline must be ${MAX_SHORT_TEXT} characters or fewer.`)
     .nullable()
     .optional(),
   gradYear: z
     .number()
-    .int('gradYear must be a valid year number.')
-    .min(1900, 'gradYear must be a valid year number.')
-    .max(2100, 'gradYear must be a valid year number.')
+    .int('Graduation year must be a valid year.')
+    .min(1900, 'Graduation year must be a valid year.')
+    .max(2100, 'Graduation year must be a valid year.')
     .nullable()
     .optional(),
   openToWork: z.boolean().optional(),
@@ -100,40 +101,40 @@ export const updateStudentProfileSchema = z.object({
       z
         .string()
         .trim()
-        .min(1, 'skills must be an array of non-empty strings.')
-        .max(MAX_SKILL_LENGTH, `each skill must be ${MAX_SKILL_LENGTH} characters or fewer.`),
+        .min(1, 'Each skill must be a non-empty string.')
+        .max(MAX_SKILL_LENGTH, `Each skill must be ${MAX_SKILL_LENGTH} characters or fewer.`),
     )
-    .max(MAX_SKILLS_COUNT, `skills cannot contain more than ${MAX_SKILLS_COUNT} entries.`)
+    .max(MAX_SKILLS_COUNT, `You can add at most ${MAX_SKILLS_COUNT} skills.`)
     .optional(),
   experienceRole: z
     .string()
-    .max(MAX_SHORT_TEXT, `experienceRole must be ${MAX_SHORT_TEXT} characters or fewer.`)
+    .max(MAX_SHORT_TEXT, `Role must be ${MAX_SHORT_TEXT} characters or fewer.`)
     .nullable()
     .optional(),
   experienceCompany: z
     .string()
-    .max(MAX_SHORT_TEXT, `experienceCompany must be ${MAX_SHORT_TEXT} characters or fewer.`)
+    .max(MAX_SHORT_TEXT, `Company name must be ${MAX_SHORT_TEXT} characters or fewer.`)
     .nullable()
     .optional(),
   experienceSummary: z
     .string()
-    .max(MAX_LONG_TEXT, `experienceSummary must be ${MAX_LONG_TEXT} characters or fewer.`)
+    .max(MAX_LONG_TEXT, `Experience summary must be ${MAX_LONG_TEXT} characters or fewer.`)
     .nullable()
     .optional(),
   school: z
     .string()
-    .max(MAX_SHORT_TEXT, `school must be ${MAX_SHORT_TEXT} characters or fewer.`)
+    .max(MAX_SHORT_TEXT, `School name must be ${MAX_SHORT_TEXT} characters or fewer.`)
     .nullable()
     .optional(),
   degree: z
     .string()
-    .max(MAX_SHORT_TEXT, `degree must be ${MAX_SHORT_TEXT} characters or fewer.`)
+    .max(MAX_SHORT_TEXT, `Degree must be ${MAX_SHORT_TEXT} characters or fewer.`)
     .nullable()
     .optional(),
   gpa: gpaSchema,
   specialization: z
     .string()
-    .max(MAX_SHORT_TEXT, `specialization must be ${MAX_SHORT_TEXT} characters or fewer.`)
+    .max(MAX_SHORT_TEXT, `Specialization must be ${MAX_SHORT_TEXT} characters or fewer.`)
     .nullable()
     .optional(),
   portfolioUrl: safeProfileUrlSchema,
@@ -149,7 +150,7 @@ studentRouter.use('*', async (c, next) => {
       try {
         await c.req.raw.clone().json()
       } catch {
-        return c.json({ error: 'Bad Request', message: 'Invalid JSON payload.' }, 400)
+        return c.json({ error: 'Bad Request', message: 'Invalid request.' }, 400)
       }
     }
   }
@@ -187,18 +188,7 @@ studentRouter.get('/profile', async (c) => {
 // PUT /api/student/profile
 studentRouter.put(
   '/profile',
-  zValidator('json', updateStudentProfileSchema, (result, c) => {
-    if (!result.success) {
-      return c.json(
-        {
-          error: 'Validation Error',
-          message: result.error.issues[0]?.message ?? 'Validation failed',
-          issues: result.error.issues,
-        },
-        400,
-      )
-    }
-  }),
+  zValidator('json', updateStudentProfileSchema, handleValidationError),
   async (c) => {
     const authedUser = c.get('user')
     const body: UpdateProfilePayload = c.req.valid('json')
@@ -215,10 +205,7 @@ studentRouter.put(
     try {
       const profile = await updateStudentProfile(db, authedUser.id, body)
       if (!profile) {
-        return c.json(
-          { error: 'Not Found', message: 'Student account not found after update.' },
-          404,
-        )
+        return c.json({ error: 'Not Found', message: 'Student account not found.' }, 404)
       }
       return c.json(profile)
     } catch (err) {

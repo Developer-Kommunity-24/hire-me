@@ -233,7 +233,7 @@ describe('requireAuth without a configured base URL', () => {
     const res = await whoamiWithToken(await keys.mint())
 
     expect(res.status).toBe(500)
-    await expect(res.json()).resolves.toEqual({ error: 'Authentication is not configured' })
+    await expect(res.json()).resolves.toEqual({ error: 'Something went wrong. Please try again.' })
   })
 })
 

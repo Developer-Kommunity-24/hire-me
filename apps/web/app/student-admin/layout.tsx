@@ -53,7 +53,7 @@ export default function StudentAdminLayout({ children }: { children: React.React
         <Sidebar />
         <div className="flex-1 lg:ml-64 flex flex-col min-h-screen min-w-0">
           <Header />
-          <main className="px-4 sm:px-6 lg:px-8 py-6 max-w-7xl mx-auto w-full animate-fade-in flex-1">
+          <main className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full flex-1 animate-fade-in">
             {children}
           </main>
           <Footer />

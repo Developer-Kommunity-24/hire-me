@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 
+import { getErrorMessage } from '@/lib/api-client'
 import { deleteMembers, fetchMembers, membersQueryKey } from './members-data'
 
 export default function AllMembersTable() {
@@ -178,9 +179,7 @@ export default function AllMembersTable() {
 
       {deleteMutation.isError && (
         <p className="text-sm text-red-500">
-          {deleteMutation.error instanceof Error
-            ? deleteMutation.error.message
-            : 'Failed to delete member(s)'}
+          {getErrorMessage(deleteMutation.error, 'Failed to delete member(s)')}
         </p>
       )}
 
