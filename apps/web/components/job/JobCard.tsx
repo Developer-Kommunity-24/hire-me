@@ -16,11 +16,15 @@ export type Job = {
 
 type JobCardProps = {
   job: Job
+  selectedSkills?: string[]
+  onSkillClick?: (skill: string) => void
 }
 
-export default function JobCard({ job }: JobCardProps) {
+export default function JobCard({ job, selectedSkills = [], onSkillClick }: JobCardProps) {
+  const uniqueStack = [...new Set(job.techStack)]
+
   return (
-    <article className="group rounded-2xl border border-border-subtle bg-card p-4 sm:p-5 transition-all hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-lg cursor-pointer">
+    <article className="group rounded-2xl border border-border-subtle bg-card p-4 sm:p-5 transition-all hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-lg">
       <div className="flex items-start justify-between gap-4">
         <Link href={`/jobs/${job.id}`} className="flex min-w-0 flex-1 items-start gap-4">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-light font-bold text-brand-dark">
@@ -54,19 +58,45 @@ export default function JobCard({ job }: JobCardProps) {
 
         <div className="mt-4 border-t border-border-subtle pt-4">
           <p className="text-sm font-bold text-text-main">{job.compensation}</p>
+        </div>
+      </Link>
 
-          <div className="mt-3 flex flex-wrap gap-2">
-            {[...new Set(job.techStack)].map((technology) => (
+      {uniqueStack.length > 0 && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {uniqueStack.map((technology) => {
+            const isSelected = selectedSkills.some(
+              (skill) => skill.toLowerCase() === technology.toLowerCase(),
+            )
+
+            if (onSkillClick) {
+              return (
+                <button
+                  key={technology}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => onSkillClick(technology)}
+                  className={`rounded-md px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
+                    isSelected
+                      ? 'bg-brand-light text-brand-dark border border-brand/30 font-semibold'
+                      : 'bg-page-subtle text-text-muted hover:bg-brand-light hover:text-brand-dark'
+                  }`}
+                >
+                  {technology}
+                </button>
+              )
+            }
+
+            return (
               <span
                 key={technology}
                 className="rounded-md bg-page-subtle px-2.5 py-1 text-xs font-medium text-text-muted"
               >
                 {technology}
               </span>
-            ))}
-          </div>
+            )
+          })}
         </div>
-      </Link>
+      )}
     </article>
   )
 }

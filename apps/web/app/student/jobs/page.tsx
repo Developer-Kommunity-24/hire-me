@@ -40,6 +40,7 @@ type JobsResponse = {
 
 type JobFiltersState = {
   search: string
+  skills: string[]
   roleType: RoleType
   workModel: WorkModel
   sortBy: SortOption
@@ -107,6 +108,12 @@ async function fetchJobs(filters: JobFiltersState, signal: AbortSignal) {
     params.set('q', filters.search.trim())
   }
 
+  for (const skill of filters.skills) {
+    if (skill.trim()) {
+      params.append('stack', skill.trim())
+    }
+  }
+
   if (filters.roleType !== 'All') {
     params.set('employmentType', ROLE_TYPE_PARAMS[filters.roleType])
   }
@@ -133,6 +140,27 @@ async function fetchJobs(filters: JobFiltersState, signal: AbortSignal) {
   return { jobs: body.data.map(toJob), total: body.meta.total }
 }
 
+function mergeDiscoveredSkills(existing: string[], jobs: Job[]): string[] {
+  const seen = new Set(existing.map((skill) => skill.toLowerCase()))
+  let changed = false
+  const next = [...existing]
+
+  for (const job of jobs) {
+    for (const skill of job.techStack) {
+      const trimmed = skill.trim()
+      if (!trimmed) continue
+      const key = trimmed.toLowerCase()
+      if (!seen.has(key)) {
+        seen.add(key)
+        next.push(trimmed)
+        changed = true
+      }
+    }
+  }
+
+  return changed ? next : existing
+}
+
 export default function StudentJobsPage() {
   const router = useRouter()
   const { user, isLoading: authLoading } = useAuth()
@@ -146,6 +174,8 @@ export default function StudentJobsPage() {
 
   const [searchInput, setSearchInput] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
+  const [selectedSkills, setSelectedSkills] = useState<string[]>([])
+  const [discoveredSkills, setDiscoveredSkills] = useState<string[]>([])
   const [roleType, setRoleType] = useState<RoleType>('All')
   const [workModel, setWorkModel] = useState<WorkModel>('All')
   const [sortBy, setSortBy] = useState<SortOption>('newest')
@@ -157,9 +187,18 @@ export default function StudentJobsPage() {
   }, [searchInput])
 
   const { data, isLoading, isFetching, isError, error, refetch } = useQuery({
-    queryKey: ['postings', { search: debouncedSearch, roleType, workModel, sortBy }],
-    queryFn: ({ signal }) =>
-      fetchJobs({ search: debouncedSearch, roleType, workModel, sortBy }, signal),
+    queryKey: [
+      'postings',
+      { search: debouncedSearch, skills: selectedSkills, roleType, workModel, sortBy },
+    ],
+    queryFn: async ({ signal }) => {
+      const result = await fetchJobs(
+        { search: debouncedSearch, skills: selectedSkills, roleType, workModel, sortBy },
+        signal,
+      )
+      setDiscoveredSkills((prev) => mergeDiscoveredSkills(prev, result.jobs))
+      return result
+    },
     placeholderData: keepPreviousData,
     enabled: isAuthenticated,
   })
@@ -168,9 +207,20 @@ export default function StudentJobsPage() {
   const totalJobs = data?.total ?? 0
   const errorMessage = error instanceof ApiError ? error.message : 'Failed to load job postings.'
 
+  const handleToggleSkill = (skill: string) => {
+    setSelectedSkills((prev) => {
+      const exists = prev.some((item) => item.toLowerCase() === skill.toLowerCase())
+      if (exists) {
+        return prev.filter((item) => item.toLowerCase() !== skill.toLowerCase())
+      }
+      return [...prev, skill]
+    })
+  }
+
   const handleResetFilters = () => {
     setSearchInput('')
     setDebouncedSearch('')
+    setSelectedSkills([])
     setRoleType('All')
     setWorkModel('All')
     setSortBy('newest')
@@ -208,12 +258,15 @@ export default function StudentJobsPage() {
           onSortChange={setSortBy}
         />
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[240px_1fr]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[260px_1fr]">
           <JobFilters
             roleType={roleType}
             onRoleTypeChange={setRoleType}
             workModel={workModel}
             onWorkModelChange={setWorkModel}
+            selectedSkills={selectedSkills}
+            onSkillsChange={setSelectedSkills}
+            availableSkills={discoveredSkills}
           />
 
           <section className="space-y-4 min-w-0">
@@ -223,7 +276,10 @@ export default function StudentJobsPage() {
                   ? 'Refreshing opportunities...'
                   : `${totalJobs} ${totalJobs === 1 ? 'position' : 'positions'} found`}
               </p>
-              {(searchInput || roleType !== 'All' || workModel !== 'All') && (
+              {(searchInput ||
+                selectedSkills.length > 0 ||
+                roleType !== 'All' ||
+                workModel !== 'All') && (
                 <button
                   type="button"
                   onClick={handleResetFilters}
@@ -275,7 +331,8 @@ export default function StudentJobsPage() {
                   No postings match your criteria
                 </h3>
                 <p className="text-xs text-text-muted max-w-sm mx-auto mb-5">
-                  Try adjusting your keywords, role types, or location filters to see more results.
+                  Try adjusting your skills, keywords, role types, or location filters to see more
+                  results.
                 </p>
                 <Button variant="outline" size="sm" onClick={handleResetFilters}>
                   Reset All Filters
@@ -284,7 +341,12 @@ export default function StudentJobsPage() {
             ) : (
               <div className="space-y-4">
                 {jobs.map((job) => (
-                  <JobCard key={job.id} job={job} />
+                  <JobCard
+                    key={job.id}
+                    job={job}
+                    selectedSkills={selectedSkills}
+                    onSkillClick={handleToggleSkill}
+                  />
                 ))}
               </div>
             )}

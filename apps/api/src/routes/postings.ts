@@ -33,14 +33,23 @@ const listPostingsSchema = z.object({
       Math.min(PAGINATION_DEFAULTS.maxLimit, Math.max(1, parseInt(v ?? '20', 10) || 20)),
     ),
 
-  q: z.string().optional(),
+  q: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v ? v : undefined)),
 
   stack: z
     .union([z.string(), z.array(z.string())])
     .optional()
     .transform((v) => {
       if (!v) return undefined
-      return Array.isArray(v) ? v : [v]
+      const raw = Array.isArray(v) ? v : [v]
+      const cleaned = raw
+        .flatMap((item) => item.split(','))
+        .map((item) => item.trim())
+        .filter(Boolean)
+      return cleaned.length > 0 ? cleaned : undefined
     }),
 
   employmentType: z.enum(['internship', 'full_time', 'part_time', 'contract']).optional(),
