@@ -8,9 +8,9 @@ export type SortField = 'createdAt' | 'deadline' | 'title'
 export type SortOrder = 'asc' | 'desc'
 
 export interface PostingFilters {
-  /** Full-text search over title and description (case-insensitive partial match) */
+  /** Free-text search over title, skills (stack), description, company name, location, and seniority */
   q?: string
-  /** Technology stack tags — returns postings that share ≥1 tag (array overlap) */
+  /** Technology stack tags — returns postings that share ≥1 tag (case-insensitive array overlap) */
   stack?: string[]
   /** Employment type — exact match */
   employmentType?: 'internship' | 'full_time' | 'part_time' | 'contract'
@@ -26,6 +26,29 @@ export interface PostingFilters {
   sortBy?: SortField
   /** Sort direction */
   order?: SortOrder
+}
+
+const MAX_SEARCH_TERMS = 10
+
+function escapeLikePattern(value: string): string {
+  return value.replace(/[\\%_]/g, '\\$&')
+}
+
+export function tokenizeSearchTerms(query: string): string[] {
+  const seen = new Set<string>()
+  const terms: string[] = []
+
+  for (const token of query.trim().split(/[\s,]+/)) {
+    const cleaned = token.trim()
+    if (!cleaned) continue
+    const key = cleaned.toLowerCase()
+    if (seen.has(key)) continue
+    seen.add(key)
+    terms.push(cleaned)
+    if (terms.length >= MAX_SEARCH_TERMS) break
+  }
+
+  return terms
 }
 
 // Shape returned by both listing and detail queries
@@ -71,7 +94,7 @@ function sortColumn(field: SortField) {
  * queries. Active-only guard is always applied:
  *   status = 'active' AND (deadline IS NULL OR deadline >= today)
  */
-function buildWhereConditions(filters: PostingFilters) {
+export function buildWhereConditions(filters: PostingFilters) {
   const today = todayIST()
 
   const conditions = [
@@ -80,26 +103,42 @@ function buildWhereConditions(filters: PostingFilters) {
     or(isNull(postings.deadline), gte(postings.deadline, today)),
   ]
 
-  // Text search — ilike on title, description, OR company name
+  // Multi-term text search — each term matches title, skills (stack), description, company, location, or seniority
   if (filters.q) {
-    const pattern = `%${filters.q}%`
-    conditions.push(
-      or(
-        ilike(postings.title, pattern),
-        ilike(postings.description, pattern),
-        ilike(recruiters.companyName, pattern),
-      )!,
-    )
+    const terms = tokenizeSearchTerms(filters.q)
+    for (const term of terms) {
+      const pattern = `%${escapeLikePattern(term)}%`
+      conditions.push(
+        or(
+          ilike(postings.title, pattern),
+          ilike(postings.description, pattern),
+          ilike(recruiters.companyName, pattern),
+          ilike(postings.location, pattern),
+          ilike(postings.seniorityLevel, pattern),
+          sql`EXISTS (
+            SELECT 1 FROM unnest(COALESCE(${postings.stack}, ARRAY[]::text[])) AS tag
+            WHERE tag ILIKE ${pattern}
+          )`,
+        )!,
+      )
+    }
   }
 
-  // Stack filter — array overlap: posting.stack && ARRAY[...requested tags]
+  // Stack filter — case-insensitive array overlap across postings.stack
   if (filters.stack && filters.stack.length > 0) {
-    // drizzle-orm 0.43 exposes arrayOverlaps; fall back to raw sql for safety
-    const tagArray = sql`ARRAY[${sql.join(
-      filters.stack.map((t) => sql`${t}`),
-      sql`, `,
-    )}]::text[]`
-    conditions.push(sql`${postings.stack} && ${tagArray}`)
+    const stackConditions = filters.stack
+      .map((tag) => tag.trim())
+      .filter(Boolean)
+      .map((tag) => sql`tag ILIKE ${escapeLikePattern(tag)}`)
+
+    if (stackConditions.length > 0) {
+      conditions.push(
+        sql`EXISTS (
+          SELECT 1 FROM unnest(COALESCE(${postings.stack}, ARRAY[]::text[])) AS tag
+          WHERE ${or(...stackConditions)}
+        )`,
+      )
+    }
   }
 
   if (filters.employmentType) {

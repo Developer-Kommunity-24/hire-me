@@ -103,8 +103,26 @@ describe('GET /api/postings', () => {
     )
   })
 
+  it('normalizes whitespace-only search query to undefined', async () => {
+    await request('/api/postings?q=%20%20%20')
+    expect(listActivePostings).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ q: undefined }),
+      expect.anything(),
+    )
+  })
+
   it('passes stack filter to the service as an array', async () => {
     await request('/api/postings?stack=react&stack=typescript')
+    expect(listActivePostings).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ stack: ['react', 'typescript'] }),
+      expect.anything(),
+    )
+  })
+
+  it('parses comma-separated stack filter values', async () => {
+    await request('/api/postings?stack=react,%20typescript')
     expect(listActivePostings).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({ stack: ['react', 'typescript'] }),

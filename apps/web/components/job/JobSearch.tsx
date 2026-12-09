@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronDown, Search } from 'lucide-react'
+import { ChevronDown, Search, X } from 'lucide-react'
 
 type SortOption = 'newest' | 'deadline' | 'title'
 
@@ -23,12 +23,24 @@ export default function JobSearch({
         <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
 
         <input
-          type="search"
+          type="text"
+          aria-label="Search jobs by title, skills, or keywords"
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
-          placeholder="Search jobs, companies, or skills..."
-          className="h-12 w-full rounded-xl border border-border-subtle bg-card pl-11 pr-4 text-sm text-text-main outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/10"
+          placeholder="Search by job title, skills (e.g. React, Python), or keywords..."
+          className="h-12 w-full rounded-xl border border-border-subtle bg-card pl-11 pr-10 text-sm text-text-main outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/10"
         />
+
+        {search && (
+          <button
+            type="button"
+            onClick={() => onSearchChange('')}
+            aria-label="Clear search"
+            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-text-muted transition hover:bg-page-subtle hover:text-text-main cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        )}
       </div>
 
       <div className="relative lg:w-52">
