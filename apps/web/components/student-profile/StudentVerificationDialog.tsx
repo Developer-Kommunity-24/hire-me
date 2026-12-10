@@ -141,6 +141,10 @@ export default function StudentVerificationDialog({
                   </option>
                 ))}
               </select>
+              <p className="text-xs text-text-muted mt-1.5">
+                Can’t find your club? Ask your club lead to onboard their club in the Hire Me admin
+                portal
+              </p>
             </div>
           )}
 
