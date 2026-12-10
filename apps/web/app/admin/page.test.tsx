@@ -16,6 +16,7 @@ vi.mock('@/lib/admin-api', async (importOriginal) => {
     removeClubAdmin: vi.fn(),
     createAdminClub: vi.fn(),
     updateAdminClub: vi.fn(),
+    deleteAdminClub: vi.fn(),
   }
 })
 
@@ -181,6 +182,32 @@ describe('AdminDashboardPage', () => {
         name: 'DK24 Community',
         slug: 'dk24-community',
       })
+    })
+  })
+
+  it('allows deleting (deactivating) a club from the Clubs directory', async () => {
+    vi.mocked(adminApi.deleteAdminClub).mockResolvedValue({
+      id: 'club-1',
+      name: 'Developer Kommunity 24',
+      slug: 'dk24',
+      isActive: false,
+      createdAt: '2026-01-01T00:00:00.000Z',
+    })
+
+    renderComponent()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clubs' }))
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('Delete Developer Kommunity 24')).toBeInTheDocument()
+    })
+
+    fireEvent.click(screen.getByLabelText('Delete Developer Kommunity 24'))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Deactivate Club' }))
+
+    await waitFor(() => {
+      expect(adminApi.deleteAdminClub).toHaveBeenCalledWith('club-1')
     })
   })
 })

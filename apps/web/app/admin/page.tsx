@@ -33,6 +33,7 @@ import {
   adminQueryKeys,
   appointClubAdmin,
   createAdminClub,
+  deleteAdminClub,
   fetchAdminClubs,
   fetchAdminStats,
   fetchClubAdmins,
@@ -67,6 +68,9 @@ export default function AdminDashboardPage() {
   const [editingClub, setEditingClub] = useState<AdminClub | null>(null)
   const [editClubName, setEditClubName] = useState('')
   const [editClubSlug, setEditClubSlug] = useState('')
+
+  // Delete Club Confirmation
+  const [pendingDeleteClub, setPendingDeleteClub] = useState<AdminClub | null>(null)
 
   // Revoke Admin Confirmation
   const [pendingRevokeAdmin, setPendingRevokeAdmin] = useState<ClubAdminItem | null>(null)
@@ -150,6 +154,20 @@ export default function AdminDashboardPage() {
     },
     onError: (err: Error) => {
       toast.error(getErrorMessage(err, 'Failed to update club'))
+    },
+  })
+
+  const deleteClubMutation = useMutation({
+    mutationFn: (id: string) => deleteAdminClub(id),
+    onSuccess: () => {
+      toast.success('Club deactivated successfully!')
+      queryClient.invalidateQueries({ queryKey: adminQueryKeys.clubs })
+      queryClient.invalidateQueries({ queryKey: adminQueryKeys.clubAdmins })
+      queryClient.invalidateQueries({ queryKey: ['active-clubs'] })
+      setPendingDeleteClub(null)
+    },
+    onError: (err: Error) => {
+      toast.error(getErrorMessage(err, 'Failed to delete club'))
     },
   })
 
@@ -469,14 +487,30 @@ export default function AdminDashboardPage() {
                           </span>
                         </td>
                         <td className="py-3 px-4 text-right">
-                          <button
-                            type="button"
-                            onClick={() => openEditClubModal(club)}
-                            className="text-slate-400 hover:text-emerald-600 p-1.5 rounded-lg hover:bg-emerald-50 transition-colors cursor-pointer"
-                            aria-label={`Edit ${club.name}`}
-                          >
-                            <Pencil className="w-4 h-4" />
-                          </button>
+                          <div className="inline-flex items-center justify-end gap-1">
+                            <button
+                              type="button"
+                              onClick={() => openEditClubModal(club)}
+                              className="text-slate-400 hover:text-emerald-600 p-1.5 rounded-lg hover:bg-emerald-50 transition-colors cursor-pointer"
+                              aria-label={`Edit ${club.name}`}
+                            >
+                              <Pencil className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setPendingDeleteClub(club)}
+                              disabled={!club.isActive}
+                              className="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-slate-400"
+                              aria-label={`Delete ${club.name}`}
+                              title={
+                                club.isActive
+                                  ? `Deactivate ${club.name}`
+                                  : 'Club is already inactive'
+                              }
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))
@@ -699,6 +733,34 @@ export default function AdminDashboardPage() {
               </Button>
             </AlertDialogFooter>
           </form>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Confirmation: Delete / Deactivate Club Dialog */}
+      <AlertDialog
+        open={pendingDeleteClub !== null}
+        onOpenChange={(open) => !open && setPendingDeleteClub(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Deactivate Campus Club?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to deactivate {pendingDeleteClub?.name}? It will be marked as
+              Inactive and hidden from student verification options.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (pendingDeleteClub) {
+                  deleteClubMutation.mutate(pendingDeleteClub.id)
+                }
+              }}
+            >
+              {deleteClubMutation.isPending ? 'Deactivating…' : 'Deactivate Club'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
 

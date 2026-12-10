@@ -75,6 +75,16 @@ export async function updateAdminClub(
   return data
 }
 
+export async function deleteAdminClub(id: string): Promise<AdminClub> {
+  const { data } = await apiFetch<{ data: AdminClub }>(
+    `/api/admin/clubs/${encodeURIComponent(id)}`,
+    {
+      method: 'DELETE',
+    },
+  )
+  return data
+}
+
 export async function fetchClubAdmins(): Promise<ClubAdminItem[]> {
   const { data } = await apiFetch<{ data: ClubAdminItem[] }>('/api/admin/club-admins')
   return data
