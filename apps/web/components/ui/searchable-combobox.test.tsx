@@ -189,11 +189,55 @@ describe('education offerings helpers', () => {
 
     const beSpecs = getSpecializationOptionsForDegree('B.E. / B.Tech').map((o) => o.value)
     expect(beSpecs).toContain('Information Science & Engineering (ISE)')
+    expect(beSpecs).toContain('Computer Science & Engineering (CSE - ICB)')
     expect(beSpecs).toContain('Mechanical Engineering')
+  })
+
+  it('finds CSE (ICB) specialization by keyword/abbreviation in SearchableCombobox', () => {
+    const onChange = vi.fn()
+    render(
+      <SearchableCombobox
+        value=""
+        onChange={onChange}
+        options={getSpecializationOptionsForDegree('B.E. / B.Tech')}
+        allowCustom
+        otherOptionLabel="Other (enter custom specialization)"
+      />,
+    )
+
+    const input = screen.getByRole('combobox')
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value: 'cse(icb)' } })
+
+    const option = screen.getByRole('option', {
+      name: /Computer Science & Engineering \(CSE - ICB\)/i,
+    })
+    expect(option).toBeInTheDocument()
+
+    fireEvent.mouseDown(option)
+    expect(onChange).toHaveBeenCalledWith('Computer Science & Engineering (CSE - ICB)')
+  })
+
+  it('keeps unique fallback specializations when no degree is specified', () => {
+    const fallbackSpecs = getSpecializationOptionsForDegree('').map((o) => o.value)
+    expect(fallbackSpecs).toContain('Computer Science & Engineering (CSE - ICB)')
+    expect(new Set(fallbackSpecs).size).toBe(fallbackSpecs.length)
   })
 
   it('clears incompatible specialization when switching between known degrees', () => {
     expect(shouldClearSpecializationOnDegreeChange('B.C.A.', 'Mechanical Engineering')).toBe(true)
+    expect(
+      shouldClearSpecializationOnDegreeChange(
+        'B.C.A.',
+        'Computer Science & Engineering (CSE - ICB)',
+      ),
+    ).toBe(true)
+    expect(
+      shouldClearSpecializationOnDegreeChange(
+        'M.Tech',
+        'Computer Science & Engineering (CSE - ICB)',
+      ),
+    ).toBe(false)
     expect(
       shouldClearSpecializationOnDegreeChange(
         'M.C.A.',

@@ -5,12 +5,14 @@ export interface SearchableOption {
   keywords?: string[]
 }
 
+export type SpecializationEntry = string | SearchableOption
+
 export interface DegreeOffering {
   value: string
   label: string
   keywords: string[]
   aliases?: string[]
-  specializations: string[]
+  specializations: SpecializationEntry[]
 }
 
 /**
@@ -197,22 +199,100 @@ export const DEGREE_OFFERINGS: DegreeOffering[] = [
       'bachelor of engineering',
     ],
     specializations: [
-      'Computer Science & Engineering (CSE)',
-      'Information Science & Engineering (ISE)',
-      'Artificial Intelligence & Machine Learning (AI & ML)',
-      'Artificial Intelligence & Data Science (AI & DS)',
+      {
+        value: 'Computer Science & Engineering (CSE)',
+        keywords: ['cse', 'cs', 'computer science'],
+      },
+      {
+        value: 'Information Science & Engineering (ISE)',
+        keywords: ['ise', 'is', 'it', 'information science', 'information technology'],
+      },
+      {
+        value: 'Computer Science & Engineering (CSE - ICB)',
+        description: 'IoT & Cyber Security including Blockchain Technology',
+        keywords: [
+          'cse(icb)',
+          'cse (icb)',
+          'cse icb',
+          'cse-icb',
+          'icb',
+          'iot',
+          'internet of things',
+          'cyber security',
+          'cybersecurity',
+          'blockchain',
+        ],
+      },
+      {
+        value: 'Computer Science & Engineering (Data Science) (CSE - DS)',
+        keywords: ['cse(ds)', 'cse (ds)', 'cse ds', 'cse-ds', 'cd', 'data science'],
+      },
+      {
+        value: 'Computer Science & Engineering (Cyber Security)',
+        keywords: ['cse(cs)', 'cse cyber', 'cy', 'cybersecurity', 'cyber security'],
+      },
+      {
+        value: 'Computer Science & Design (CSD)',
+        keywords: ['csd', 'cg', 'computer science and design'],
+      },
+      {
+        value: 'Artificial Intelligence & Machine Learning (AI & ML)',
+        keywords: ['aiml', 'ai & ml', 'ai/ml', 'cse aiml', 'cse(aiml)', 'ci'],
+      },
+      {
+        value: 'Artificial Intelligence & Data Science (AI & DS)',
+        keywords: ['aids', 'ai & ds', 'ai/ds', 'ad'],
+      },
       'Data Science',
       'Cyber Security',
-      'Computer Science & Business Systems (CSBS)',
-      'Computer & Communication Engineering',
-      'Electronics & Communication Engineering (ECE)',
-      'Electrical & Electronics Engineering (EEE)',
-      'Electronics & Instrumentation Engineering',
-      'Mechanical Engineering',
-      'Civil Engineering',
+      {
+        value: 'Computer Science & Business Systems (CSBS)',
+        keywords: ['csbs'],
+      },
+      {
+        value: 'Computer & Communication Engineering',
+        keywords: ['cce'],
+      },
+      {
+        value: 'Computational & Data Science',
+        keywords: ['cds'],
+      },
+      {
+        value: 'Electronics & Communication Engineering (ECE)',
+        keywords: ['ece', 'ec'],
+      },
+      {
+        value: 'Electronics & Computer Engineering',
+        keywords: ['ecm'],
+      },
+      {
+        value: 'Electronics Engineering (VLSI Design & Technology)',
+        keywords: ['vlsi', 'evdt'],
+      },
+      {
+        value: 'Electrical & Electronics Engineering (EEE)',
+        keywords: ['eee', 'ee'],
+      },
+      {
+        value: 'Electronics & Instrumentation Engineering',
+        keywords: ['eie', 'ei'],
+      },
+      {
+        value: 'Mechanical Engineering',
+        keywords: ['me', 'mech'],
+      },
+      {
+        value: 'Civil Engineering',
+        keywords: ['ce', 'civil'],
+      },
       'Robotics & Automation',
       'Mechatronics Engineering',
       'Aeronautical Engineering',
+      'Aerospace Engineering',
+      'Automobile Engineering',
+      'Industrial Engineering & Management',
+      'Metallurgical & Materials Engineering',
+      'Mining Engineering',
       'Biotechnology',
       'Chemical Engineering',
       'Marine Engineering',
@@ -226,7 +306,10 @@ export const DEGREE_OFFERINGS: DegreeOffering[] = [
     specializations: [
       'Computer Applications',
       'Artificial Intelligence & Machine Learning',
+      'Artificial Intelligence & Data Science',
+      'Cloud Computing',
       'Cloud Computing & Cyber Security',
+      'Cyber Security & Digital Forensics',
       'Data Science & Analytics',
       'Full-Stack Development',
       'Information Security',
@@ -239,13 +322,18 @@ export const DEGREE_OFFERINGS: DegreeOffering[] = [
     aliases: ['bsc', 'b.sc', 'bs', 'b.s'],
     specializations: [
       'Computer Science',
+      'Information Technology',
       'Data Science',
       'Artificial Intelligence',
+      'Artificial Intelligence & Machine Learning',
+      'Cyber Security',
       'Mathematics',
       'Physics',
+      'Chemistry',
       'Electronics',
       'Statistics',
       'Biotechnology',
+      'Microbiology',
       'Animation & Visual Effects',
     ],
   },
@@ -296,12 +384,27 @@ export const DEGREE_OFFERINGS: DegreeOffering[] = [
     aliases: ['mtech', 'm.tech', 'me', 'm.e'],
     specializations: [
       'Computer Science & Engineering',
+      {
+        value: 'Computer Science & Engineering (CSE - ICB)',
+        description: 'IoT & Cyber Security including Blockchain Technology',
+        keywords: [
+          'cse(icb)',
+          'cse (icb)',
+          'cse icb',
+          'icb',
+          'iot',
+          'cyber security',
+          'blockchain',
+        ],
+      },
       'Artificial Intelligence & Machine Learning',
       'Data Science',
       'Cyber Security',
       'VLSI Design & Embedded Systems',
       'Digital Electronics & Communication',
       'Structural Engineering',
+      'Computer Aided Structural Engineering',
+      'Machine Design',
       'Thermal Power Engineering',
       'Power Electronics',
     ],
@@ -329,8 +432,11 @@ export const DEGREE_OFFERINGS: DegreeOffering[] = [
       'Data Science',
       'Big Data Analytics',
       'Software Technology',
+      'Artificial Intelligence & Machine Learning',
+      'Cyber Security',
       'Mathematics',
       'Physics',
+      'Chemistry',
       'Biotechnology',
     ],
   },
@@ -355,9 +461,12 @@ export const DEGREE_OFFERINGS: DegreeOffering[] = [
     aliases: ['diploma'],
     specializations: [
       'Computer Science & Engineering',
+      'Artificial Intelligence & Machine Learning',
+      'Computer Science & Engineering (Cyber Security)',
       'Electronics & Communication Engineering',
       'Electrical & Electronics Engineering',
       'Mechanical Engineering',
+      'Mechatronics Engineering',
       'Civil Engineering',
       'Automobile Engineering',
     ],
@@ -384,9 +493,37 @@ export const DEGREE_OPTIONS: SearchableOption[] = DEGREE_OFFERINGS.map((degree) 
   keywords: degree.keywords,
 }))
 
-const ALL_UNIQUE_SPECIALIZATIONS: SearchableOption[] = Array.from(
-  new Set(DEGREE_OFFERINGS.flatMap((degree) => degree.specializations)),
-).map((spec) => ({ value: spec }))
+function toSpecializationOption(entry: SpecializationEntry): SearchableOption {
+  return typeof entry === 'string' ? { value: entry } : entry
+}
+
+function buildUniqueSpecializations(): SearchableOption[] {
+  const byValue = new Map<string, SearchableOption>()
+
+  for (const degree of DEGREE_OFFERINGS) {
+    for (const entry of degree.specializations) {
+      const option = toSpecializationOption(entry)
+      const existing = byValue.get(option.value)
+
+      if (!existing) {
+        byValue.set(option.value, { ...option })
+      } else {
+        const mergedKeywords = Array.from(
+          new Set([...(existing.keywords ?? []), ...(option.keywords ?? [])]),
+        )
+        byValue.set(option.value, {
+          ...existing,
+          description: existing.description ?? option.description,
+          ...(mergedKeywords.length > 0 ? { keywords: mergedKeywords } : {}),
+        })
+      }
+    }
+  }
+
+  return Array.from(byValue.values())
+}
+
+const ALL_UNIQUE_SPECIALIZATIONS: SearchableOption[] = buildUniqueSpecializations()
 
 export function findDegreeOffering(degreeValue: string): DegreeOffering | undefined {
   const normalized = degreeValue.trim().toLowerCase()
@@ -410,7 +547,7 @@ export function getSpecializationOptionsForDegree(degreeValue: string): Searchab
     return ALL_UNIQUE_SPECIALIZATIONS
   }
 
-  return offering.specializations.map((spec) => ({ value: spec }))
+  return offering.specializations.map(toSpecializationOption)
 }
 
 /**
@@ -427,7 +564,8 @@ export function shouldClearSpecializationOnDegreeChange(
   const nextOffering = findDegreeOffering(nextDegree)
   if (!nextOffering) return false
 
-  return !nextOffering.specializations.some(
-    (spec) => spec.toLowerCase() === trimmedSpec.toLowerCase(),
-  )
+  return !nextOffering.specializations.some((entry) => {
+    const spec = toSpecializationOption(entry)
+    return spec.value.toLowerCase() === trimmedSpec.toLowerCase()
+  })
 }
