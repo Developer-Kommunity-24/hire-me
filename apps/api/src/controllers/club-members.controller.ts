@@ -1,6 +1,13 @@
-import { and, asc, eq } from 'drizzle-orm'
-import { badgeRevocation, clubMemberships, studentProfiles, verificationRequests } from '@repo/db'
+import { and, asc, desc, eq, isNull, or } from 'drizzle-orm'
+import {
+  badgeRevocation,
+  clubMemberships,
+  studentProfiles,
+  users,
+  verificationRequests,
+} from '@repo/db'
 import type { Database, ClubMembership } from '@repo/db'
+import { grantDk24BadgeForMembership } from './verification.controller.js'
 
 const ACTIVE_CLUB_MEMBER = eq(clubMemberships.isActive, true)
 
@@ -143,11 +150,13 @@ export async function listClubMembers(db: Database, clubId: string): Promise<Clu
 // ==========================================
 
 /**
- * Inserts a new club membership record.
+ * Inserts a new club membership record and immediately awards the DK24
+ * verified badge if a matching student account (or pending verification
+ * request) already exists without an active badge revocation.
  *
  * `role` always defaults to `'member'` — the API does not expose role
- * assignment. `userId` is left null; it will be linked later when the
- * member registers and their USN is matched during verification.
+ * assignment. If the student registers later with the same email, their
+ * membership is automatically linked and verified on onboarding/profile load.
  *
  * @returns The inserted row on success, or a domain error on constraint
  *   violation.
@@ -159,8 +168,10 @@ export async function addClubMember(
 ): Promise<MemberWriteResult<ClubMemberResponse>> {
   const normalized = normalizeMemberInput(input)
 
+  let member: ClubMembership | undefined
+
   try {
-    const [member] = await db
+    const [inserted] = await db
       .insert(clubMemberships)
       .values({
         clubId,
@@ -170,11 +181,7 @@ export async function addClubMember(
       })
       .returning()
 
-    if (!member) {
-      throw new Error('Insert returned no rows')
-    }
-
-    return { ok: true, data: toClubMemberResponse(member, false) }
+    member = inserted
   } catch (err) {
     const constraintError = classifyConstraintError(err)
 
@@ -184,6 +191,64 @@ export async function addClubMember(
 
     throw err
   }
+
+  if (!member) {
+    throw new Error('Insert returned no rows')
+  }
+
+  let targetStudentId: string | null = null
+
+  const [matchedUser] = await db
+    .select({ id: users.id, roles: users.roles })
+    .from(users)
+    .where(eq(users.email, normalized.email))
+    .limit(1)
+
+  if (matchedUser && matchedUser.roles.includes('student')) {
+    targetStudentId = matchedUser.id
+  }
+
+  if (!targetStudentId) {
+    const [pendingRequest] = await db
+      .select({ studentId: verificationRequests.studentId })
+      .from(verificationRequests)
+      .where(
+        and(
+          eq(verificationRequests.usn, normalized.usn),
+          isNull(verificationRequests.appliedAt),
+          or(eq(verificationRequests.clubId, clubId), isNull(verificationRequests.clubId)),
+        ),
+      )
+      .orderBy(desc(verificationRequests.submittedAt))
+      .limit(1)
+
+    if (pendingRequest) {
+      targetStudentId = pendingRequest.studentId
+    }
+  }
+
+  if (!targetStudentId) {
+    return { ok: true, data: toClubMemberResponse(member, false) }
+  }
+
+  const [activeRevocation] = await db
+    .select({ id: badgeRevocation.id })
+    .from(badgeRevocation)
+    .where(and(eq(badgeRevocation.studentId, targetStudentId), isNull(badgeRevocation.resolvedAt)))
+    .limit(1)
+
+  if (activeRevocation) {
+    return { ok: true, data: toClubMemberResponse(member, false) }
+  }
+
+  await grantDk24BadgeForMembership(db, {
+    studentId: targetStudentId,
+    membershipId: member.id,
+    clubId,
+    usn: normalized.usn,
+  })
+
+  return { ok: true, data: toClubMemberResponse({ ...member, userId: targetStudentId }, true) }
 }
 
 /**

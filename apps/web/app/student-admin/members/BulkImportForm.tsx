@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { getInitials } from '@/lib/utils'
 
 import { getErrorMessage } from '@/lib/api-client'
-import { importMembers, membersQueryKey } from './members-data'
+import { clubRequestsQueryKey, importMembers, membersQueryKey } from './members-data'
 
 const memberRowSchema = z.object({
   id: z.string(),
@@ -50,6 +50,7 @@ export default function BulkImportForm() {
     mutationFn: importMembers,
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: membersQueryKey })
+      queryClient.invalidateQueries({ queryKey: clubRequestsQueryKey })
 
       // Map each failure back to the row it came from.
       const failedMessages = new Map<string, string>()

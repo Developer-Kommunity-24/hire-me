@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
+  claimClubMembershipsForStudent,
   flagBadgeRevocation,
   getStudentVerificationStatus,
   normalizeUsn,
@@ -557,6 +558,146 @@ describe('Verification Matcher Controller Logic', () => {
       expect(status.request?.id).toBe('req-1')
       expect(status.matchedMembership?.clubName).toBe('ACM Student Chapter')
       expect(status.activeRevocation).toBeNull()
+    })
+  })
+
+  describe('claimClubMembershipsForStudent', () => {
+    it('claims unlinked active memberships matching email and awards DK24 badge', async () => {
+      const insertedValuesCalls: unknown[] = []
+      const updateSetCalls: unknown[] = []
+
+      let selectCount = 0
+      const mockDb = {
+        select: vi.fn().mockImplementation(() => ({
+          from: vi.fn().mockImplementation(() => {
+            selectCount++
+            if (selectCount === 1) {
+              // badgeRevocation for student
+              return {
+                where: vi.fn().mockReturnValue({
+                  limit: vi.fn().mockResolvedValue([]),
+                }),
+              }
+            }
+            if (selectCount === 2) {
+              // unlinked active clubMemberships matching email
+              return {
+                innerJoin: vi.fn().mockReturnValue({
+                  where: vi.fn().mockReturnValue({
+                    orderBy: vi.fn().mockResolvedValue([
+                      {
+                        id: membershipId,
+                        clubId,
+                        usn: '1DK24CS001',
+                        clubName: 'ACM Student Chapter',
+                      },
+                    ]),
+                  }),
+                }),
+              }
+            }
+            if (selectCount === 3) {
+              // badgeRevocation for candidate memberships
+              return {
+                where: vi.fn().mockResolvedValue([]),
+              }
+            }
+            // existing verificationRequests inside grantDk24BadgeForMembership
+            return {
+              where: vi.fn().mockReturnValue({
+                orderBy: vi.fn().mockReturnValue({
+                  limit: vi.fn().mockResolvedValue([]),
+                }),
+              }),
+            }
+          }),
+        })),
+        insert: vi.fn().mockImplementation(() => ({
+          values: vi.fn().mockImplementation((val: unknown) => {
+            insertedValuesCalls.push(val)
+            return {
+              onConflictDoUpdate: vi.fn().mockResolvedValue([]),
+            }
+          }),
+        })),
+        update: vi.fn().mockImplementation(() => ({
+          set: vi.fn().mockImplementation((val: unknown) => {
+            updateSetCalls.push(val)
+            return {
+              where: vi.fn().mockResolvedValue([]),
+            }
+          }),
+        })),
+      } as unknown as Database
+
+      const claimed = await claimClubMembershipsForStudent(
+        mockDb,
+        studentId,
+        '  Student@Example.Test ',
+      )
+
+      expect(claimed).toBe(true)
+      expect(updateSetCalls).toContainEqual({ userId: studentId })
+      expect(insertedValuesCalls).toContainEqual({
+        userId: studentId,
+        dk24Status: 'verified',
+      })
+      expect(insertedValuesCalls).toContainEqual(
+        expect.objectContaining({
+          userId: studentId,
+          type: 'verification_result',
+          payload: expect.objectContaining({
+            status: 'verified',
+            clubName: 'ACM Student Chapter',
+            usn: '1DK24CS001',
+          }),
+        }),
+      )
+    })
+
+    it('returns false when student has an unresolved badge revocation', async () => {
+      const mockDb = {
+        select: vi.fn().mockReturnValue({
+          from: vi.fn().mockReturnValue({
+            where: vi.fn().mockReturnValue({
+              limit: vi.fn().mockResolvedValue([{ id: 'rev-1' }]),
+            }),
+          }),
+        }),
+      } as unknown as Database
+
+      const claimed = await claimClubMembershipsForStudent(mockDb, studentId, studentEmail)
+
+      expect(claimed).toBe(false)
+    })
+
+    it('returns false when no unlinked active memberships match email', async () => {
+      let selectCount = 0
+      const mockDb = {
+        select: vi.fn().mockImplementation(() => ({
+          from: vi.fn().mockImplementation(() => {
+            selectCount++
+            if (selectCount === 1) {
+              return {
+                where: vi.fn().mockReturnValue({
+                  limit: vi.fn().mockResolvedValue([]),
+                }),
+              }
+            }
+            return {
+              innerJoin: vi.fn().mockReturnValue({
+                where: vi.fn().mockReturnValue({
+                  orderBy: vi.fn().mockResolvedValue([]),
+                }),
+              }),
+            }
+          }),
+        })),
+      } as unknown as Database
+
+      const claimed = await claimClubMembershipsForStudent(mockDb, studentId, studentEmail)
+
+      expect(claimed).toBe(false)
     })
   })
 })

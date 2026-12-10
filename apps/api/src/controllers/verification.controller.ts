@@ -65,6 +65,187 @@ export function normalizeUsn(usn: string): string {
   return usn.trim().toUpperCase()
 }
 
+export interface GrantBadgeInput {
+  studentId: string
+  membershipId: string
+  clubId: string
+  usn: string
+  clubName?: string
+}
+
+/**
+ * Links a club membership to a student, awards the DK24 verified badge,
+ * creates or updates their verification request, and emits a notification.
+ */
+export async function grantDk24BadgeForMembership(
+  db: Database,
+  input: GrantBadgeInput,
+): Promise<void> {
+  const normalizedUsn = normalizeUsn(input.usn)
+
+  await db
+    .update(clubMemberships)
+    .set({ userId: input.studentId })
+    .where(eq(clubMemberships.id, input.membershipId))
+
+  await db
+    .insert(studentProfiles)
+    .values({
+      userId: input.studentId,
+      dk24Status: 'verified',
+    })
+    .onConflictDoUpdate({
+      target: studentProfiles.userId,
+      set: {
+        dk24Status: 'verified',
+        updatedAt: new Date(),
+      },
+    })
+
+  const [existingRequest] = await db
+    .select({
+      id: verificationRequests.id,
+      appliedAt: verificationRequests.appliedAt,
+      matchedClubMembershipId: verificationRequests.matchedClubMembershipId,
+    })
+    .from(verificationRequests)
+    .where(eq(verificationRequests.studentId, input.studentId))
+    .orderBy(desc(verificationRequests.submittedAt))
+    .limit(1)
+
+  if (!existingRequest) {
+    await db.insert(verificationRequests).values({
+      studentId: input.studentId,
+      usn: normalizedUsn,
+      clubId: input.clubId,
+      matchedClubMembershipId: input.membershipId,
+      autoMatched: true,
+      appliedAt: new Date(),
+      resubmitCount: 0,
+    })
+  } else if (
+    existingRequest.appliedAt === null ||
+    existingRequest.matchedClubMembershipId === null
+  ) {
+    await db
+      .update(verificationRequests)
+      .set({
+        clubId: input.clubId,
+        matchedClubMembershipId: input.membershipId,
+        autoMatched: true,
+        appliedAt: new Date(),
+      })
+      .where(eq(verificationRequests.id, existingRequest.id))
+  }
+
+  let resolvedClubName = input.clubName
+  if (!resolvedClubName) {
+    const [club] = await db
+      .select({ name: clubs.name })
+      .from(clubs)
+      .where(eq(clubs.id, input.clubId))
+      .limit(1)
+    resolvedClubName = club?.name ?? 'club'
+  }
+
+  await db.insert(notifications).values({
+    userId: input.studentId,
+    type: 'verification_result',
+    payload: {
+      status: 'verified',
+      message: `Your DK24 student status has been verified via ${resolvedClubName}!`,
+      clubName: resolvedClubName,
+      usn: normalizedUsn,
+    },
+  })
+}
+
+/**
+ * Claims any active, unlinked club memberships matching a student's email
+ * and awards the DK24 verified badge unless an active badge revocation exists.
+ */
+export async function claimClubMembershipsForStudent(
+  db: Database,
+  studentId: string,
+  studentEmail: string,
+): Promise<boolean> {
+  const normalizedEmail = studentEmail.trim().toLowerCase()
+  if (!normalizedEmail) {
+    return false
+  }
+
+  const [unresolvedRevocation] = await db
+    .select({ id: badgeRevocation.id })
+    .from(badgeRevocation)
+    .where(and(eq(badgeRevocation.studentId, studentId), isNull(badgeRevocation.resolvedAt)))
+    .limit(1)
+
+  if (unresolvedRevocation) {
+    return false
+  }
+
+  const candidates = await db
+    .select({
+      id: clubMemberships.id,
+      clubId: clubMemberships.clubId,
+      usn: clubMemberships.usn,
+      clubName: clubs.name,
+    })
+    .from(clubMemberships)
+    .innerJoin(clubs, eq(clubMemberships.clubId, clubs.id))
+    .where(
+      and(
+        eq(clubMemberships.email, normalizedEmail),
+        eq(clubMemberships.isActive, true),
+        isNull(clubMemberships.userId),
+        eq(clubs.isActive, true),
+      ),
+    )
+    .orderBy(desc(clubMemberships.addedAt))
+
+  if (candidates.length === 0) {
+    return false
+  }
+
+  const candidateIds = candidates.map((c) => c.id)
+  const activeMembershipRevocations = await db
+    .select({ clubMembershipId: badgeRevocation.clubMembershipId })
+    .from(badgeRevocation)
+    .where(
+      and(
+        inArray(badgeRevocation.clubMembershipId, candidateIds),
+        isNull(badgeRevocation.resolvedAt),
+      ),
+    )
+
+  const revokedMembershipIds = new Set(activeMembershipRevocations.map((r) => r.clubMembershipId))
+  const eligible = candidates.filter((c) => !revokedMembershipIds.has(c.id))
+
+  if (eligible.length === 0) {
+    return false
+  }
+
+  const primary = eligible[0]!
+  const extraIds = eligible.slice(1).map((c) => c.id)
+
+  if (extraIds.length > 0) {
+    await db
+      .update(clubMemberships)
+      .set({ userId: studentId })
+      .where(and(inArray(clubMemberships.id, extraIds), isNull(clubMemberships.userId)))
+  }
+
+  await grantDk24BadgeForMembership(db, {
+    studentId,
+    membershipId: primary.id,
+    clubId: primary.clubId,
+    usn: primary.usn,
+    clubName: primary.clubName,
+  })
+
+  return true
+}
+
 // ==========================================
 // VERIFICATION MATCHER
 // ==========================================
@@ -433,11 +614,26 @@ export async function getStudentVerificationStatus(
   matchedMembership: MatchedMembershipSummary | null
   activeRevocation: BadgeRevocation | null
 }> {
-  const [profile] = await db
+  let [profile] = await db
     .select({ dk24Status: studentProfiles.dk24Status })
     .from(studentProfiles)
     .where(eq(studentProfiles.userId, studentId))
     .limit(1)
+
+  if (!profile || profile.dk24Status === 'none' || profile.dk24Status === 'pending') {
+    const [studentUser] = await db
+      .select({ id: users.id, email: users.email, roles: users.roles })
+      .from(users)
+      .where(eq(users.id, studentId))
+      .limit(1)
+
+    if (studentUser && studentUser.roles.includes('student')) {
+      const claimed = await claimClubMembershipsForStudent(db, studentUser.id, studentUser.email)
+      if (claimed) {
+        profile = { dk24Status: 'verified' }
+      }
+    }
+  }
 
   const [request] = await db
     .select()

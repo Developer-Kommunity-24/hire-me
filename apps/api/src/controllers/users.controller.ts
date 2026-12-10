@@ -1,6 +1,7 @@
 import { and, eq } from 'drizzle-orm'
 import { recruiters, studentProfiles, users } from '@repo/db'
 import type { Database, User } from '@repo/db'
+import { claimClubMembershipsForStudent } from './verification.controller.js'
 
 // ==========================================
 // TYPES
@@ -184,6 +185,10 @@ export async function setUserRole(
     .set({ roles: [role, ...preserved], updatedAt: new Date() })
     .where(eq(users.id, id))
     .returning()
+
+  if (updated && role === 'student') {
+    await claimClubMembershipsForStudent(db, updated.id, updated.email)
+  }
 
   return updated ?? null
 }
