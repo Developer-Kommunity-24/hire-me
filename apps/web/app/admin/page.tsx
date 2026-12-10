@@ -160,7 +160,7 @@ export default function AdminDashboardPage() {
   const deleteClubMutation = useMutation({
     mutationFn: (id: string) => deleteAdminClub(id),
     onSuccess: () => {
-      toast.success('Club deactivated successfully!')
+      toast.success('Club deleted successfully!')
       queryClient.invalidateQueries({ queryKey: adminQueryKeys.clubs })
       queryClient.invalidateQueries({ queryKey: adminQueryKeys.clubAdmins })
       queryClient.invalidateQueries({ queryKey: ['active-clubs'] })
@@ -170,6 +170,9 @@ export default function AdminDashboardPage() {
       toast.error(getErrorMessage(err, 'Failed to delete club'))
     },
   })
+
+  // Active Clubs
+  const activeClubs = clubs.filter((club) => club.isActive)
 
   // Filtered Club Admins
   const filteredAdmins = clubAdmins.filter(
@@ -464,26 +467,20 @@ export default function AdminDashboardPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {clubs.length === 0 ? (
+                  {activeClubs.length === 0 ? (
                     <tr>
                       <td colSpan={4} className="py-8 text-center text-slate-500">
                         No clubs found.
                       </td>
                     </tr>
                   ) : (
-                    clubs.map((club) => (
+                    activeClubs.map((club) => (
                       <tr key={club.id} className="hover:bg-slate-50/60 transition-colors">
                         <td className="py-3 px-4 font-medium text-slate-900">{club.name}</td>
                         <td className="py-3 px-4 font-mono text-xs text-slate-500">{club.slug}</td>
                         <td className="py-3 px-4">
-                          <span
-                            className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${
-                              club.isActive
-                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                : 'bg-slate-100 text-slate-500 border border-slate-200'
-                            }`}
-                          >
-                            {club.isActive ? 'Active' : 'Inactive'}
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            Active
                           </span>
                         </td>
                         <td className="py-3 px-4 text-right">
@@ -499,14 +496,9 @@ export default function AdminDashboardPage() {
                             <button
                               type="button"
                               onClick={() => setPendingDeleteClub(club)}
-                              disabled={!club.isActive}
-                              className="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-slate-400"
+                              className="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
                               aria-label={`Delete ${club.name}`}
-                              title={
-                                club.isActive
-                                  ? `Deactivate ${club.name}`
-                                  : 'Club is already inactive'
-                              }
+                              title={`Delete ${club.name}`}
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -589,7 +581,7 @@ export default function AdminDashboardPage() {
                   required
                 >
                   <option value="">-- Choose a campus club --</option>
-                  {clubs.map((c) => (
+                  {activeClubs.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
                     </option>
@@ -736,17 +728,17 @@ export default function AdminDashboardPage() {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Confirmation: Delete / Deactivate Club Dialog */}
+      {/* Confirmation: Delete Club Dialog */}
       <AlertDialog
         open={pendingDeleteClub !== null}
         onOpenChange={(open) => !open && setPendingDeleteClub(null)}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Deactivate Campus Club?</AlertDialogTitle>
+            <AlertDialogTitle>Delete Campus Club?</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to deactivate {pendingDeleteClub?.name}? It will be marked as
-              Inactive and hidden from student verification options.
+              Are you sure you want to delete {pendingDeleteClub?.name}? This will permanently
+              remove the club and its roster from Hire Me.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -758,7 +750,7 @@ export default function AdminDashboardPage() {
                 }
               }}
             >
-              {deleteClubMutation.isPending ? 'Deactivating…' : 'Deactivate Club'}
+              {deleteClubMutation.isPending ? 'Deleting…' : 'Delete Club'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

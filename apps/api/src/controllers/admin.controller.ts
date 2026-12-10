@@ -1,5 +1,15 @@
-import { and, asc, eq, ne, sql } from 'drizzle-orm'
-import { applications, clubAdmins, clubs, postings, recruiters, users } from '@repo/db'
+import { and, asc, eq, inArray, ne, sql } from 'drizzle-orm'
+import {
+  applications,
+  badgeRevocation,
+  clubAdmins,
+  clubMemberships,
+  clubs,
+  postings,
+  recruiters,
+  users,
+  verificationRequests,
+} from '@repo/db'
 import type { Club, ClubAdmin, Database, User } from '@repo/db'
 
 // ==========================================
@@ -418,13 +428,17 @@ function classifyClubConstraintError(err: unknown): 'duplicate_name' | 'duplicat
 }
 
 /**
- * Lists all clubs, including inactive clubs, ordered by name ascending.
+ * Lists all active clubs ordered by name ascending.
  *
  * @param db - Request-scoped Drizzle client.
- * @returns All clubs ordered by their display name.
+ * @returns Active clubs ordered by their display name.
  */
 export async function listClubs(db: Database): Promise<ClubListResult> {
-  const rows = await db.select().from(clubs).orderBy(asc(clubs.name))
+  const rows = await db
+    .select()
+    .from(clubs)
+    .where(eq(clubs.isActive, true))
+    .orderBy(asc(clubs.name))
   return { ok: true, clubs: rows }
 }
 
@@ -538,11 +552,11 @@ export async function updateClub(
 }
 
 /**
- * Soft-deactivates an existing active club without deleting its row.
+ * Permanently removes a club and its dependent assignments/memberships.
  *
  * @param db - Request-scoped Drizzle client.
  * @param id - Club identifier.
- * @returns The deactivated club or a not-found/already-inactive error.
+ * @returns The removed club snapshot or a not-found error.
  */
 export async function deactivateClub(
   db: Database,
@@ -554,19 +568,60 @@ export async function deactivateClub(
     return { ok: false, reason: 'not_found' }
   }
 
-  if (!existing.isActive) {
-    return { ok: false, reason: 'already_inactive' }
+  const memberships = await db
+    .select({ id: clubMemberships.id })
+    .from(clubMemberships)
+    .where(eq(clubMemberships.clubId, id))
+
+  const membershipIds = memberships.map((m) => m.id)
+  if (membershipIds.length > 0) {
+    await db.delete(badgeRevocation).where(inArray(badgeRevocation.clubMembershipId, membershipIds))
+
+    await db
+      .update(verificationRequests)
+      .set({ matchedClubMembershipId: null, autoMatched: false })
+      .where(inArray(verificationRequests.matchedClubMembershipId, membershipIds))
   }
 
-  const [updated] = await db
-    .update(clubs)
-    .set({ isActive: false })
-    .where(eq(clubs.id, id))
-    .returning()
+  await db
+    .update(verificationRequests)
+    .set({ clubId: null })
+    .where(eq(verificationRequests.clubId, id))
 
-  if (!updated) {
+  const assignedAdmins = await db
+    .select({ userId: clubAdmins.userId })
+    .from(clubAdmins)
+    .where(eq(clubAdmins.clubId, id))
+
+  if (assignedAdmins.length > 0) {
+    const adminUsers = await db
+      .select({ id: users.id, roles: users.roles })
+      .from(users)
+      .where(
+        inArray(
+          users.id,
+          assignedAdmins.map((a) => a.userId),
+        ),
+      )
+
+    for (const adminUser of adminUsers) {
+      if (adminUser.roles.includes('club_admin')) {
+        await db
+          .update(users)
+          .set({
+            roles: adminUser.roles.filter((r) => r !== 'club_admin'),
+            updatedAt: new Date(),
+          })
+          .where(eq(users.id, adminUser.id))
+      }
+    }
+  }
+
+  const [deleted] = await db.delete(clubs).where(eq(clubs.id, id)).returning()
+
+  if (!deleted) {
     return { ok: false, reason: 'not_found' }
   }
 
-  return { ok: true, club: updated }
+  return { ok: true, club: { ...deleted, isActive: false } }
 }

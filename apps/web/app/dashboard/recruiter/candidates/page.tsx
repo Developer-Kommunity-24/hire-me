@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
@@ -37,6 +37,45 @@ import {
 
 const GRAD_YEAR_OPTIONS = ['all', '2024', '2025', '2026', '2027', '2028']
 
+interface ContactMailLinkProps {
+  email: string
+  label: string
+  isOpening: boolean
+  size?: 'sm' | 'default'
+  onStart: () => void
+}
+
+function ContactMailLink({
+  email,
+  label,
+  isOpening,
+  size = 'default',
+  onStart,
+}: ContactMailLinkProps) {
+  return (
+    <Button asChild size={size}>
+      <a
+        href={`mailto:${email}`}
+        onClick={onStart}
+        aria-busy={isOpening}
+        className={isOpening ? 'pointer-events-none opacity-80' : undefined}
+      >
+        {isOpening ? (
+          <>
+            <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
+            Opening...
+          </>
+        ) : (
+          <>
+            <Mail className="w-3.5 h-3.5 mr-1.5" />
+            {label}
+          </>
+        )}
+      </a>
+    </Button>
+  )
+}
+
 function CandidatesContent() {
   const searchParams = useSearchParams()
   const initialSkill = searchParams.get('skill')
@@ -50,6 +89,27 @@ function CandidatesContent() {
 
   // Dialog State: Candidate selected for "View Profile"
   const [selectedCandidate, setSelectedCandidate] = useState<TalentCandidate | null>(null)
+  const [contactingKey, setContactingKey] = useState<string | null>(null)
+  const contactTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (contactTimerRef.current) {
+        clearTimeout(contactTimerRef.current)
+      }
+    }
+  }, [])
+
+  const startContactLoading = (key: string) => {
+    if (contactTimerRef.current) {
+      clearTimeout(contactTimerRef.current)
+    }
+    setContactingKey(key)
+    contactTimerRef.current = setTimeout(() => {
+      setContactingKey(null)
+      contactTimerRef.current = null
+    }, 2500)
+  }
 
   // Query: Talent search with auto-polling so new accounts appear automatically
   const {
@@ -412,12 +472,13 @@ function CandidatesContent() {
                         </Button>
 
                         {candidate.email ? (
-                          <Button asChild size="sm">
-                            <a href={`mailto:${candidate.email}`}>
-                              <Mail className="w-3.5 h-3.5 mr-1.5" />
-                              Contact
-                            </a>
-                          </Button>
+                          <ContactMailLink
+                            email={candidate.email}
+                            label="Contact"
+                            size="sm"
+                            isOpening={contactingKey === `card-${candidate.id}`}
+                            onStart={() => startContactLoading(`card-${candidate.id}`)}
+                          />
                         ) : (
                           <Button
                             type="button"
@@ -676,12 +737,12 @@ function CandidatesContent() {
                     Close
                   </Button>
                   {selectedCandidate.email && (
-                    <Button asChild>
-                      <a href={`mailto:${selectedCandidate.email}`}>
-                        <Mail className="w-3.5 h-3.5 mr-1.5" />
-                        Send Email
-                      </a>
-                    </Button>
+                    <ContactMailLink
+                      email={selectedCandidate.email}
+                      label="Send Email"
+                      isOpening={contactingKey === `modal-${selectedCandidate.id}`}
+                      onStart={() => startContactLoading(`modal-${selectedCandidate.id}`)}
+                    />
                   )}
                 </div>
               </div>

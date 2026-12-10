@@ -193,4 +193,21 @@ describe('CandidatesPage', () => {
     const sendEmailLink = await screen.findByRole('link', { name: /Send Email/i })
     expect(sendEmailLink).toHaveAttribute('href', 'mailto:aarav@example.com')
   })
+
+  it('shows a loading state on Contact while opening the mail link', async () => {
+    renderComponent()
+
+    await waitFor(() => {
+      expect(screen.getByText('Aarav Sharma')).toBeInTheDocument()
+    })
+
+    const contactLinks = screen.getAllByRole('link', { name: /Contact/i })
+    const firstContactLink = contactLinks[0]!
+    expect(firstContactLink).toHaveAttribute('href', 'mailto:aarav@example.com')
+
+    fireEvent.click(firstContactLink)
+
+    expect(firstContactLink).toHaveAttribute('aria-busy', 'true')
+    expect(screen.getByText('Opening...')).toBeInTheDocument()
+  })
 })

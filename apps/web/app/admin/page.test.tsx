@@ -54,6 +54,13 @@ describe('AdminDashboardPage', () => {
         isActive: true,
         createdAt: '2026-01-01T00:00:00.000Z',
       },
+      {
+        id: 'club-inactive',
+        name: 'SSOSC',
+        slug: 'ssosc',
+        isActive: false,
+        createdAt: '2026-01-01T00:00:00.000Z',
+      },
     ])
 
     vi.mocked(adminApi.fetchClubAdmins).mockResolvedValue([
@@ -145,6 +152,7 @@ describe('AdminDashboardPage', () => {
       expect(screen.getByText('Campus Clubs Directory')).toBeInTheDocument()
       expect(screen.getByText('Developer Kommunity 24')).toBeInTheDocument()
       expect(screen.getByText('dk24')).toBeInTheDocument()
+      expect(screen.queryByText('SSOSC')).not.toBeInTheDocument()
     })
   })
 
@@ -185,7 +193,7 @@ describe('AdminDashboardPage', () => {
     })
   })
 
-  it('allows deleting (deactivating) a club from the Clubs directory', async () => {
+  it('allows deleting a club from the Clubs directory', async () => {
     vi.mocked(adminApi.deleteAdminClub).mockResolvedValue({
       id: 'club-1',
       name: 'Developer Kommunity 24',
@@ -204,7 +212,7 @@ describe('AdminDashboardPage', () => {
 
     fireEvent.click(screen.getByLabelText('Delete Developer Kommunity 24'))
 
-    fireEvent.click(screen.getByRole('button', { name: 'Deactivate Club' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Club' }))
 
     await waitFor(() => {
       expect(adminApi.deleteAdminClub).toHaveBeenCalledWith('club-1')
