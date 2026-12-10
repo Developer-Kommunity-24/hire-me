@@ -15,6 +15,7 @@ vi.mock('@/lib/admin-api', async (importOriginal) => {
     appointClubAdmin: vi.fn(),
     removeClubAdmin: vi.fn(),
     createAdminClub: vi.fn(),
+    updateAdminClub: vi.fn(),
   }
 })
 
@@ -143,6 +144,43 @@ describe('AdminDashboardPage', () => {
       expect(screen.getByText('Campus Clubs Directory')).toBeInTheDocument()
       expect(screen.getByText('Developer Kommunity 24')).toBeInTheDocument()
       expect(screen.getByText('dk24')).toBeInTheDocument()
+    })
+  })
+
+  it('allows editing a club from the Clubs directory', async () => {
+    vi.mocked(adminApi.updateAdminClub).mockResolvedValue({
+      id: 'club-1',
+      name: 'DK24 Community',
+      slug: 'dk24-community',
+      isActive: true,
+      createdAt: '2026-01-01T00:00:00.000Z',
+    })
+
+    renderComponent()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clubs' }))
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('Edit Developer Kommunity 24')).toBeInTheDocument()
+    })
+
+    fireEvent.click(screen.getByLabelText('Edit Developer Kommunity 24'))
+
+    const nameInput = screen.getByLabelText('Club Name') as HTMLInputElement
+    const slugInput = screen.getByLabelText('Slug Identifier') as HTMLInputElement
+    expect(nameInput.value).toBe('Developer Kommunity 24')
+    expect(slugInput.value).toBe('dk24')
+
+    fireEvent.change(nameInput, { target: { value: 'DK24 Community' } })
+    fireEvent.change(slugInput, { target: { value: 'dk24-community' } })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
+
+    await waitFor(() => {
+      expect(adminApi.updateAdminClub).toHaveBeenCalledWith('club-1', {
+        name: 'DK24 Community',
+        slug: 'dk24-community',
+      })
     })
   })
 })

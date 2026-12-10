@@ -7,6 +7,7 @@ import {
   FileText,
   GraduationCap,
   Layers,
+  Pencil,
   Plus,
   Search,
   ShieldCheck,
@@ -37,6 +38,8 @@ import {
   fetchClubAdmins,
   fetchEligibleStudents,
   removeClubAdmin,
+  updateAdminClub,
+  type AdminClub,
   type ClubAdminItem,
 } from '@/lib/admin-api'
 
@@ -59,6 +62,11 @@ export default function AdminDashboardPage() {
   const [isCreateClubOpen, setIsCreateClubOpen] = useState(false)
   const [newClubName, setNewClubName] = useState('')
   const [newClubSlug, setNewClubSlug] = useState('')
+
+  // Edit Club Modal State
+  const [editingClub, setEditingClub] = useState<AdminClub | null>(null)
+  const [editClubName, setEditClubName] = useState('')
+  const [editClubSlug, setEditClubSlug] = useState('')
 
   // Revoke Admin Confirmation
   const [pendingRevokeAdmin, setPendingRevokeAdmin] = useState<ClubAdminItem | null>(null)
@@ -118,12 +126,30 @@ export default function AdminDashboardPage() {
     onSuccess: () => {
       toast.success('Club created successfully!')
       queryClient.invalidateQueries({ queryKey: adminQueryKeys.clubs })
+      queryClient.invalidateQueries({ queryKey: ['active-clubs'] })
       setIsCreateClubOpen(false)
       setNewClubName('')
       setNewClubSlug('')
     },
     onError: (err: Error) => {
       toast.error(getErrorMessage(err, 'Failed to create club'))
+    },
+  })
+
+  const updateClubMutation = useMutation({
+    mutationFn: ({ id, input }: { id: string; input: { name?: string; slug?: string } }) =>
+      updateAdminClub(id, input),
+    onSuccess: () => {
+      toast.success('Club updated successfully!')
+      queryClient.invalidateQueries({ queryKey: adminQueryKeys.clubs })
+      queryClient.invalidateQueries({ queryKey: adminQueryKeys.clubAdmins })
+      queryClient.invalidateQueries({ queryKey: ['active-clubs'] })
+      setEditingClub(null)
+      setEditClubName('')
+      setEditClubSlug('')
+    },
+    onError: (err: Error) => {
+      toast.error(getErrorMessage(err, 'Failed to update club'))
     },
   })
 
@@ -151,6 +177,30 @@ export default function AdminDashboardPage() {
       return
     }
     createClubMutation.mutate({ name: newClubName.trim(), slug: newClubSlug.trim().toLowerCase() })
+  }
+
+  const openEditClubModal = (club: AdminClub) => {
+    setEditingClub(club)
+    setEditClubName(club.name)
+    setEditClubSlug(club.slug)
+  }
+
+  const handleEditClubSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!editingClub) return
+    const trimmedName = editClubName.trim()
+    const normalizedSlug = editClubSlug.trim().toLowerCase()
+    if (!trimmedName || !normalizedSlug) {
+      toast.error('Name and slug are required')
+      return
+    }
+    updateClubMutation.mutate({
+      id: editingClub.id,
+      input: {
+        name: trimmedName,
+        slug: normalizedSlug,
+      },
+    })
   }
 
   return (
@@ -392,12 +442,13 @@ export default function AdminDashboardPage() {
                     <th className="py-3 px-4">Club Name</th>
                     <th className="py-3 px-4">Slug</th>
                     <th className="py-3 px-4">Status</th>
+                    <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {clubs.length === 0 ? (
                     <tr>
-                      <td colSpan={3} className="py-8 text-center text-slate-500">
+                      <td colSpan={4} className="py-8 text-center text-slate-500">
                         No clubs found.
                       </td>
                     </tr>
@@ -416,6 +467,16 @@ export default function AdminDashboardPage() {
                           >
                             {club.isActive ? 'Active' : 'Inactive'}
                           </span>
+                        </td>
+                        <td className="py-3 px-4 text-right">
+                          <button
+                            type="button"
+                            onClick={() => openEditClubModal(club)}
+                            className="text-slate-400 hover:text-emerald-600 p-1.5 rounded-lg hover:bg-emerald-50 transition-colors cursor-pointer"
+                            aria-label={`Edit ${club.name}`}
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </button>
                         </td>
                       </tr>
                     ))
@@ -567,6 +628,74 @@ export default function AdminDashboardPage() {
                 disabled={createClubMutation.isPending || !newClubName || !newClubSlug}
               >
                 {createClubMutation.isPending ? 'Creating…' : 'Create Club'}
+              </Button>
+            </AlertDialogFooter>
+          </form>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Modal: Edit Club */}
+      <AlertDialog
+        open={editingClub !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setEditingClub(null)
+            setEditClubName('')
+            setEditClubSlug('')
+          }
+        }}
+      >
+        <AlertDialogContent>
+          <form onSubmit={handleEditClubSubmit}>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Edit Campus Club</AlertDialogTitle>
+              <AlertDialogDescription>
+                Update the club&apos;s display name or slug identifier.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+
+            <div className="py-4 space-y-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="edit-club-name">Club Name</Label>
+                <Input
+                  id="edit-club-name"
+                  placeholder="e.g. Developer Kommunity 24"
+                  value={editClubName}
+                  onChange={(e) => setEditClubName(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="edit-club-slug">Slug Identifier</Label>
+                <Input
+                  id="edit-club-slug"
+                  placeholder="e.g. dk24"
+                  value={editClubSlug}
+                  onChange={(e) => setEditClubSlug(e.target.value)}
+                  required
+                />
+              </div>
+            </div>
+
+            <AlertDialogFooter>
+              <AlertDialogCancel
+                type="button"
+                onClick={() => {
+                  setEditingClub(null)
+                  setEditClubName('')
+                  setEditClubSlug('')
+                }}
+              >
+                Cancel
+              </AlertDialogCancel>
+              <Button
+                type="submit"
+                disabled={
+                  updateClubMutation.isPending || !editClubName.trim() || !editClubSlug.trim()
+                }
+              >
+                {updateClubMutation.isPending ? 'Saving…' : 'Save Changes'}
               </Button>
             </AlertDialogFooter>
           </form>

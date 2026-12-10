@@ -61,6 +61,20 @@ export async function createAdminClub(input: { name: string; slug: string }): Pr
   return data
 }
 
+export async function updateAdminClub(
+  id: string,
+  input: { name?: string; slug?: string },
+): Promise<AdminClub> {
+  const { data } = await apiFetch<{ data: AdminClub }>(
+    `/api/admin/clubs/${encodeURIComponent(id)}`,
+    {
+      method: 'PATCH',
+      body: input,
+    },
+  )
+  return data
+}
+
 export async function fetchClubAdmins(): Promise<ClubAdminItem[]> {
   const { data } = await apiFetch<{ data: ClubAdminItem[] }>('/api/admin/club-admins')
   return data
