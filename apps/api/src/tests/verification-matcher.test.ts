@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
   claimClubMembershipsForStudent,
+  claimPendingOrMatchingMemberships,
   flagBadgeRevocation,
   getStudentVerificationStatus,
   grantDk24BadgeForMembership,
@@ -880,6 +881,172 @@ describe('Verification Matcher Controller Logic', () => {
         userId: studentId,
         dk24Status: 'verified',
       })
+    })
+  })
+
+  describe('claimPendingOrMatchingMemberships', () => {
+    it('skips claiming when student is already verified', async () => {
+      const mockDb = {
+        select: vi.fn(),
+      } as unknown as Database
+
+      await expect(
+        claimPendingOrMatchingMemberships(mockDb, studentId, studentEmail, 'verified'),
+      ).resolves.toBe(false)
+      expect(mockDb.select).not.toHaveBeenCalled()
+    })
+
+    it('auto-heals stale deletion revocations when student status was revoked and re-added', async () => {
+      const updateSetCalls: unknown[] = []
+      let selectCount = 0
+      const mockDb = {
+        select: vi.fn().mockImplementation(() => ({
+          from: vi.fn().mockImplementation(() => {
+            selectCount++
+            if (selectCount === 1) {
+              return {
+                where: vi.fn().mockReturnValue({
+                  limit: vi
+                    .fn()
+                    .mockResolvedValue([{ id: 'rev-old', clubMembershipId: 'old-mem' }]),
+                }),
+              }
+            }
+            if (selectCount === 2) {
+              return {
+                where: vi.fn().mockReturnValue({
+                  limit: vi.fn().mockResolvedValue([{ isActive: false, clubId }]),
+                }),
+              }
+            }
+            if (selectCount === 3) {
+              return {
+                innerJoin: vi.fn().mockReturnValue({
+                  where: vi.fn().mockReturnValue({
+                    orderBy: vi.fn().mockResolvedValue([
+                      {
+                        id: membershipId,
+                        clubId,
+                        usn: '1DK24CS001',
+                        clubName: 'ACM Student Chapter',
+                      },
+                    ]),
+                  }),
+                }),
+              }
+            }
+            if (selectCount === 4) {
+              return {
+                where: vi.fn().mockResolvedValue([]),
+              }
+            }
+            if (selectCount === 5) {
+              return {
+                innerJoin: vi.fn().mockReturnValue({
+                  where: vi.fn().mockResolvedValue([{ id: 'rev-old' }]),
+                }),
+              }
+            }
+            if (selectCount === 6) {
+              return {
+                where: vi.fn().mockReturnValue({
+                  limit: vi.fn().mockResolvedValue([]),
+                }),
+              }
+            }
+            return {
+              where: vi.fn().mockReturnValue({
+                orderBy: vi.fn().mockReturnValue({
+                  limit: vi.fn().mockResolvedValue([]),
+                }),
+              }),
+            }
+          }),
+        })),
+        insert: vi.fn().mockReturnValue({
+          values: vi.fn().mockReturnValue({
+            onConflictDoUpdate: vi.fn().mockResolvedValue([]),
+          }),
+        }),
+        update: vi.fn().mockImplementation(() => ({
+          set: vi.fn().mockImplementation((val: unknown) => {
+            updateSetCalls.push(val)
+            return {
+              where: vi.fn().mockResolvedValue([]),
+            }
+          }),
+        })),
+      } as unknown as Database
+
+      await expect(
+        claimPendingOrMatchingMemberships(mockDb, studentId, studentEmail, 'revoked'),
+      ).resolves.toBe(true)
+      expect(updateSetCalls).toContainEqual(
+        expect.objectContaining({
+          resolution: 'Cleared on club roster re-addition',
+        }),
+      )
+      expect(updateSetCalls).toContainEqual({ userId: studentId })
+    })
+
+    it('attempts claiming when student status was previously rejected', async () => {
+      let selectCount = 0
+      const mockDb = {
+        select: vi.fn().mockImplementation(() => ({
+          from: vi.fn().mockImplementation(() => {
+            selectCount++
+            if (selectCount === 1) {
+              return {
+                where: vi.fn().mockReturnValue({
+                  limit: vi.fn().mockResolvedValue([]),
+                }),
+              }
+            }
+            if (selectCount === 2) {
+              return {
+                innerJoin: vi.fn().mockReturnValue({
+                  where: vi.fn().mockReturnValue({
+                    orderBy: vi.fn().mockResolvedValue([
+                      {
+                        id: membershipId,
+                        clubId,
+                        usn: '1DK24CS001',
+                        clubName: 'ACM Student Chapter',
+                      },
+                    ]),
+                  }),
+                }),
+              }
+            }
+            if (selectCount === 3) {
+              return {
+                where: vi.fn().mockResolvedValue([]),
+              }
+            }
+            return {
+              where: vi.fn().mockReturnValue({
+                orderBy: vi.fn().mockReturnValue({
+                  limit: vi.fn().mockResolvedValue([]),
+                }),
+              }),
+            }
+          }),
+        })),
+        insert: vi.fn().mockReturnValue({
+          values: vi.fn().mockReturnValue({
+            onConflictDoUpdate: vi.fn().mockResolvedValue([]),
+          }),
+        }),
+        update: vi.fn().mockReturnValue({
+          set: vi.fn().mockReturnValue({
+            where: vi.fn().mockResolvedValue([]),
+          }),
+        }),
+      } as unknown as Database
+
+      await expect(
+        claimPendingOrMatchingMemberships(mockDb, studentId, studentEmail, 'rejected'),
+      ).resolves.toBe(true)
     })
   })
 

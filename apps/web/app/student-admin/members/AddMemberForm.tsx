@@ -52,6 +52,9 @@ export default function AddMembers() {
     onSuccess: (member) => {
       queryClient.invalidateQueries({ queryKey: membersQueryKey })
       queryClient.invalidateQueries({ queryKey: clubRequestsQueryKey })
+      queryClient.invalidateQueries({ queryKey: ['student', 'profile'] })
+      queryClient.invalidateQueries({ queryKey: ['verifications', 'me'] })
+      queryClient.invalidateQueries({ queryKey: ['admin', 'stats'] })
       toast.success(
         member.isVerified
           ? `${member.name} added with DK24 verified badge.`

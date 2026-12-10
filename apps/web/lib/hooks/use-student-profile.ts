@@ -27,6 +27,9 @@ export function useStudentProfile() {
   return useQuery({
     queryKey: ONBOARDING_QUERY_KEYS.studentProfile,
     queryFn: fetchStudentProfile,
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
   })
 }
 

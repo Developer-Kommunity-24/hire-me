@@ -153,6 +153,7 @@ describe('members-data', () => {
       expect(result).toEqual({
         total: 2,
         imported: 2,
+        verified: 0,
         failures: [],
       })
       expect(apiFetchMock).toHaveBeenCalledTimes(2)
@@ -182,6 +183,7 @@ describe('members-data', () => {
       expect(result).toEqual({
         total: 2,
         imported: 1,
+        verified: 0,
         failures: [
           {
             index: 1,

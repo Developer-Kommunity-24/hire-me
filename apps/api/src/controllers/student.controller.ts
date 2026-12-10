@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull } from 'drizzle-orm'
+import { eq } from 'drizzle-orm'
 import type { Database } from '@repo/db'
 import {
   users,
@@ -6,9 +6,8 @@ import {
   contactDetails,
   skills as skillsTable,
   experience as experienceTable,
-  verificationRequests,
 } from '@repo/db'
-import { claimClubMembershipsForStudent } from './verification.controller.js'
+import { claimPendingOrMatchingMemberships } from './verification.controller.js'
 
 // ==========================================
 // TYPES
@@ -131,26 +130,13 @@ export async function getStudentProfile(db: Database, userId: string) {
     throw new Error('Failed to initialize student profile')
   }
 
-  if (dbProfile.dk24Status === 'none' || dbProfile.dk24Status === 'pending') {
-    let pendingUsn: string | null = null
-    if (dbProfile.dk24Status === 'pending') {
-      const [pendingReq] = await db
-        .select({ usn: verificationRequests.usn })
-        .from(verificationRequests)
-        .where(
-          and(
-            eq(verificationRequests.studentId, dbUser.id),
-            isNull(verificationRequests.appliedAt),
-          ),
-        )
-        .orderBy(desc(verificationRequests.submittedAt))
-        .limit(1)
-      pendingUsn = pendingReq?.usn ?? null
-    }
-
-    const claimed = await claimClubMembershipsForStudent(db, dbUser.id, dbUser.email, {
-      pendingUsn,
-    })
+  if (dbProfile.dk24Status !== 'verified') {
+    const claimed = await claimPendingOrMatchingMemberships(
+      db,
+      dbUser.id,
+      dbUser.email,
+      dbProfile.dk24Status,
+    )
     if (claimed) {
       dbProfile = { ...dbProfile, dk24Status: 'verified' }
     }

@@ -200,13 +200,34 @@ export async function claimClubMembershipsForStudent(
   }
 
   const [unresolvedRevocation] = await db
-    .select({ id: badgeRevocation.id })
+    .select({
+      id: badgeRevocation.id,
+      clubMembershipId: badgeRevocation.clubMembershipId,
+    })
     .from(badgeRevocation)
     .where(and(eq(badgeRevocation.studentId, studentId), isNull(badgeRevocation.resolvedAt)))
     .limit(1)
 
+  let staleRevokedClubId: string | null = null
   if (unresolvedRevocation) {
-    return false
+    if (unresolvedRevocation.clubMembershipId) {
+      const [revokedMembership] = await db
+        .select({
+          isActive: clubMemberships.isActive,
+          clubId: clubMemberships.clubId,
+        })
+        .from(clubMemberships)
+        .where(eq(clubMemberships.id, unresolvedRevocation.clubMembershipId))
+        .limit(1)
+
+      if (revokedMembership && !revokedMembership.isActive) {
+        staleRevokedClubId = revokedMembership.clubId
+      }
+    }
+
+    if (!staleRevokedClubId) {
+      return false
+    }
   }
 
   const matchPredicates = [eq(clubMemberships.userId, studentId)]
@@ -256,6 +277,51 @@ export async function claimClubMembershipsForStudent(
 
   if (eligible.length === 0) {
     return false
+  }
+
+  if (staleRevokedClubId !== null) {
+    const hasActiveReplacementInClub = eligible.some((c) => c.clubId === staleRevokedClubId)
+    if (!hasActiveReplacementInClub) {
+      return false
+    }
+
+    const staleRevocations = await db
+      .select({ id: badgeRevocation.id })
+      .from(badgeRevocation)
+      .innerJoin(clubMemberships, eq(badgeRevocation.clubMembershipId, clubMemberships.id))
+      .where(
+        and(
+          eq(badgeRevocation.studentId, studentId),
+          isNull(badgeRevocation.resolvedAt),
+          eq(clubMemberships.clubId, staleRevokedClubId),
+          eq(clubMemberships.isActive, false),
+        ),
+      )
+
+    if (staleRevocations.length > 0) {
+      await db
+        .update(badgeRevocation)
+        .set({
+          resolvedAt: new Date(),
+          resolution: 'Cleared on club roster re-addition',
+        })
+        .where(
+          inArray(
+            badgeRevocation.id,
+            staleRevocations.map((r) => r.id),
+          ),
+        )
+    }
+
+    const [remainingRevocation] = await db
+      .select({ id: badgeRevocation.id })
+      .from(badgeRevocation)
+      .where(and(eq(badgeRevocation.studentId, studentId), isNull(badgeRevocation.resolvedAt)))
+      .limit(1)
+
+    if (remainingRevocation) {
+      return false
+    }
   }
 
   const primary = eligible[0]!
@@ -641,6 +707,36 @@ export async function verifyStudentSubmission(
 // ==========================================
 
 /**
+ * Attempts to claim matching active club memberships for a student who is not
+ * yet verified (and not revoked), checking any pending verification request USN.
+ */
+export async function claimPendingOrMatchingMemberships(
+  db: Database,
+  studentId: string,
+  studentEmail: string,
+  currentStatus: string | null | undefined,
+): Promise<boolean> {
+  if (currentStatus === 'verified') {
+    return false
+  }
+
+  let pendingUsn: string | null = null
+  if (currentStatus === 'pending') {
+    const [pendingReq] = await db
+      .select({ usn: verificationRequests.usn })
+      .from(verificationRequests)
+      .where(
+        and(eq(verificationRequests.studentId, studentId), isNull(verificationRequests.appliedAt)),
+      )
+      .orderBy(desc(verificationRequests.submittedAt))
+      .limit(1)
+    pendingUsn = pendingReq?.usn ?? null
+  }
+
+  return claimClubMembershipsForStudent(db, studentId, studentEmail, { pendingUsn })
+}
+
+/**
  * Returns current verification status, latest verification request,
  * matched membership info, and any active badge revocation for a student.
  */
@@ -659,7 +755,7 @@ export async function getStudentVerificationStatus(
     .where(eq(studentProfiles.userId, studentId))
     .limit(1)
 
-  if (!profile || profile.dk24Status === 'none' || profile.dk24Status === 'pending') {
+  if (!profile || profile.dk24Status !== 'verified') {
     const [studentUser] = await db
       .select({ id: users.id, email: users.email, roles: users.roles })
       .from(users)
@@ -667,25 +763,12 @@ export async function getStudentVerificationStatus(
       .limit(1)
 
     if (studentUser && studentUser.roles.includes('student')) {
-      let pendingUsn: string | null = null
-      if (profile?.dk24Status === 'pending') {
-        const [pendingReq] = await db
-          .select({ usn: verificationRequests.usn })
-          .from(verificationRequests)
-          .where(
-            and(
-              eq(verificationRequests.studentId, studentUser.id),
-              isNull(verificationRequests.appliedAt),
-            ),
-          )
-          .orderBy(desc(verificationRequests.submittedAt))
-          .limit(1)
-        pendingUsn = pendingReq?.usn ?? null
-      }
-
-      const claimed = await claimClubMembershipsForStudent(db, studentUser.id, studentUser.email, {
-        pendingUsn,
-      })
+      const claimed = await claimPendingOrMatchingMemberships(
+        db,
+        studentUser.id,
+        studentUser.email,
+        profile?.dk24Status,
+      )
       if (claimed) {
         profile = { dk24Status: 'verified' }
       }

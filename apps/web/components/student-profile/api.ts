@@ -16,7 +16,7 @@ export const STUDENT_PROFILE_PATH = '/api/student/profile'
 export const STUDENT_PROJECTS_PATH = '/api/student-data/projects'
 export const STUDENT_EXPERIENCE_PATH = '/api/student-data/experience'
 
-export type Dk24Status = 'none' | 'pending' | 'verified' | 'rejected'
+export type Dk24Status = 'none' | 'pending' | 'verified' | 'rejected' | 'revoked'
 
 /** Shape returned by GET/PUT /api/student/profile. */
 export interface StudentProfileResponse {
