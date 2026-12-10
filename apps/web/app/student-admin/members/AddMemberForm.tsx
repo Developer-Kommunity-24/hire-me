@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -17,7 +18,7 @@ import {
 } from '@/components/ui/form'
 
 import { getErrorMessage } from '@/lib/api-client'
-import { createMember, membersQueryKey } from './members-data'
+import { clubRequestsQueryKey, createMember, membersQueryKey } from './members-data'
 
 // ---- Schema ----
 export const memberSchema = z.object({
@@ -48,8 +49,14 @@ export default function AddMembers() {
   const mutation = useMutation({
     mutationFn: (values: MemberFormValues) =>
       createMember({ name: values.fullName, usn: values.usn, email: values.email }),
-    onSuccess: () => {
+    onSuccess: (member) => {
       queryClient.invalidateQueries({ queryKey: membersQueryKey })
+      queryClient.invalidateQueries({ queryKey: clubRequestsQueryKey })
+      toast.success(
+        member.isVerified
+          ? `${member.name} added with DK24 verified badge.`
+          : `${member.name} added to the club roster.`,
+      )
       form.reset()
     },
   })

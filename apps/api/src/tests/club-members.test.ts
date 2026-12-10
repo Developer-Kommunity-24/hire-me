@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import type { Database } from '@repo/db'
 import { app } from '../app.js'
-import { normalizeMemberInput } from '../controllers/club-members.controller.js'
+import { addClubMember, normalizeMemberInput } from '../controllers/club-members.controller.js'
 
 // ==========================================
 // TEST CONFIG
@@ -80,5 +81,319 @@ describe('Club Members API', () => {
       usn: '1DK24CS001',
       email: 'alice@college.edu',
     })
+  })
+})
+
+describe('addClubMember - DK24 Badge Awarding', () => {
+  const clubId = '22222222-2222-4222-8222-222222222222'
+  const membershipId = '33333333-3333-4333-8333-333333333333'
+  const studentId = '11111111-1111-4111-8111-111111111111'
+
+  function makeInsertedMember(overrides: Record<string, unknown> = {}) {
+    return {
+      id: membershipId,
+      clubId,
+      userId: null,
+      role: 'member',
+      fullName: 'Alice Smith',
+      usn: '1DK24CS001',
+      email: 'alice@college.edu',
+      isActive: true,
+      addedAt: new Date('2026-04-01T00:00:00Z'),
+      ...overrides,
+    }
+  }
+
+  it('immediately links an existing student matched by email and grants DK24 badge', async () => {
+    const insertedMember = makeInsertedMember()
+    const insertedValuesCalls: unknown[] = []
+    const onConflictCalls: unknown[] = []
+    const updateSetCalls: unknown[] = []
+
+    let selectCount = 0
+    const mockDb = {
+      select: vi.fn().mockImplementation(() => ({
+        from: vi.fn().mockImplementation(() => {
+          selectCount++
+          if (selectCount === 1) {
+            // users lookup by email
+            return {
+              where: vi.fn().mockReturnValue({
+                limit: vi.fn().mockResolvedValue([{ id: studentId, roles: ['student'] }]),
+              }),
+            }
+          }
+          if (selectCount === 2) {
+            // badgeRevocation check
+            return {
+              where: vi.fn().mockReturnValue({
+                limit: vi.fn().mockResolvedValue([]),
+              }),
+            }
+          }
+          if (selectCount === 3) {
+            // existing verificationRequests inside grantDk24BadgeForMembership
+            return {
+              where: vi.fn().mockReturnValue({
+                orderBy: vi.fn().mockReturnValue({
+                  limit: vi.fn().mockResolvedValue([]),
+                }),
+              }),
+            }
+          }
+          // clubs name lookup inside grantDk24BadgeForMembership
+          return {
+            where: vi.fn().mockReturnValue({
+              limit: vi.fn().mockResolvedValue([{ name: 'ACM Club' }]),
+            }),
+          }
+        }),
+      })),
+      insert: vi.fn().mockImplementation(() => ({
+        values: vi.fn().mockImplementation((val: unknown) => {
+          insertedValuesCalls.push(val)
+          return {
+            returning: vi.fn().mockResolvedValue([insertedMember]),
+            onConflictDoUpdate: vi.fn().mockImplementation((arg: unknown) => {
+              onConflictCalls.push(arg)
+              return Promise.resolve([])
+            }),
+          }
+        }),
+      })),
+      update: vi.fn().mockImplementation(() => ({
+        set: vi.fn().mockImplementation((val: unknown) => {
+          updateSetCalls.push(val)
+          return {
+            where: vi.fn().mockResolvedValue([]),
+          }
+        }),
+      })),
+    } as unknown as Database
+
+    const result = await addClubMember(mockDb, clubId, {
+      fullName: 'Alice Smith',
+      usn: '1dk24cs001',
+      email: 'ALICE@college.edu',
+    })
+
+    expect(result.ok).toBe(true)
+    if (result.ok) {
+      expect(result.data.userId).toBe(studentId)
+      expect(result.data.isVerified).toBe(true)
+    }
+    expect(updateSetCalls).toContainEqual({ userId: studentId })
+    expect(insertedValuesCalls).toContainEqual({
+      userId: studentId,
+      dk24Status: 'verified',
+    })
+    expect(onConflictCalls).toHaveLength(1)
+    expect(insertedValuesCalls).toContainEqual(
+      expect.objectContaining({
+        studentId,
+        usn: '1DK24CS001',
+        clubId,
+        matchedClubMembershipId: membershipId,
+        autoMatched: true,
+      }),
+    )
+    expect(insertedValuesCalls).toContainEqual(
+      expect.objectContaining({
+        userId: studentId,
+        type: 'verification_result',
+        payload: expect.objectContaining({
+          status: 'verified',
+          clubName: 'ACM Club',
+          usn: '1DK24CS001',
+        }),
+      }),
+    )
+  })
+
+  it('links a pending verification request matched by USN and grants DK24 badge', async () => {
+    const insertedMember = makeInsertedMember()
+    const updateSetCalls: unknown[] = []
+
+    let selectCount = 0
+    const mockDb = {
+      select: vi.fn().mockImplementation(() => ({
+        from: vi.fn().mockImplementation(() => {
+          selectCount++
+          if (selectCount === 1) {
+            // users lookup by email -> not found
+            return {
+              where: vi.fn().mockReturnValue({
+                limit: vi.fn().mockResolvedValue([]),
+              }),
+            }
+          }
+          if (selectCount === 2) {
+            // pending verificationRequests lookup by USN
+            return {
+              where: vi.fn().mockReturnValue({
+                orderBy: vi.fn().mockReturnValue({
+                  limit: vi.fn().mockResolvedValue([{ studentId }]),
+                }),
+              }),
+            }
+          }
+          if (selectCount === 3) {
+            // badgeRevocation check
+            return {
+              where: vi.fn().mockReturnValue({
+                limit: vi.fn().mockResolvedValue([]),
+              }),
+            }
+          }
+          if (selectCount === 4) {
+            // existing pending verificationRequest inside grantDk24BadgeForMembership
+            return {
+              where: vi.fn().mockReturnValue({
+                orderBy: vi.fn().mockReturnValue({
+                  limit: vi.fn().mockResolvedValue([
+                    {
+                      id: 'req-1',
+                      appliedAt: null,
+                      matchedClubMembershipId: null,
+                    },
+                  ]),
+                }),
+              }),
+            }
+          }
+          // clubs name lookup
+          return {
+            where: vi.fn().mockReturnValue({
+              limit: vi.fn().mockResolvedValue([{ name: 'ACM Club' }]),
+            }),
+          }
+        }),
+      })),
+      insert: vi.fn().mockImplementation(() => ({
+        values: vi.fn().mockReturnValue({
+          returning: vi.fn().mockResolvedValue([insertedMember]),
+          onConflictDoUpdate: vi.fn().mockResolvedValue([]),
+        }),
+      })),
+      update: vi.fn().mockImplementation(() => ({
+        set: vi.fn().mockImplementation((val: unknown) => {
+          updateSetCalls.push(val)
+          return {
+            where: vi.fn().mockResolvedValue([]),
+          }
+        }),
+      })),
+    } as unknown as Database
+
+    const result = await addClubMember(mockDb, clubId, {
+      fullName: 'Alice Smith',
+      usn: '1DK24CS001',
+      email: 'alice@college.edu',
+    })
+
+    expect(result.ok).toBe(true)
+    if (result.ok) {
+      expect(result.data.userId).toBe(studentId)
+      expect(result.data.isVerified).toBe(true)
+    }
+    expect(updateSetCalls).toContainEqual(
+      expect.objectContaining({
+        clubId,
+        matchedClubMembershipId: membershipId,
+        autoMatched: true,
+      }),
+    )
+  })
+
+  it('does not grant DK24 badge when the student has an unresolved badge revocation', async () => {
+    const insertedMember = makeInsertedMember()
+    const updateSpy = vi.fn()
+
+    let selectCount = 0
+    const mockDb = {
+      select: vi.fn().mockImplementation(() => ({
+        from: vi.fn().mockImplementation(() => {
+          selectCount++
+          if (selectCount === 1) {
+            return {
+              where: vi.fn().mockReturnValue({
+                limit: vi.fn().mockResolvedValue([{ id: studentId, roles: ['student'] }]),
+              }),
+            }
+          }
+          return {
+            where: vi.fn().mockReturnValue({
+              limit: vi.fn().mockResolvedValue([{ id: 'rev-1' }]),
+            }),
+          }
+        }),
+      })),
+      insert: vi.fn().mockReturnValue({
+        values: vi.fn().mockReturnValue({
+          returning: vi.fn().mockResolvedValue([insertedMember]),
+        }),
+      }),
+      update: updateSpy,
+    } as unknown as Database
+
+    const result = await addClubMember(mockDb, clubId, {
+      fullName: 'Alice Smith',
+      usn: '1DK24CS001',
+      email: 'alice@college.edu',
+    })
+
+    expect(result.ok).toBe(true)
+    if (result.ok) {
+      expect(result.data.userId).toBeNull()
+      expect(result.data.isVerified).toBe(false)
+    }
+    expect(updateSpy).not.toHaveBeenCalled()
+  })
+
+  it('leaves userId null and isVerified false when student has not registered yet', async () => {
+    const insertedMember = makeInsertedMember()
+    const updateSpy = vi.fn()
+
+    let selectCount = 0
+    const mockDb = {
+      select: vi.fn().mockImplementation(() => ({
+        from: vi.fn().mockImplementation(() => {
+          selectCount++
+          if (selectCount === 1) {
+            return {
+              where: vi.fn().mockReturnValue({
+                limit: vi.fn().mockResolvedValue([]),
+              }),
+            }
+          }
+          return {
+            where: vi.fn().mockReturnValue({
+              orderBy: vi.fn().mockReturnValue({
+                limit: vi.fn().mockResolvedValue([]),
+              }),
+            }),
+          }
+        }),
+      })),
+      insert: vi.fn().mockReturnValue({
+        values: vi.fn().mockReturnValue({
+          returning: vi.fn().mockResolvedValue([insertedMember]),
+        }),
+      }),
+      update: updateSpy,
+    } as unknown as Database
+
+    const result = await addClubMember(mockDb, clubId, {
+      fullName: 'Alice Smith',
+      usn: '1DK24CS001',
+      email: 'alice@college.edu',
+    })
+
+    expect(result.ok).toBe(true)
+    if (result.ok) {
+      expect(result.data.userId).toBeNull()
+      expect(result.data.isVerified).toBe(false)
+    }
+    expect(updateSpy).not.toHaveBeenCalled()
   })
 })

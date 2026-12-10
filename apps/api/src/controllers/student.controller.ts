@@ -7,6 +7,7 @@ import {
   skills as skillsTable,
   experience as experienceTable,
 } from '@repo/db'
+import { claimClubMembershipsForStudent } from './verification.controller.js'
 
 // ==========================================
 // TYPES
@@ -127,6 +128,13 @@ export async function getStudentProfile(db: Database, userId: string) {
 
   if (!dbProfile) {
     throw new Error('Failed to initialize student profile')
+  }
+
+  if (dbProfile.dk24Status === 'none' || dbProfile.dk24Status === 'pending') {
+    const claimed = await claimClubMembershipsForStudent(db, dbUser.id, dbUser.email)
+    if (claimed) {
+      dbProfile = { ...dbProfile, dk24Status: 'verified' }
+    }
   }
 
   // 3. Fetch or initialize contact details record
