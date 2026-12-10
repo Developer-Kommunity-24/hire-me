@@ -64,4 +64,43 @@ describe('BulkImportForm', () => {
       expect(screen.getByText('Members imported successfully!')).toBeInTheDocument()
     })
   })
+
+  it('maps CSV columns by header names (e.g. Name, Email, USN) and handles quoted fields', async () => {
+    renderComponent()
+
+    const csvContent = '\uFEFFName,Email,USN\n"Kaushik, S",kaushik@example.com,4CB22CS001'
+    const file = new File([csvContent], 'kaushik_details.csv', { type: 'text/csv' })
+
+    const input = screen.getByLabelText('Upload CSV file').querySelector('input')!
+    fireEvent.change(input, { target: { files: [file] } })
+
+    await waitFor(() => {
+      expect(screen.getByText('Kaushik, S')).toBeInTheDocument()
+      expect(screen.getByText('4CB22CS001')).toBeInTheDocument()
+      expect(screen.getByText('kaushik@example.com')).toBeInTheDocument()
+    })
+
+    apiFetchMock.mockResolvedValueOnce({
+      data: {
+        id: '2',
+        fullName: 'Kaushik, S',
+        usn: '4CB22CS001',
+        email: 'kaushik@example.com',
+        isVerified: true,
+      },
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Import Members' }))
+
+    await waitFor(() => {
+      expect(apiFetchMock).toHaveBeenCalledWith('/api/clubs/members', {
+        method: 'POST',
+        body: {
+          fullName: 'Kaushik, S',
+          usn: '4CB22CS001',
+          email: 'kaushik@example.com',
+        },
+      })
+    })
+  })
 })

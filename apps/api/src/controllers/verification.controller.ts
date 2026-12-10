@@ -135,7 +135,30 @@ export async function grantDk24BadgeForMembership(
         autoMatched: true,
         appliedAt: new Date(),
       })
-      .where(eq(verificationRequests.id, existingRequest.id))
+      .where(
+        and(
+          eq(verificationRequests.studentId, input.studentId),
+          or(
+            eq(verificationRequests.id, existingRequest.id),
+            isNull(verificationRequests.appliedAt),
+          ),
+        ),
+      )
+  } else {
+    await db
+      .update(verificationRequests)
+      .set({
+        clubId: input.clubId,
+        matchedClubMembershipId: input.membershipId,
+        autoMatched: true,
+        appliedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(verificationRequests.studentId, input.studentId),
+          isNull(verificationRequests.appliedAt),
+        ),
+      )
   }
 
   let resolvedClubName = input.clubName
@@ -168,9 +191,11 @@ export async function claimClubMembershipsForStudent(
   db: Database,
   studentId: string,
   studentEmail: string,
+  options: { pendingUsn?: string | null } = {},
 ): Promise<boolean> {
   const normalizedEmail = studentEmail.trim().toLowerCase()
-  if (!normalizedEmail) {
+  const normalizedPendingUsn = options.pendingUsn ? normalizeUsn(options.pendingUsn) : ''
+  if (!normalizedEmail && !normalizedPendingUsn) {
     return false
   }
 
@@ -184,6 +209,14 @@ export async function claimClubMembershipsForStudent(
     return false
   }
 
+  const matchPredicates = [eq(clubMemberships.userId, studentId)]
+  if (normalizedEmail) {
+    matchPredicates.push(sql`lower(trim(${clubMemberships.email})) = ${normalizedEmail}`)
+  }
+  if (normalizedPendingUsn) {
+    matchPredicates.push(sql`upper(trim(${clubMemberships.usn})) = ${normalizedPendingUsn}`)
+  }
+
   const candidates = await db
     .select({
       id: clubMemberships.id,
@@ -195,9 +228,9 @@ export async function claimClubMembershipsForStudent(
     .innerJoin(clubs, eq(clubMemberships.clubId, clubs.id))
     .where(
       and(
-        sql`lower(${clubMemberships.email}) = ${normalizedEmail}`,
+        or(...matchPredicates),
         eq(clubMemberships.isActive, true),
-        isNull(clubMemberships.userId),
+        or(isNull(clubMemberships.userId), eq(clubMemberships.userId, studentId)),
         eq(clubs.isActive, true),
       ),
     )
@@ -317,8 +350,16 @@ export async function verifyStudentSubmission(
     }
   }
 
-  // 2. Query candidate memberships matching normalized USN
-  const conditions = [eq(clubMemberships.usn, normalizedUsn), eq(clubMemberships.isActive, true)]
+  // 2. Query candidate memberships matching normalized USN or student's email
+  const normalizedEmail = studentEmail.trim().toLowerCase()
+  const matchCondition = normalizedEmail
+    ? or(
+        sql`upper(trim(${clubMemberships.usn})) = ${normalizedUsn}`,
+        sql`lower(trim(${clubMemberships.email})) = ${normalizedEmail}`,
+      )
+    : sql`upper(trim(${clubMemberships.usn})) = ${normalizedUsn}`
+
+  const conditions = [matchCondition, eq(clubMemberships.isActive, true)]
 
   if (input.clubId) {
     conditions.push(eq(clubMemberships.clubId, input.clubId))
@@ -372,15 +413,13 @@ export async function verifyStudentSubmission(
     return true
   })
 
-  // Priority: if an eligible candidate's email matches student's auth email, choose it first
-  const normalizedEmail = studentEmail.trim().toLowerCase()
-  let matchedMembership = eligibleCandidates.find(
-    (c) => c.email.trim().toLowerCase() === normalizedEmail,
-  )
-
-  if (!matchedMembership && eligibleCandidates.length > 0) {
-    matchedMembership = eligibleCandidates[0]
-  }
+  // Priority: exact USN + email match > USN match > email match
+  const usnMatches = eligibleCandidates.filter((c) => normalizeUsn(c.usn) === normalizedUsn)
+  const matchedMembership =
+    usnMatches.find((c) => c.email.trim().toLowerCase() === normalizedEmail) ??
+    usnMatches[0] ??
+    eligibleCandidates.find((c) => c.email.trim().toLowerCase() === normalizedEmail) ??
+    eligibleCandidates[0]
 
   // 3. Check for existing verification request
   const [existingRequest] = await db
@@ -628,7 +667,25 @@ export async function getStudentVerificationStatus(
       .limit(1)
 
     if (studentUser && studentUser.roles.includes('student')) {
-      const claimed = await claimClubMembershipsForStudent(db, studentUser.id, studentUser.email)
+      let pendingUsn: string | null = null
+      if (profile?.dk24Status === 'pending') {
+        const [pendingReq] = await db
+          .select({ usn: verificationRequests.usn })
+          .from(verificationRequests)
+          .where(
+            and(
+              eq(verificationRequests.studentId, studentUser.id),
+              isNull(verificationRequests.appliedAt),
+            ),
+          )
+          .orderBy(desc(verificationRequests.submittedAt))
+          .limit(1)
+        pendingUsn = pendingReq?.usn ?? null
+      }
+
+      const claimed = await claimClubMembershipsForStudent(db, studentUser.id, studentUser.email, {
+        pendingUsn,
+      })
       if (claimed) {
         profile = { dk24Status: 'verified' }
       }

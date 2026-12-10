@@ -223,7 +223,7 @@ export async function addClubMember(
   const [matchedUser] = await db
     .select({ id: users.id, roles: users.roles })
     .from(users)
-    .where(sql`lower(${users.email}) = ${normalized.email}`)
+    .where(sql`lower(trim(${users.email})) = ${normalized.email}`)
     .limit(1)
 
   if (matchedUser && matchedUser.roles.includes('student')) {
@@ -236,7 +236,7 @@ export async function addClubMember(
       .from(verificationRequests)
       .where(
         and(
-          eq(verificationRequests.usn, normalized.usn),
+          sql`upper(trim(${verificationRequests.usn})) = ${normalized.usn}`,
           isNull(verificationRequests.appliedAt),
           or(eq(verificationRequests.clubId, clubId), isNull(verificationRequests.clubId)),
         ),

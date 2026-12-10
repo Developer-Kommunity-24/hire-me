@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 import { z } from 'zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Upload, Pencil, X } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { getInitials } from '@/lib/utils'
 
@@ -15,12 +16,67 @@ const memberRowSchema = z.object({
   name: z.string().min(1, 'Name is required'),
   username: z
     .string()
-    .min(3, 'Username must be at least 3 characters')
-    .regex(/^[a-zA-Z0-9_]+$/, 'Only letters, numbers, and underscores allowed'),
+    .min(3, 'USN / Username must be at least 3 characters')
+    .regex(/^[a-zA-Z0-9_-]+$/, 'Only letters, numbers, underscores, and hyphens allowed'),
   email: z.string().email('Invalid email'),
   avatarInitials: z.string().optional(),
   avatarColor: z.string().optional(),
 })
+
+function parseCsvLine(line: string): string[] {
+  const cells: string[] = []
+  let current = ''
+  let inQuotes = false
+
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i]!
+    if (ch === '"') {
+      if (inQuotes && line[i + 1] === '"') {
+        current += '"'
+        i++
+      } else {
+        inQuotes = !inQuotes
+      }
+    } else if (ch === ',' && !inQuotes) {
+      cells.push(current.trim())
+      current = ''
+    } else {
+      current += ch
+    }
+  }
+  cells.push(current.trim())
+  return cells
+}
+
+function resolveCsvColumnIndices(headerCells: string[]): {
+  nameIdx: number
+  usnIdx: number
+  emailIdx: number
+} {
+  const normalized = headerCells.map((cell) =>
+    cell
+      .toLowerCase()
+      .replace(/[/\\_-]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim(),
+  )
+
+  const nameIdx = normalized.findIndex((h) =>
+    ['name', 'full name', 'fullname', 'student name'].includes(h),
+  )
+  const usnIdx = normalized.findIndex((h) =>
+    ['usn', 'username', 'user name', 'roll', 'roll number', 'roll no', 'usn username'].includes(h),
+  )
+  const emailIdx = normalized.findIndex((h) =>
+    ['email', 'e mail', 'email address', 'mail'].includes(h),
+  )
+
+  if (nameIdx !== -1 && usnIdx !== -1 && emailIdx !== -1) {
+    return { nameIdx, usnIdx, emailIdx }
+  }
+
+  return { nameIdx: 0, usnIdx: 1, emailIdx: 2 }
+}
 
 type MemberRow = z.infer<typeof memberRowSchema> & { error?: string }
 
@@ -51,6 +107,9 @@ export default function BulkImportForm() {
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: membersQueryKey })
       queryClient.invalidateQueries({ queryKey: clubRequestsQueryKey })
+      queryClient.invalidateQueries({ queryKey: ['student', 'profile'] })
+      queryClient.invalidateQueries({ queryKey: ['verifications', 'me'] })
+      queryClient.invalidateQueries({ queryKey: ['admin', 'stats'] })
 
       // Map each failure back to the row it came from.
       const failedMessages = new Map<string, string>()
@@ -72,6 +131,13 @@ export default function BulkImportForm() {
       setSelectedIds([])
 
       const failed = result.failures.length
+      if (failed === 0) {
+        toast.success(
+          `${result.imported} member${result.imported === 1 ? '' : 's'} imported with DK24 verified badge.`,
+        )
+      } else {
+        toast.warning(`Imported ${result.imported} of ${result.total} members. ${failed} failed.`)
+      }
       setImportResult({
         text:
           failed === 0
@@ -85,7 +151,7 @@ export default function BulkImportForm() {
 
   async function processFile(file: File) {
     setImportResult(null)
-    const text = await file.text()
+    const text = (await file.text()).replace(/^\uFEFF/, '')
     const lines = text
       .split(/\r\n|\r|\n/)
       .map((line) => line.trim())
@@ -93,8 +159,14 @@ export default function BulkImportForm() {
 
     if (lines.length <= 1) return
 
+    const headerCells = parseCsvLine(lines[0]!)
+    const { nameIdx, usnIdx, emailIdx } = resolveCsvColumnIndices(headerCells)
+
     const parsedRows: MemberRow[] = lines.slice(1).map((line, idx) => {
-      const [name = '', username = '', email = ''] = line.split(',').map((val) => val.trim())
+      const cells = parseCsvLine(line)
+      const name = cells[nameIdx] ?? ''
+      const username = cells[usnIdx] ?? ''
+      const email = cells[emailIdx] ?? ''
       const id = String(Date.now() + idx)
       const initials = getInitials(name)
       const color = colorPalette[idx % colorPalette.length]
@@ -160,7 +232,11 @@ export default function BulkImportForm() {
   }
 
   function saveEditedRow(updated: MemberRow) {
-    setRows((prev) => prev.map((r) => (r.id === updated.id ? updated : r)))
+    const result = memberRowSchema.safeParse(updated)
+    const validated: MemberRow = result.success
+      ? { ...updated, error: undefined }
+      : { ...updated, error: result.error.issues[0]?.message }
+    setRows((prev) => prev.map((r) => (r.id === updated.id ? validated : r)))
     setEditingRow(null)
   }
 
@@ -185,7 +261,7 @@ export default function BulkImportForm() {
         >
           <Upload className="w-6 h-6 text-gray-400 mb-2" />
           <p className="text-xs text-gray-500 text-center leading-relaxed">
-            Drag and drop your CSV file here, or click to browse
+            Drag and drop your CSV file here, or click to browse (Name, USN, Email)
           </p>
           <input
             ref={fileInputRef}
@@ -224,7 +300,7 @@ export default function BulkImportForm() {
                   </div>
                 </th>
                 <th className="py-3 px-4 text-xs font-semibold text-gray-600">Name</th>
-                <th className="py-3 px-4 text-xs font-semibold text-gray-600">Username</th>
+                <th className="py-3 px-4 text-xs font-semibold text-gray-600">USN / Username</th>
                 <th className="py-3 px-4 text-xs font-semibold text-gray-600">Email</th>
                 <th className="py-3 px-4 text-xs font-semibold text-gray-600 text-right w-16">
                   Edit
@@ -386,7 +462,7 @@ export default function BulkImportForm() {
                   htmlFor="edit-username"
                   className="block text-xs font-semibold text-gray-700 mb-1"
                 >
-                  Username
+                  USN / Username
                 </label>
                 <input
                   id="edit-username"
