@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, isNull, or } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm'
 import {
   badgeRevocation,
   clubMemberships,
@@ -195,7 +195,7 @@ export async function claimClubMembershipsForStudent(
     .innerJoin(clubs, eq(clubMemberships.clubId, clubs.id))
     .where(
       and(
-        eq(clubMemberships.email, normalizedEmail),
+        sql`lower(${clubMemberships.email}) = ${normalizedEmail}`,
         eq(clubMemberships.isActive, true),
         isNull(clubMemberships.userId),
         eq(clubs.isActive, true),

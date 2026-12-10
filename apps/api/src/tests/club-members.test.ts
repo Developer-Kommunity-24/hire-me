@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { Database } from '@repo/db'
 import { app } from '../app.js'
-import { addClubMember, normalizeMemberInput } from '../controllers/club-members.controller.js'
+import {
+  addClubMember,
+  listClubMembers,
+  normalizeMemberInput,
+} from '../controllers/club-members.controller.js'
 
 // ==========================================
 // TEST CONFIG
@@ -350,7 +354,7 @@ describe('addClubMember - DK24 Badge Awarding', () => {
     expect(updateSpy).not.toHaveBeenCalled()
   })
 
-  it('leaves userId null and isVerified false when student has not registered yet', async () => {
+  it('marks pre-registered members as isVerified true with userId null when student has not signed up yet', async () => {
     const insertedMember = makeInsertedMember()
     const updateSpy = vi.fn()
 
@@ -392,8 +396,91 @@ describe('addClubMember - DK24 Badge Awarding', () => {
     expect(result.ok).toBe(true)
     if (result.ok) {
       expect(result.data.userId).toBeNull()
-      expect(result.data.isVerified).toBe(false)
+      expect(result.data.isVerified).toBe(true)
     }
     expect(updateSpy).not.toHaveBeenCalled()
+  })
+})
+
+describe('listClubMembers - DK24 Badge Status', () => {
+  const clubId = '22222222-2222-4222-8222-222222222222'
+
+  it('returns isVerified true for active pre-registered and verified members, and false when revoked', async () => {
+    const rows = [
+      {
+        id: 'm-1',
+        clubId,
+        fullName: 'Alice Smith',
+        usn: '1DK24CS001',
+        email: 'alice@college.edu',
+        role: 'member',
+        addedAt: new Date('2026-04-01T00:00:00Z'),
+        userId: null,
+        dk24Status: null,
+      },
+      {
+        id: 'm-2',
+        clubId,
+        fullName: 'Bob Jones',
+        usn: '1DK24CS002',
+        email: 'bob@college.edu',
+        role: 'member',
+        addedAt: new Date('2026-04-01T00:00:00Z'),
+        userId: 'u-2',
+        dk24Status: 'verified',
+      },
+      {
+        id: 'm-3',
+        clubId,
+        fullName: 'Charlie Brown',
+        usn: '1DK24CS003',
+        email: 'charlie@college.edu',
+        role: 'member',
+        addedAt: new Date('2026-04-01T00:00:00Z'),
+        userId: 'u-3',
+        dk24Status: 'revoked',
+      },
+      {
+        id: 'm-4',
+        clubId,
+        fullName: 'Dana White',
+        usn: '1DK24CS004',
+        email: 'dana@college.edu',
+        role: 'member',
+        addedAt: new Date('2026-04-01T00:00:00Z'),
+        userId: null,
+        dk24Status: null,
+      },
+    ]
+
+    let selectCount = 0
+    const mockDb = {
+      select: vi.fn().mockImplementation(() => ({
+        from: vi.fn().mockImplementation(() => {
+          selectCount++
+          if (selectCount === 1) {
+            return {
+              leftJoin: vi.fn().mockReturnValue({
+                where: vi.fn().mockReturnValue({
+                  orderBy: vi.fn().mockResolvedValue(rows),
+                }),
+              }),
+            }
+          }
+          return {
+            where: vi.fn().mockResolvedValue([{ clubMembershipId: 'm-4' }]),
+          }
+        }),
+      })),
+    } as unknown as Database
+
+    const result = await listClubMembers(mockDb, clubId)
+
+    expect(result.map((m) => ({ id: m.id, isVerified: m.isVerified }))).toEqual([
+      { id: 'm-1', isVerified: true },
+      { id: 'm-2', isVerified: true },
+      { id: 'm-3', isVerified: false },
+      { id: 'm-4', isVerified: false },
+    ])
   })
 })
