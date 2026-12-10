@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, isNull, or } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm'
 import {
   badgeRevocation,
   clubMemberships,
@@ -142,7 +142,29 @@ export async function listClubMembers(db: Database, clubId: string): Promise<Clu
     .where(and(eq(clubMemberships.clubId, clubId), ACTIVE_CLUB_MEMBER))
     .orderBy(asc(clubMemberships.fullName))
 
-  return members.map((m) => toClubMemberResponse(m, m.dk24Status === 'verified'))
+  if (members.length === 0) {
+    return []
+  }
+
+  const activeRevocations = await db
+    .select({ clubMembershipId: badgeRevocation.clubMembershipId })
+    .from(badgeRevocation)
+    .where(
+      and(
+        inArray(
+          badgeRevocation.clubMembershipId,
+          members.map((m) => m.id),
+        ),
+        isNull(badgeRevocation.resolvedAt),
+      ),
+    )
+  const revokedMembershipIds = new Set(activeRevocations.map((r) => r.clubMembershipId))
+
+  return members.map((m) => {
+    const isRevoked = revokedMembershipIds.has(m.id)
+    const isVerified = !isRevoked && (m.userId === null || m.dk24Status === 'verified')
+    return toClubMemberResponse(m, isVerified)
+  })
 }
 
 // ==========================================
@@ -201,7 +223,7 @@ export async function addClubMember(
   const [matchedUser] = await db
     .select({ id: users.id, roles: users.roles })
     .from(users)
-    .where(eq(users.email, normalized.email))
+    .where(sql`lower(${users.email}) = ${normalized.email}`)
     .limit(1)
 
   if (matchedUser && matchedUser.roles.includes('student')) {
@@ -228,7 +250,7 @@ export async function addClubMember(
   }
 
   if (!targetStudentId) {
-    return { ok: true, data: toClubMemberResponse(member, false) }
+    return { ok: true, data: toClubMemberResponse(member, true) }
   }
 
   const [activeRevocation] = await db
