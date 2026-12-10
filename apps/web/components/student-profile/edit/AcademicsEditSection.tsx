@@ -126,6 +126,8 @@ export default function AcademicsEditSection({
               onChange={(value) => handleFieldChange('minor', value)}
               options={specializationOptions}
               allowCustom
+              otherOptionLabel="Other (enter custom specialization)"
+              otherPlaceholder="Type your specialization / branch..."
               placeholder={
                 academics.major
                   ? `Select or search ${academics.major} specialization...`

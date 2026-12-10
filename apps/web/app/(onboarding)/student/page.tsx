@@ -516,6 +516,8 @@ export default function StudentOnboardingPage() {
                                   onBlur={field.onBlur}
                                   options={specializationOptions}
                                   allowCustom
+                                  otherOptionLabel="Other (enter custom specialization)"
+                                  otherPlaceholder="Type your specialization / branch..."
                                   placeholder={
                                     selectedDegree
                                       ? `Select or search ${selectedDegree} specialization...`
