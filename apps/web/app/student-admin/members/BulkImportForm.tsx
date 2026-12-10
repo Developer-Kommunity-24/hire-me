@@ -132,9 +132,15 @@ export default function BulkImportForm() {
 
       const failed = result.failures.length
       if (failed === 0) {
-        toast.success(
-          `${result.imported} member${result.imported === 1 ? '' : 's'} imported with DK24 verified badge.`,
-        )
+        if (result.verified === result.imported) {
+          toast.success(
+            `${result.imported} member${result.imported === 1 ? '' : 's'} imported with DK24 verified badge.`,
+          )
+        } else {
+          toast.success(
+            `Imported ${result.imported} member${result.imported === 1 ? '' : 's'} (${result.verified} DK24 verified).`,
+          )
+        }
       } else {
         toast.warning(`Imported ${result.imported} of ${result.total} members. ${failed} failed.`)
       }

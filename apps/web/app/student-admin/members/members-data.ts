@@ -20,6 +20,7 @@ export type NewMember = {
 export type ImportResult = {
   total: number
   imported: number
+  verified: number
   failures: { index: number; message: string }[]
 }
 
@@ -111,13 +112,17 @@ export async function deleteMembers(ids: string[]): Promise<void> {
  */
 export async function importMembers(members: NewMember[]): Promise<ImportResult> {
   const failures: ImportResult['failures'] = []
+  let verified = 0
 
   for (let index = 0; index < members.length; index++) {
     const member = members[index]
     if (!member) continue
 
     try {
-      await createMember(member)
+      const created = await createMember(member)
+      if (created.isVerified) {
+        verified++
+      }
     } catch (error) {
       failures.push({
         index,
@@ -126,7 +131,12 @@ export async function importMembers(members: NewMember[]): Promise<ImportResult>
     }
   }
 
-  return { total: members.length, imported: members.length - failures.length, failures }
+  return {
+    total: members.length,
+    imported: members.length - failures.length,
+    verified,
+    failures,
+  }
 }
 
 export async function fetchClubRequests(): Promise<MemberRequest[]> {
