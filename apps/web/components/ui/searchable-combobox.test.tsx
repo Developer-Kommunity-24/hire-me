@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import {
+  BE_BTECH_SPECIALIZATIONS,
   MANGALORE_SCHOOL_OPTIONS,
   getSpecializationOptionsForDegree,
+  isEngineeringDegree,
   shouldClearSpecializationOnDegreeChange,
 } from '@/lib/constants/education'
 import { SearchableCombobox } from './searchable-combobox'
@@ -182,24 +184,76 @@ describe('SearchableCombobox', () => {
 })
 
 describe('education offerings helpers', () => {
-  it('returns specializations tailored to the selected degree', () => {
-    const bcaSpecs = getSpecializationOptionsForDegree('B.C.A.').map((o) => o.value)
-    expect(bcaSpecs).toContain('Cloud Computing & Cyber Security')
-    expect(bcaSpecs).not.toContain('Mechanical Engineering')
+  it('returns curated sorted engineering branches only for B.E. / B.Tech and empty lists for other degrees', () => {
+    expect(isEngineeringDegree('B.E. / B.Tech')).toBe(true)
+    expect(isEngineeringDegree('B.Tech')).toBe(true)
+    expect(isEngineeringDegree('B.E.')).toBe(true)
+    expect(isEngineeringDegree('B.C.A.')).toBe(false)
+    expect(isEngineeringDegree('B.Sc.')).toBe(false)
+    expect(isEngineeringDegree('M.Tech')).toBe(false)
+    expect(isEngineeringDegree('Diploma')).toBe(false)
+    expect(isEngineeringDegree('')).toBe(false)
 
     const beSpecs = getSpecializationOptionsForDegree('B.E. / B.Tech').map((o) => o.value)
     expect(beSpecs).toContain('Information Science & Engineering (ISE)')
+    expect(beSpecs).toContain(
+      'Computer Science & Engineering (IoT & Cyber Security including Blockchain Technology)',
+    )
+    expect(beSpecs).toContain('Computer Science & Financial Technology')
+    expect(beSpecs).toContain('Cyber Physical Systems')
     expect(beSpecs).toContain('Mechanical Engineering')
+
+    // No duplicates and alphabetically sorted
+    expect(new Set(beSpecs).size).toBe(beSpecs.length)
+    expect(beSpecs).toEqual([...beSpecs].sort((a, b) => a.localeCompare(b)))
+    expect(beSpecs.length).toBe(BE_BTECH_SPECIALIZATIONS.length)
+
+    // Non-B.E./B.Tech degrees have no specialization dropdown options
+    expect(getSpecializationOptionsForDegree('B.C.A.')).toEqual([])
+    expect(getSpecializationOptionsForDegree('B.Sc.')).toEqual([])
+    expect(getSpecializationOptionsForDegree('M.Sc.')).toEqual([])
+    expect(getSpecializationOptionsForDegree('M.C.A.')).toEqual([])
+    expect(getSpecializationOptionsForDegree('M.Tech')).toEqual([])
+    expect(getSpecializationOptionsForDegree('Diploma')).toEqual([])
+    expect(getSpecializationOptionsForDegree('')).toEqual([])
   })
 
-  it('clears incompatible specialization when switching between known degrees', () => {
-    expect(shouldClearSpecializationOnDegreeChange('B.C.A.', 'Mechanical Engineering')).toBe(true)
+  it('finds CSE (ICB) specialization by keyword/abbreviation in SearchableCombobox', () => {
+    const onChange = vi.fn()
+    render(
+      <SearchableCombobox
+        value=""
+        onChange={onChange}
+        options={getSpecializationOptionsForDegree('B.E. / B.Tech')}
+        allowCustom
+        otherOptionLabel="Other (enter custom specialization)"
+      />,
+    )
+
+    const input = screen.getByRole('combobox')
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value: 'cse(icb)' } })
+
+    const option = screen.getByRole('option', {
+      name: /Computer Science & Engineering \(IoT & Cyber Security including Blockchain Technology\)/i,
+    })
+    expect(option).toBeInTheDocument()
+
+    fireEvent.mouseDown(option)
+    expect(onChange).toHaveBeenCalledWith(
+      'Computer Science & Engineering (IoT & Cyber Security including Blockchain Technology)',
+    )
+  })
+
+  it('clears incompatible specialization only when switching into B.E. / B.Tech', () => {
+    expect(shouldClearSpecializationOnDegreeChange('B.E. / B.Tech', 'Psychology')).toBe(true)
     expect(
       shouldClearSpecializationOnDegreeChange(
-        'M.C.A.',
-        'Artificial Intelligence & Machine Learning',
+        'B.E. / B.Tech',
+        'Computer Science & Engineering (IoT & Cyber Security including Blockchain Technology)',
       ),
     ).toBe(false)
+    expect(shouldClearSpecializationOnDegreeChange('B.C.A.', 'Computer Applications')).toBe(false)
     expect(shouldClearSpecializationOnDegreeChange('Custom Degree', 'Mechanical Engineering')).toBe(
       false,
     )

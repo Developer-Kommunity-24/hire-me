@@ -153,4 +153,53 @@ describe('StudentOnboardingPage step gating', () => {
       )
     })
   })
+
+  it('shows SearchableCombobox with Other option for B.E. / B.Tech and plain text input for other degrees', async () => {
+    render(<StudentOnboardingPage />)
+
+    fireEvent.change(screen.getByPlaceholderText(/Alex Rivera/i), {
+      target: { value: 'Ayaan BIT' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: /Next/i }))
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: /Education & Academics/i })).toBeInTheDocument()
+    })
+
+    // Before selecting B.E. / B.Tech, specialization is a plain text input
+    const specInitial = screen.getByLabelText(/Specialization \/ Major/i)
+    expect(specInitial).not.toHaveAttribute('role', 'combobox')
+
+    // Selecting B.E. / B.Tech switches specialization to SearchableCombobox
+    const degreeInput = screen.getByLabelText(/^Degree/i)
+    fireEvent.focus(degreeInput)
+    fireEvent.mouseDown(screen.getByRole('option', { name: /B\.E\. \/ B\.Tech/i }))
+
+    const specCombobox = screen.getByLabelText(/Specialization \/ Major/i)
+    expect(specCombobox).toHaveAttribute('role', 'combobox')
+
+    fireEvent.focus(specCombobox)
+    expect(
+      screen.getByRole('option', { name: /Other \(enter custom specialization\)/i }),
+    ).toBeInTheDocument()
+
+    fireEvent.change(specCombobox, { target: { value: 'cse(icb)' } })
+    fireEvent.mouseDown(
+      screen.getByRole('option', {
+        name: /Computer Science & Engineering \(IoT & Cyber Security including Blockchain Technology\)/i,
+      }),
+    )
+    expect(specCombobox).toHaveValue(
+      'Computer Science & Engineering (IoT & Cyber Security including Blockchain Technology)',
+    )
+
+    // Switching to another degree (e.g. B.C.A.) switches specialization back to plain text input
+    fireEvent.focus(degreeInput)
+    fireEvent.mouseDown(screen.getByRole('option', { name: /B\.C\.A\./i }))
+
+    const specTextInput = screen.getByLabelText(/Specialization \/ Major/i)
+    expect(specTextInput).not.toHaveAttribute('role', 'combobox')
+    fireEvent.change(specTextInput, { target: { value: 'Cloud Computing' } })
+    expect(specTextInput).toHaveValue('Cloud Computing')
+  })
 })

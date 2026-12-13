@@ -5,12 +5,14 @@ export interface SearchableOption {
   keywords?: string[]
 }
 
+export type SpecializationEntry = string | SearchableOption
+
 export interface DegreeOffering {
   value: string
   label: string
   keywords: string[]
   aliases?: string[]
-  specializations: string[]
+  specializations?: SpecializationEntry[]
 }
 
 /**
@@ -175,10 +177,158 @@ export const MANGALORE_SCHOOL_OPTIONS: SearchableOption[] = [
   },
 ]
 
+const ENGINEERING_DEGREE_VALUE = 'B.E. / B.Tech'
+
+export const BE_BTECH_SPECIALIZATIONS: SearchableOption[] = [
+  {
+    value: 'Aeronautical Engineering',
+    keywords: ['ae', 'aero'],
+  },
+  {
+    value: 'Aerospace Engineering',
+    keywords: ['aerospace'],
+  },
+  {
+    value: 'Artificial Intelligence & Data Science (AI & DS)',
+    keywords: ['aids', 'ai & ds', 'ai/ds', 'ad'],
+  },
+  {
+    value: 'Artificial Intelligence & Machine Learning (AI & ML)',
+    keywords: ['aiml', 'ai & ml', 'ai/ml', 'ci'],
+  },
+  {
+    value: 'Automobile Engineering',
+    keywords: ['au', 'auto'],
+  },
+  {
+    value: 'Biomedical Engineering',
+    keywords: ['bme', 'biomedical'],
+  },
+  {
+    value: 'Biotechnology',
+    keywords: ['bt', 'biotech'],
+  },
+  {
+    value: 'Chemical Engineering',
+    keywords: ['ch', 'chem'],
+  },
+  {
+    value: 'Civil Engineering',
+    keywords: ['ce', 'civil'],
+  },
+  {
+    value: 'Computational & Data Science (CDS)',
+    keywords: ['cds'],
+  },
+  {
+    value: 'Computer Science & Business Systems (CSBS)',
+    keywords: ['csbs'],
+  },
+  {
+    value: 'Computer Science & Design (CSD)',
+    keywords: ['csd', 'cg'],
+  },
+  {
+    value: 'Computer Science & Engineering (AI & ML)',
+    keywords: ['cse(aiml)', 'cse (aiml)', 'cse aiml', 'ci'],
+  },
+  {
+    value: 'Computer Science & Engineering (CSE)',
+    keywords: ['cse', 'cs', 'computer science'],
+  },
+  {
+    value: 'Computer Science & Engineering (Cyber Security)',
+    keywords: ['cse(cs)', 'cse cyber', 'cy', 'cybersecurity', 'cyber security'],
+  },
+  {
+    value: 'Computer Science & Engineering (Data Science)',
+    keywords: ['cse(ds)', 'cse (ds)', 'cse ds', 'cd', 'data science'],
+  },
+  {
+    value: 'Computer Science & Engineering (IoT & Cyber Security including Blockchain Technology)',
+    keywords: [
+      'cse(icb)',
+      'cse (icb)',
+      'cse icb',
+      'cse-icb',
+      'icb',
+      'iot',
+      'internet of things',
+      'cyber security',
+      'cybersecurity',
+      'blockchain',
+    ],
+  },
+  {
+    value: 'Computer Science & Financial Technology',
+    keywords: ['csft', 'fintech', 'financial technology'],
+  },
+  {
+    value: 'Cyber Physical Systems',
+    keywords: ['cps'],
+  },
+  {
+    value: 'Electrical & Electronics Engineering (EEE)',
+    keywords: ['eee', 'ee'],
+  },
+  {
+    value: 'Electronics & Communication Engineering (ECE)',
+    keywords: ['ece', 'ec'],
+  },
+  {
+    value: 'Electronics & Computer Engineering',
+    keywords: ['ecm'],
+  },
+  {
+    value: 'Electronics Engineering (VLSI Design & Technology)',
+    keywords: ['vlsi', 'evdt'],
+  },
+  {
+    value: 'Industrial Engineering & Management',
+    keywords: ['iem', 'industrial'],
+  },
+  {
+    value: 'Industrial Production Engineering',
+    keywords: ['ipe', 'ip', 'production'],
+  },
+  {
+    value: 'Information Science & Engineering (ISE)',
+    keywords: ['ise', 'is', 'information science'],
+  },
+  {
+    value: 'Information Technology (IT)',
+    keywords: ['it', 'information technology'],
+  },
+  {
+    value: 'Mechanical Engineering',
+    keywords: ['me', 'mech'],
+  },
+  {
+    value: 'Mechatronics Engineering',
+    keywords: ['mt', 'mechatronics'],
+  },
+  {
+    value: 'Metallurgical & Materials Engineering',
+    keywords: ['mme', 'metallurgy', 'materials'],
+  },
+  {
+    value: 'Mining Engineering',
+    keywords: ['mn', 'mining'],
+  },
+  {
+    value: 'Robotics & Artificial Intelligence',
+    keywords: ['rai', 'robotics'],
+  },
+  {
+    value: 'Textile Technology',
+    keywords: ['tx', 'textile'],
+  },
+]
+
 export const DEGREE_OFFERINGS: DegreeOffering[] = [
   {
-    value: 'B.E. / B.Tech',
-    label: 'B.E. / B.Tech',
+    value: ENGINEERING_DEGREE_VALUE,
+    label: ENGINEERING_DEGREE_VALUE,
     keywords: [
       'be',
       'btech',
@@ -190,191 +340,82 @@ export const DEGREE_OFFERINGS: DegreeOffering[] = [
     ],
     aliases: [
       'b.e',
+      'b.e.',
       'b.tech',
+      'b.tech.',
       'be',
       'btech',
       'bachelors in engineering',
       'bachelor of engineering',
+      'bachelor of technology',
     ],
-    specializations: [
-      'Computer Science & Engineering (CSE)',
-      'Information Science & Engineering (ISE)',
-      'Artificial Intelligence & Machine Learning (AI & ML)',
-      'Artificial Intelligence & Data Science (AI & DS)',
-      'Data Science',
-      'Cyber Security',
-      'Computer Science & Business Systems (CSBS)',
-      'Computer & Communication Engineering',
-      'Electronics & Communication Engineering (ECE)',
-      'Electrical & Electronics Engineering (EEE)',
-      'Electronics & Instrumentation Engineering',
-      'Mechanical Engineering',
-      'Civil Engineering',
-      'Robotics & Automation',
-      'Mechatronics Engineering',
-      'Aeronautical Engineering',
-      'Biotechnology',
-      'Chemical Engineering',
-      'Marine Engineering',
-    ],
+    specializations: BE_BTECH_SPECIALIZATIONS,
   },
   {
     value: 'B.C.A.',
     label: 'B.C.A.',
     keywords: ['bca', 'bachelor of computer applications', 'computer applications'],
     aliases: ['bca', 'b.c.a'],
-    specializations: [
-      'Computer Applications',
-      'Artificial Intelligence & Machine Learning',
-      'Cloud Computing & Cyber Security',
-      'Data Science & Analytics',
-      'Full-Stack Development',
-      'Information Security',
-    ],
   },
   {
     value: 'B.Sc.',
     label: 'B.Sc.',
     keywords: ['bsc', 'b.sc', 'b.s', 'bachelor of science', 'science'],
     aliases: ['bsc', 'b.sc', 'bs', 'b.s'],
-    specializations: [
-      'Computer Science',
-      'Data Science',
-      'Artificial Intelligence',
-      'Mathematics',
-      'Physics',
-      'Electronics',
-      'Statistics',
-      'Biotechnology',
-      'Animation & Visual Effects',
-    ],
   },
   {
     value: 'B.B.A.',
     label: 'B.B.A.',
     keywords: ['bba', 'b.b.a', 'bachelor of business administration', 'management'],
     aliases: ['bba', 'b.b.a'],
-    specializations: [
-      'Business Analytics',
-      'Finance',
-      'Marketing',
-      'Human Resources',
-      'Operations & Supply Chain',
-      'Entrepreneurship',
-    ],
   },
   {
     value: 'B.Com.',
     label: 'B.Com.',
     keywords: ['bcom', 'b.com', 'bachelor of commerce', 'commerce'],
     aliases: ['bcom', 'b.com'],
-    specializations: [
-      'Accounting & Finance',
-      'Taxation',
-      'Computer Applications',
-      'Banking & Insurance',
-      'Business Analytics',
-    ],
   },
   {
     value: 'B.A.',
     label: 'B.A.',
     keywords: ['ba', 'b.a', 'bachelor of arts', 'arts'],
     aliases: ['ba', 'b.a'],
-    specializations: [
-      'Journalism & Mass Communication',
-      'Psychology',
-      'Economics',
-      'English',
-      'Visual Arts & Design',
-    ],
   },
   {
     value: 'M.Tech',
     label: 'M.Tech',
     keywords: ['mtech', 'm.tech', 'me', 'm.e', 'master of technology', 'master of engineering'],
     aliases: ['mtech', 'm.tech', 'me', 'm.e'],
-    specializations: [
-      'Computer Science & Engineering',
-      'Artificial Intelligence & Machine Learning',
-      'Data Science',
-      'Cyber Security',
-      'VLSI Design & Embedded Systems',
-      'Digital Electronics & Communication',
-      'Structural Engineering',
-      'Thermal Power Engineering',
-      'Power Electronics',
-    ],
   },
   {
     value: 'M.C.A.',
     label: 'M.C.A.',
     keywords: ['mca', 'm.c.a', 'master of computer applications'],
     aliases: ['mca', 'm.c.a'],
-    specializations: [
-      'Computer Applications',
-      'Artificial Intelligence & Machine Learning',
-      'Cloud Computing',
-      'Data Science',
-      'Cyber Security',
-    ],
   },
   {
     value: 'M.Sc.',
     label: 'M.Sc.',
     keywords: ['msc', 'm.sc', 'ms', 'm.s', 'master of science'],
     aliases: ['msc', 'm.sc', 'ms', 'm.s'],
-    specializations: [
-      'Computer Science',
-      'Data Science',
-      'Big Data Analytics',
-      'Software Technology',
-      'Mathematics',
-      'Physics',
-      'Biotechnology',
-    ],
   },
   {
     value: 'M.B.A.',
     label: 'M.B.A.',
     keywords: ['mba', 'm.b.a', 'master of business administration'],
     aliases: ['mba', 'm.b.a'],
-    specializations: [
-      'Business Analytics',
-      'Finance',
-      'Marketing',
-      'Human Resource Management',
-      'Operations Management',
-      'Information Systems',
-    ],
   },
   {
     value: 'Diploma',
     label: 'Diploma',
     keywords: ['diploma', 'polytechnic'],
     aliases: ['diploma'],
-    specializations: [
-      'Computer Science & Engineering',
-      'Electronics & Communication Engineering',
-      'Electrical & Electronics Engineering',
-      'Mechanical Engineering',
-      'Civil Engineering',
-      'Automobile Engineering',
-    ],
   },
   {
     value: 'Ph.D.',
     label: 'Ph.D.',
     keywords: ['phd', 'ph.d', 'doctorate', 'doctoral'],
     aliases: ['phd', 'ph.d'],
-    specializations: [
-      'Computer Science & Engineering',
-      'Artificial Intelligence & Data Science',
-      'Electronics & Communication',
-      'Mechanical Engineering',
-      'Civil Engineering',
-      'Management',
-    ],
   },
 ]
 
@@ -384,9 +425,9 @@ export const DEGREE_OPTIONS: SearchableOption[] = DEGREE_OFFERINGS.map((degree) 
   keywords: degree.keywords,
 }))
 
-const ALL_UNIQUE_SPECIALIZATIONS: SearchableOption[] = Array.from(
-  new Set(DEGREE_OFFERINGS.flatMap((degree) => degree.specializations)),
-).map((spec) => ({ value: spec }))
+function toSpecializationOption(entry: SpecializationEntry): SearchableOption {
+  return typeof entry === 'string' ? { value: entry } : entry
+}
 
 export function findDegreeOffering(degreeValue: string): DegreeOffering | undefined {
   const normalized = degreeValue.trim().toLowerCase()
@@ -401,21 +442,25 @@ export function findDegreeOffering(degreeValue: string): DegreeOffering | undefi
 }
 
 /**
- * Returns specialization dropdown options tailored to the chosen degree.
- * Falls back to all known specializations when no degree (or a custom degree) is set.
+ * Returns true when the given degree maps to B.E. / B.Tech, which offers a preset
+ * dropdown of standard engineering branches. All other degrees use a plain text input.
  */
-export function getSpecializationOptionsForDegree(degreeValue: string): SearchableOption[] {
-  const offering = findDegreeOffering(degreeValue)
-  if (!offering) {
-    return ALL_UNIQUE_SPECIALIZATIONS
-  }
-
-  return offering.specializations.map((spec) => ({ value: spec }))
+export function isEngineeringDegree(degreeValue: string): boolean {
+  return findDegreeOffering(degreeValue)?.value === ENGINEERING_DEGREE_VALUE
 }
 
 /**
- * Clears an existing specialization when switching to a known degree whose offerings
- * do not include that specialization, preventing mismatched degree/major pairs.
+ * Returns specialization dropdown options tailored to the chosen degree.
+ * Only B.E. / B.Tech provides curated branch options; other degrees return an empty list.
+ */
+export function getSpecializationOptionsForDegree(degreeValue: string): SearchableOption[] {
+  const offering = findDegreeOffering(degreeValue)
+  return offering?.specializations?.map(toSpecializationOption) ?? []
+}
+
+/**
+ * Clears an existing specialization when switching to B.E. / B.Tech if the existing
+ * value is not one of the standard B.E. / B.Tech branches.
  */
 export function shouldClearSpecializationOnDegreeChange(
   nextDegree: string,
@@ -425,9 +470,10 @@ export function shouldClearSpecializationOnDegreeChange(
   if (!trimmedSpec) return false
 
   const nextOffering = findDegreeOffering(nextDegree)
-  if (!nextOffering) return false
+  if (!nextOffering?.specializations) return false
 
-  return !nextOffering.specializations.some(
-    (spec) => spec.toLowerCase() === trimmedSpec.toLowerCase(),
-  )
+  return !nextOffering.specializations.some((entry) => {
+    const spec = toSpecializationOption(entry)
+    return spec.value.toLowerCase() === trimmedSpec.toLowerCase()
+  })
 }

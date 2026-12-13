@@ -300,6 +300,27 @@ describe('EditProfileForm', () => {
     ).toBeInTheDocument()
     expect(fetchSpy).toHaveBeenCalledTimes(2)
   })
+
+  it('uses plain text input for non-B.E./B.Tech degrees and switches to SearchableCombobox for B.E. / B.Tech', async () => {
+    renderWithQueryClient(<EditProfileForm />)
+
+    // sampleProfile.degree is 'B.S. Computer Science' -> plain text input
+    const specInput = await screen.findByLabelText(/^Specialization$/i)
+    expect(specInput).not.toHaveAttribute('role', 'combobox')
+    expect(specInput).toHaveValue('Artificial Intelligence')
+
+    // Switch degree to B.E. / B.Tech -> renders SearchableCombobox with Other option
+    const degreeCombobox = screen.getByLabelText(/^Degree$/i)
+    fireEvent.focus(degreeCombobox)
+    fireEvent.mouseDown(screen.getByRole('option', { name: /B\.E\. \/ B\.Tech/i }))
+
+    const specCombobox = screen.getByLabelText(/^Specialization$/i)
+    expect(specCombobox).toHaveAttribute('role', 'combobox')
+    fireEvent.focus(specCombobox)
+    expect(
+      screen.getByRole('option', { name: /Other \(enter custom specialization\)/i }),
+    ).toBeInTheDocument()
+  })
 })
 
 describe('StudentProfileView integration', () => {
