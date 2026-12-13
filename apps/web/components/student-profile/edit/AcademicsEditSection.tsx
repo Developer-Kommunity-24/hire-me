@@ -7,6 +7,7 @@ import { SearchableCombobox } from '@/components/ui/searchable-combobox'
 import {
   DEGREE_OPTIONS,
   getSpecializationOptionsForDegree,
+  isEngineeringDegree,
   shouldClearSpecializationOnDegreeChange,
 } from '@/lib/constants/education'
 import type { AcademicData, AcademicsEditSectionProps } from '../types'
@@ -20,6 +21,7 @@ export default function AcademicsEditSection({
     onChange({ ...academics, [field]: value })
   }
 
+  const showEngineeringSpecializations = isEngineeringDegree(academics.major)
   const specializationOptions = useMemo(
     () => getSpecializationOptionsForDegree(academics.major),
     [academics.major],
@@ -120,21 +122,27 @@ export default function AcademicsEditSection({
             >
               Specialization
             </label>
-            <SearchableCombobox
-              id="edit-minor"
-              value={academics.minor}
-              onChange={(value) => handleFieldChange('minor', value)}
-              options={specializationOptions}
-              allowCustom
-              otherOptionLabel="Other (enter custom specialization)"
-              otherPlaceholder="Type your specialization / branch..."
-              placeholder={
-                academics.major
-                  ? `Select or search ${academics.major} specialization...`
-                  : 'Select or search specialization...'
-              }
-              emptyMessage="No matching specializations"
-            />
+            {showEngineeringSpecializations ? (
+              <SearchableCombobox
+                id="edit-minor"
+                value={academics.minor}
+                onChange={(value) => handleFieldChange('minor', value)}
+                options={specializationOptions}
+                allowCustom
+                otherOptionLabel="Other (enter custom specialization)"
+                otherPlaceholder="Type your specialization / branch..."
+                placeholder="Select or search B.E. / B.Tech branch..."
+                emptyMessage="No matching specializations"
+              />
+            ) : (
+              <Input
+                id="edit-minor"
+                type="text"
+                value={academics.minor}
+                onChange={(e) => handleFieldChange('minor', e.target.value)}
+                placeholder="Enter your specialization or branch..."
+              />
+            )}
           </div>
 
           <div className="sm:col-span-2">

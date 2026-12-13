@@ -28,6 +28,7 @@ import {
   DEGREE_OPTIONS,
   MANGALORE_SCHOOL_OPTIONS,
   getSpecializationOptionsForDegree,
+  isEngineeringDegree,
   shouldClearSpecializationOnDegreeChange,
 } from '@/lib/constants/education'
 import { useAuth } from '@/lib/hooks/use-auth'
@@ -177,6 +178,7 @@ export default function StudentOnboardingPage() {
   const watchedValues = useWatch({ control })
   const skills = watchedValues.skills || []
   const selectedDegree = watchedValues.degree || ''
+  const showEngineeringSpecializations = isEngineeringDegree(selectedDegree)
   const specializationOptions = useMemo(
     () => getSpecializationOptionsForDegree(selectedDegree),
     [selectedDegree],
@@ -507,25 +509,33 @@ export default function StudentOnboardingPage() {
                             <Controller
                               control={control}
                               name="specialization"
-                              render={({ field }) => (
-                                <SearchableCombobox
-                                  id="onboarding-specialization"
-                                  name={field.name}
-                                  value={field.value || ''}
-                                  onChange={field.onChange}
-                                  onBlur={field.onBlur}
-                                  options={specializationOptions}
-                                  allowCustom
-                                  otherOptionLabel="Other (enter custom specialization)"
-                                  otherPlaceholder="Type your specialization / branch..."
-                                  placeholder={
-                                    selectedDegree
-                                      ? `Select or search ${selectedDegree} specialization...`
-                                      : 'Select or search specialization...'
-                                  }
-                                  emptyMessage="No matching specializations"
-                                />
-                              )}
+                              render={({ field }) =>
+                                showEngineeringSpecializations ? (
+                                  <SearchableCombobox
+                                    id="onboarding-specialization"
+                                    name={field.name}
+                                    value={field.value || ''}
+                                    onChange={field.onChange}
+                                    onBlur={field.onBlur}
+                                    options={specializationOptions}
+                                    allowCustom
+                                    otherOptionLabel="Other (enter custom specialization)"
+                                    otherPlaceholder="Type your specialization / branch..."
+                                    placeholder="Select or search B.E. / B.Tech branch..."
+                                    emptyMessage="No matching specializations"
+                                  />
+                                ) : (
+                                  <Input
+                                    id="onboarding-specialization"
+                                    name={field.name}
+                                    type="text"
+                                    value={field.value || ''}
+                                    onChange={field.onChange}
+                                    onBlur={field.onBlur}
+                                    placeholder="Enter your specialization or branch..."
+                                  />
+                                )
+                              }
                             />
                           </div>
                         </div>
