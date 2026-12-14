@@ -20,6 +20,7 @@ import Button from '@/components/common/Button'
 import Dk24VerifiedBadge from '@/components/common/Dk24VerifiedBadge'
 import { buildSocialMetadata, SITE_DESCRIPTION, SITE_TITLE } from '@/lib/site-metadata'
 import { HeroSection } from './HeroSection'
+import LandingHeader from './LandingHeader'
 import { Reveal } from './Reveal'
 
 export const metadata: Metadata = {
@@ -27,13 +28,6 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   ...buildSocialMetadata(),
 }
-
-const NAV_LINKS: { href: string; label: string; external?: boolean }[] = [
-  { href: '#how-it-works', label: 'How it works' },
-  { href: '#verified', label: 'Verification' },
-  { href: '#features', label: 'Features' },
-  { href: 'https://dk24.org/about', label: 'About Us', external: true },
-]
 
 const STEPS = [
   { title: 'Sign in', body: 'Continue with Google and choose your role.' },
@@ -91,52 +85,7 @@ function SectionHeading({ title, description }: { title: ReactNode; description?
 export default function LandingPage() {
   return (
     <div className="flex min-h-screen flex-col bg-card text-text-main">
-      <header className="sticky top-0 z-50 w-full border-b border-border-subtle bg-card">
-        <nav
-          aria-label="Primary"
-          className="mx-auto flex w-full max-w-[1280px] items-center justify-between gap-3 px-4 py-4 sm:px-6 md:px-10"
-        >
-          <BrandLogo />
-
-          <ul className="hidden items-center gap-1 lg:flex">
-            {NAV_LINKS.map((link) => (
-              <li key={link.href}>
-                {link.external ? (
-                  <a
-                    href={link.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="rounded-md px-3 py-2 text-sm font-medium text-text-muted transition-colors hover:bg-bg-page hover:text-text-main"
-                  >
-                    {link.label}
-                  </a>
-                ) : (
-                  <a
-                    href={link.href}
-                    className="rounded-md px-3 py-2 text-sm font-medium text-text-muted transition-colors hover:bg-bg-page hover:text-text-main"
-                  >
-                    {link.label}
-                  </a>
-                )}
-              </li>
-            ))}
-          </ul>
-
-          <div className="flex items-center gap-2 sm:gap-3">
-            <div className="hidden sm:block">
-              <Button asChild variant="ghost">
-                <Link href="/login">Log in</Link>
-              </Button>
-            </div>
-            <Button asChild>
-              <Link href="/login">
-                Get started
-                <ArrowRight aria-hidden="true" />
-              </Link>
-            </Button>
-          </div>
-        </nav>
-      </header>
+      <LandingHeader />
 
       <main className="flex-1">
         <HeroSection />
