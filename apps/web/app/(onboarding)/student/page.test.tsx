@@ -128,7 +128,7 @@ describe('StudentOnboardingPage step gating', () => {
       screen.getByRole('option', { name: /St\. Joseph Engineering College \(SJEC\), Vamanjoor/i }),
     )
 
-    fireEvent.click(screen.getByRole('button', { name: /Back/i }))
+    fireEvent.click(screen.getByRole('button', { name: /^Back$/i }))
 
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: /Personal Information/i })).toBeInTheDocument()
